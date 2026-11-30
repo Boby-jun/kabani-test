@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Client Login — Kabani Safaris</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="portal.css?v=20261124a">
+</head>
+<body class="login-body">
+  <div class="login-art">
+    <video id="bg-video" muted loop playsinline preload="metadata" poster="media/login-poster.jpg" aria-hidden="true" tabindex="-1"></video>
+    <a class="sidebar-logo" href="#">Kabani <span>Safaris</span></a>
+    <h1>Your safari, all in one place.</h1>
+    <p>Your itinerary, your guide, your payments and your checklist, kept up to date.</p>
+  </div>
+
+  <div class="login-pane">
+    <div class="login-card">
+      <div class="login-top"><a class="web-link" href="https://boby-jun.github.io/kabani-test/" data-icon="arrow-left">Back to kabanisafaris.com</a><div class="lang-switch" data-lang-switch></div></div>
+      <h2>Client login</h2>
+      <p class="lede" id="lede">Enter the email address you gave us when you booked. We will send you a one-time code.</p>
+
+      <form id="email-form" novalidate>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" type="email" inputmode="email" enterkeyhint="go" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="name@example.com" required>
+        </div>
+        <button class="btn green" type="submit" id="send" style="width:100%">Continue with your email</button>
+        <p class="msg" id="email-msg" role="status" aria-live="polite"></p>
+        <p class="hint" id="forget-box" hidden style="margin-top:12px"><button class="linkish" type="button" id="forget">Not you? Use a different email</button></p>
+      </form>
+
+      <form id="code-form" novalidate hidden>
+        <div class="field">
+          <label for="code">One-time code</label>
+          <input id="code" class="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="9" enterkeyhint="go" placeholder="12345678" required>
+        </div>
+        <button class="btn green" type="submit" id="verify" style="width:100%">Sign in</button>
+        <p class="msg" id="code-msg" role="status" aria-live="polite"></p>
+        <p class="hint" style="margin-top:14px"><button class="linkish" type="button" id="resend">Send a new code</button> &nbsp;·&nbsp; <button class="linkish" type="button" id="other">Use a different email</button></p>
+      </form>
+
+      <p class="hint" data-th="login-hint">Not a client yet? <a href="https://boby-jun.github.io/kabani-test/plan-your-journey.html">Plan your journey</a>. Your trip appears here once Rafael has set it up with your email address.</p>
+      <p class="hint"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+    </div>
+  </div>
+
+  <script src="vendor/supabase.js"></script>
+  <script src="config.js?v=20261117a"></script>
+  <script src="i18n.js?v=20261124a"></script>
+  <script src="portal.js?v=20261124a"></script>
+  <script>
+    // background video: small file on phones, none if the visitor prefers less motion or saves data
+    (function () {
+      var v = document.getElementById('bg-video');
+      var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
+      if (still) return;
+      v.src = window.matchMedia('(max-width: 960px)').matches ? 'media/login-small.mp4' : 'media/login-960.mp4';
+      v.muted = true;
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+    })();
+
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var email = '', cooldown = 0, timer = null, CODE_LEN = 8; /* the length set in Supabase (Email OTP length) */
+
+      function route() {
+        $('lede').textContent = t('Signing you in…');
+        sb.rpc('is_admin').then(function (r) { location.replace(r.data === true ? 'admin.html' : 'trip.html'); });
+      }
+      function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = label; }
+      function startCooldown() {
+        cooldown = 45; $('resend').disabled = true;
+        clearInterval(timer);
+        timer = setInterval(function () {
+          cooldown--; $('resend').textContent = cooldown > 0 ? t('Send a new code in {n}s', { n: cooldown }) : t('Send a new code');
+          if (cooldown <= 0) { clearInterval(timer); $('resend').disabled = false; }
+        }, 1000);
+        $('resend').textContent = t('Send a new code in {n}s', { n: cooldown });
+      }
+      function sendCode() {
+        var redirect = new URL('index.html', location.href).href;
+        return sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: true, emailRedirectTo: redirect } });
+      }
+
+      if (!window.sb) { $('email-msg').textContent = t('The portal is not configured yet.'); return; }
+      var EXPIRED = t('For your security, you were signed out after 30 minutes without activity. Please sign in again.');
+      if (/[?&]expired=1/.test(location.search)) $('email-msg').textContent = EXPIRED;
+      /* after signing out (or a time-out) the email is filled in again, so one tap sends a new code */
+      var remembered = ''; try { remembered = localStorage.getItem('kabani_portal_email') || ''; } catch (e) {}
+      if (remembered) { $('email').value = remembered; $('forget-box').hidden = false; }
+      if (/[?&]out=1/.test(location.search)) $('email-msg').textContent = t('You are signed out. Press Continue and we will send you a new code.');
+      $('forget').addEventListener('click', function () {
+        try { localStorage.removeItem('kabani_portal_email'); } catch (e) {}
+        $('email').value = ''; $('forget-box').hidden = true; $('email-msg').textContent = ''; $('email').focus();
+      });
+      var fromLink = /access_token|refresh_token|[?&]code=/.test(location.hash + location.search);
+      sb.auth.getSession().then(function (r) {
+        if (!(r.data && r.data.session)) return;
+        if (fromLink) markActive();
+        if (idleExpired()) { sb.auth.signOut().catch(function () {}).then(function () { try { localStorage.removeItem(ACT_KEY); } catch (e) {} $('email-msg').textContent = EXPIRED; }); }
+        else route();
+      });
+
+      $('email-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        email = $('email').value.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('email-msg').textContent = t('Please enter a valid email address.'); $('email').focus(); return; }
+        busy($('send'), true, t('Sending…')); $('email-msg').textContent = '';
+        sendCode().then(function (r) {
+          busy($('send'), false, t('Continue with your email'));
+          if (r.error && (r.error.status === 429 || /rate|limit|seconds/i.test(r.error.message || ''))) { $('email-msg').textContent = t('Too many requests. Please wait a minute and try again.'); return; }
+          /* The same answer whether or not the address has a trip, so nobody can probe who our clients are. */
+          $('email-form').hidden = true; $('code-form').hidden = false;
+          $('lede').textContent = t('If {email} has a trip with us, a code is on its way. It can take a minute.', { email: email });
+          startCooldown(); $('code').focus();
+        });
+      });
+      $('code-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var token = $('code').value.replace(/\s/g, '');
+        if (token.length < CODE_LEN) { $('code-msg').textContent = t('The code has {n} digits.', { n: CODE_LEN }); $('code').focus(); return; }
+        busy($('verify'), true, t('Checking…')); $('code-msg').textContent = '';
+        sb.auth.verifyOtp({ email: email, token: token, type: 'email' }).then(function (r) {
+          if (r.error) { busy($('verify'), false, t('Sign in')); $('code-msg').textContent = t('That code did not work. Check it, or send a new one.'); $('code').select(); return; }
+          try { localStorage.setItem('kabani_portal_email', email); } catch (e) {}
+          markActive(); route();
+        });
+      });
+      /* Enter does what the green button does, on both steps */
+      $('email').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (!$('send').disabled) $('email-form').requestSubmit(); } });
+      $('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (!$('verify').disabled) $('code-form').requestSubmit(); } });
+      /* only digits; signs in as soon as the last digit is in (phones' number pads have no Enter key) */
+      $('code').addEventListener('input', function () {
+        var d = this.value.replace(/\D/g, '').slice(0, CODE_LEN);
+        if (this.value !== d) this.value = d;
+        $('code-msg').textContent = '';
+        if (d.length === CODE_LEN && !$('verify').disabled) $('code-form').requestSubmit();
+      });
+      $('resend').addEventListener('click', function () {
+        $('code-msg').textContent = ''; sendCode().then(function () { $('code-msg').textContent = t('A new code is on its way.'); startCooldown(); });
+      });
+      $('other').addEventListener('click', function () {
+        clearInterval(timer); $('code-form').hidden = true; $('email-form').hidden = false; $('code').value = '';
+        $('lede').textContent = t('Enter the email address you gave us when you booked. We will send you a one-time code.'); $('email').focus();
+      });
+    })();
+  </script>
+<script src="/kabani-test/test-banner.js"></script>
+</body>
+</html>

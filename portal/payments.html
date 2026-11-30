@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en" data-lang-fixed="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Payments — Kabani Safaris</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="portal.css?v=20261130d">
+</head>
+<body>
+  <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+  <div class="sidebar-backdrop"></div>
+  <aside class="sidebar" id="site-menu">
+    <button class="sidebar-close" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+    <a class="sidebar-logo" href="admin.html">Kabani <span>Safaris</span></a>
+    <div class="sidebar-sub">Admin</div>
+    <nav class="sidebar-nav" id="nav">
+      <a href="admin.html">All trips</a>
+      <a href="payments.html" class="active" aria-current="page">Payments</a>
+      <a href="guides.html">Guides</a>
+    </nav>
+    <a class="sidebar-web" href="https://boby-jun.github.io/kabani-test/" data-icon="arrow-left">Back to website</a>
+    <div class="sidebar-foot">Signed in as admin<br><span id="who"></span><br><a href="index.html" data-signout>Sign out</a></div>
+  </aside>
+
+  <main>
+    <div class="wrap">
+
+      <section id="pay">
+        <div class="sec-head"><h1 style="font-size:clamp(34px,4.4vw,54px)">Payments</h1><p class="lede">What clients pay you, what you pay guides and suppliers, and what is left for you. Every total is in CHF.</p></div>
+        <div class="card">
+          <div class="pay-top">
+            <div class="seg" role="tablist" aria-label="Payments view">
+              <button type="button" role="tab" id="tab-margin" data-tab="margin" aria-selected="true">Margin</button>
+              <button type="button" role="tab" id="tab-in" data-tab="in" aria-selected="false">From clients</button>
+              <button type="button" role="tab" id="tab-out" data-tab="out" aria-selected="false">To guides and suppliers</button>
+            </div>
+            <div class="field"><label for="f-trip">Trip</label><select id="f-trip"></select></div>
+          </div>
+          <div id="panel" role="tabpanel" aria-live="polite"></div>
+          <p class="hint" id="fx-note"></p>
+        </div>
+      </section>
+      <datalist id="dl-guides"></datalist>
+      <datalist id="dl-cur"></datalist>
+      <div class="savebar" id="savebar" hidden>
+        <span class="todo-count" id="dirty" aria-live="polite">Unsaved changes</span>
+        <span class="row"><button class="btn ghost small" type="button" id="discard">Discard changes</button><button class="btn green small" type="button" id="save" data-icon="check">Save changes</button></span>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="vendor/supabase.js"></script>
+  <script src="config.js?v=20261117a"></script>
+  <script src="i18n.js?v=20261124a"></script>
+  <script src="portal.js?v=20261124a"></script>
+  <script src="finance.js?v=20261130a"></script>
+  <script>
+  portalStart('admin').then(function () { return financeLoad(); }).then(function () {
+    bindSignOut();
+    var $ = function (id) { return document.getElementById(id); };
+    $('who').textContent = DB.email;
+    var qs = new URLSearchParams(location.search);
+    var tab = ['margin', 'in', 'out'].indexOf(qs.get('tab')) >= 0 ? qs.get('tab') : 'margin';
+    var dirty = {}, removed = {}, fxAsked = {};
+    var longShort = { day: 'numeric', month: 'short', year: 'numeric' };
+    function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+    function tripsSorted() {
+      /* upcoming trips first, soonest on top; departed trips last, most recent first */
+      function du(t) { return t.start ? daysUntil(t.start) : 9999; }
+      return tripIds().map(function (id) { return DB.trips[id]; }).sort(function (a, b) { var da = du(a), db = du(b), pa = da < 0, pb = db < 0; return pa !== pb ? (pa ? 1 : -1) : (pa ? db - da : da - db); });
+    }
+    function when(t) { return t.start ? fmt(parseISO(t.start), longShort) : 'No date'; }
+    function selTrip() { return $('f-trip').value; }
+    function visibleTrips() { var s = selTrip(); return tripsSorted().filter(function (t) { return !s || t.id === s; }); }
+    function markDirty(id) { dirty[id] = true; $('savebar').hidden = false; $('dirty').textContent = 'Unsaved changes'; }
+    function anyDirty() { return Object.keys(dirty).length + Object.keys(removed).length > 0; }
+
+    /* ---------- trip picker, tabs ---------- */
+    $('f-trip').innerHTML = '<option value="">All trips</option>' + tripsSorted().map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.clientName) + ', ' + esc(t.title) + '</option>'; }).join('');
+    if (qs.get('trip') && DB.trips[qs.get('trip')]) $('f-trip').value = qs.get('trip');
+    $('dl-cur').innerHTML = CURRENCIES.map(function (c) { return '<option value="' + c + '">'; }).join('');
+    function url() { var q = []; if (selTrip()) q.push('trip=' + encodeURIComponent(selTrip())); if (tab !== 'margin') q.push('tab=' + tab); try { history.replaceState(null, '', location.pathname + (q.length ? '?' + q.join('&') : '')); } catch (e) {} }
+    function setTab(t) {
+      tab = t; url();
+      [].forEach.call(document.querySelectorAll('.seg [role=tab]'), function (b) { var on = b.getAttribute('data-tab') === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+      render();
+    }
+    document.querySelector('.seg').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) setTab(b.getAttribute('data-tab')); });
+    document.querySelector('.seg').addEventListener('keydown', function (e) {
+      var order = ['margin', 'in', 'out'], i = order.indexOf(tab);
+      if (e.key === 'ArrowRight') i = (i + 1) % 3; else if (e.key === 'ArrowLeft') i = (i + 2) % 3; else return;
+      e.preventDefault(); setTab(order[i]); $('tab-' + order[i]).focus();
+    });
+    $('f-trip').addEventListener('change', function () { url(); render(); });
+
+    /* ---------- exchange rates for the currencies in use ---------- */
+    function askRates() {
+      var jobs = [];
+      Object.keys(FIN.costs).forEach(function (k) {
+        var c = FIN.costs[k], cur = cleanCur(c.currency); if (cur.length !== 3 || cur === 'CHF') return;
+        var key = cur + '|latest'; if (!fxAsked[key]) { fxAsked[key] = 1; jobs.push(fxRate(cur)); }
+      });
+      return Promise.all(jobs);
+    }
+
+    /* ---------- tab: margin ---------- */
+    function renderMargin() {
+      var rows = visibleTrips().map(function (t) { return { t: t, m: tripMargin(t) }; });
+      if (!rows.length) return '<p class="empty-note">No trips yet.</p>';
+      var tp = 0, tc = 0, nC = 0, anyEst = false, anyMissing = false;
+      var body = rows.map(function (r) {
+        var m = r.m; if (m.count) { tp += m.price; tc += m.cost; nC++; } if (m.est) anyEst = true; if (m.unknown) anyMissing = true;
+        var note = !m.count ? 'No costs entered yet' : plural(m.count - m.open, 'cost') + ' paid of ' + m.count + (m.unknown ? ', ' + m.unknown + ' without a rate' : m.est ? ', rest at today’s rate' : '');
+        return '<tr><td data-label="Trip"><b>' + esc(r.t.clientName) + '</b><small class="sub">' + esc(r.t.title) + ', ' + esc(when(r.t)) + '</small></td>' +
+          '<td data-label="Client pays" class="num">' + money(m.price) + '</td>' +
+          '<td data-label="Costs" class="num">' + (m.count ? money(m.cost) : '–') + '</td>' +
+          '<td data-label="Your margin" class="num strong' + (m.count && m.margin < 0 ? ' neg' : '') + '">' + (m.count ? signed(m.margin) + (m.pct == null ? '' : '<small class="sub">' + m.pct.toFixed(1) + '%</small>') : '–') + '</td>' +
+          '<td data-label="Status" class="note">' + esc(note) + '</td>' +
+          '<td class="act"><button type="button" class="btn small ghost" data-open="' + esc(r.t.id) + '">Costs</button></td></tr>';
+      }).join('');
+      var tm = tp - tc;
+      var foot = nC > 1 ? '<tr class="total"><td data-label="Trips with costs"><b>Total</b><small class="sub">' + nC + ' trips with costs</small></td><td class="num" data-label="Client pays">' + money(tp) + '</td><td class="num" data-label="Costs">' + money(tc) + '</td><td class="num strong' + (tm < 0 ? ' neg' : '') + '" data-label="Your margin">' + signed(tm) + (tp ? '<small class="sub">' + (tm / tp * 100).toFixed(1) + '%</small>' : '') + '</td><td></td><td></td></tr>' : '';
+      return '<div class="table-wrap"><table class="fin"><thead><tr><th>Trip</th><th class="num">Client pays</th><th class="num">Costs</th><th class="num">Your margin</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead><tbody>' + body + foot + '</tbody></table></div>' +
+        '<p class="hint">Margin is the price the client agreed to pay minus every cost, converted to CHF. A cost you have paid is fixed at the rate of the day you paid it. A cost still open follows today’s rate' + (anyEst ? ', so it can still move' : '') + '.' + (anyMissing ? ' Costs without a rate are left out until you type one.' : '') + '</p>';
+    }
+
+    /* ---------- tab: from clients ---------- */
+    function renderIn() {
+      var items = [], rec = 0, todo = 0;
+      visibleTrips().forEach(function (t) {
+        var n = t.payments.length;
+        t.payments.forEach(function (p, i) {
+          var a = +p.amount || 0; if (!a) return;
+          if (p.paid) rec += a; else todo += a;
+          var d = p.date ? daysUntil(p.date) : null;
+          items.push({ t: t, p: p, a: a, d: d });
+        });
+      });
+      items.sort(function (x, y) { if (x.p.paid !== y.p.paid) return x.p.paid ? 1 : -1; return String(x.p.date || '9999').localeCompare(String(y.p.date || '9999')); });
+      if (!items.length) return '<p class="empty-note">No client payments yet. Add a price and instalments inside the trip.</p>';
+      var body = items.map(function (x) {
+        var chip = x.p.paid ? '<span class="chip ok">' + icon('check') + 'Paid</span>' : x.d == null ? '<span class="chip">No date</span>' : x.d < 0 ? '<span class="chip late"><i class="dot"></i>' + plural(-x.d, 'day') + ' late</span>' : x.d <= 20 ? '<span class="chip soon"><i class="dot"></i>Due in ' + plural(x.d, 'day') + '</span>' : '<span class="chip">Due in ' + plural(x.d, 'day') + '</span>';
+        return '<tr><td data-label="Trip"><b>' + esc(x.t.clientName) + '</b><small class="sub">' + esc(x.t.title) + '</small></td><td data-label="What">' + esc(x.p.note || 'Payment') + '</td><td data-label="Due">' + (x.p.date ? esc(fmt(parseISO(x.p.date), longShort)) : '–') + '</td><td data-label="Amount" class="num">' + money(x.a) + '</td><td data-label="Status">' + chip + '</td><td class="act"><a class="btn small ghost" href="admin.html?trip=' + esc(x.t.id) + '#money">Edit in trip</a></td></tr>';
+      }).join('');
+      return '<div class="table-wrap"><table class="fin"><thead><tr><th>Trip</th><th>What</th><th>Due</th><th class="num">Amount</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead><tbody>' + body + '</tbody></table></div>' +
+        '<p class="hint"><b>Received</b> ' + money(rec) + '. <b>Still to come</b> ' + money(todo) + '. Client payments are entered and ticked inside each trip, so you never type them twice.</p>';
+    }
+
+    /* ---------- tab: to guides and suppliers ---------- */
+    function costRow(c) {
+      var cur = cleanCur(c.currency), chf = cur === 'CHF', v = costChf(c), x = 'c' + c.id;
+      return '<div class="cost" data-id="' + esc(c.id) + '">' +
+        '<div class="cost-a">' +
+          '<div class="field"><label for="' + x + 's">Paid to</label><input id="' + x + 's" data-k="supplier" list="dl-guides" autocomplete="off" value="' + esc(c.supplier) + '" placeholder="Guide or supplier"></div>' +
+          '<div class="field"><label for="' + x + 'l">What for</label><input id="' + x + 'l" data-k="label" autocomplete="off" value="' + esc(c.label) + '" placeholder="Guide fee, driver, lodge"></div>' +
+          '<div class="field"><label for="' + x + 'c">Currency</label><input id="' + x + 'c" data-k="currency" list="dl-cur" maxlength="3" autocomplete="off" autocapitalize="characters" value="' + esc(cur) + '"></div>' +
+          '<div class="field"><label for="' + x + 'a">Amount</label><input id="' + x + 'a" data-k="amount" type="number" inputmode="decimal" min="0" step="0.01" value="' + esc(c.amount) + '"></div>' +
+          '<div class="field"><label for="' + x + 'd">Due</label><input id="' + x + 'd" data-k="due" type="date" value="' + esc(c.due) + '"></div>' +
+        '</div><div class="cost-b">' +
+          '<label class="check"><input type="checkbox" data-k="paid"' + (c.paid ? ' checked' : '') + '> Paid</label>' +
+          '<div class="field"><label for="' + x + 'p">Paid on</label><input id="' + x + 'p" data-k="paidOn" type="date" value="' + esc(c.paidOn) + '"' + (c.paid ? '' : ' disabled') + '></div>' +
+          '<div class="field rate"' + (chf ? ' hidden' : '') + '><label for="' + x + 'r" data-rate-label>CHF for 1 ' + esc(cur || '…') + '</label><input id="' + x + 'r" data-k="rate" type="number" inputmode="decimal" min="0" step="any" value="' + esc(c.rate) + '"><small class="sub" data-rate-note></small></div>' +
+          '<div class="cval" data-val></div>' +
+          '<button type="button" class="btn ghost small" data-rm aria-label="Remove this cost">Remove</button>' +
+        '</div></div>';
+    }
+    function valText(c) {
+      var cur = cleanCur(c.currency), v = costChf(c);
+      if (cur === 'CHF') return '<b>' + money(v.v) + '</b>';
+      if (v.v == null) return '<span class="chip wait">' + (cur.length === 3 ? 'Type the rate' : 'Add a currency') + '</span>';
+      return '<b>' + money(v.v) + '</b>' + (v.est ? '<small class="sub">estimate at today’s rate</small>' : '<small class="sub">fixed on payment day</small>');
+    }
+    function rateNote(c) {
+      var cur = cleanCur(c.currency); if (cur === 'CHF' || cur.length !== 3) return '';
+      if (c.rateManual && +c.rate) return 'Typed by you';
+      var k = cur + '|' + (c.paid && c.paidOn && c.paidOn < todayISO() ? c.paidOn : 'latest'), d = FX.date[k];
+      if (c.paid) return +c.rate ? (d ? 'European Central Bank, ' + fmt(parseISO(d), longShort) : '') : 'The ECB does not publish ' + cur + '. Type the rate you got.';
+      var l = FX.latest[cur]; return l ? 'Today: ' + l.toFixed(4) + ' (ECB' + (FX.date[cur + '|latest'] ? ', ' + fmt(parseISO(FX.date[cur + '|latest']), longShort) : '') + ')' : (k in FX.hist ? 'The ECB does not publish ' + cur + '. Type a rate to include it.' : '');
+    }
+    function paintRow(el, c) {
+      el.querySelector('[data-val]').innerHTML = valText(c);
+      var cur = cleanCur(c.currency), r = el.querySelector('.rate');
+      r.hidden = cur === 'CHF'; r.querySelector('[data-rate-label]').textContent = 'CHF for 1 ' + (cur || '…');
+      var inp = r.querySelector('input'); if (document.activeElement !== inp) inp.value = c.rate == null ? '' : c.rate; inp.placeholder = !c.paid && FX.latest[cur] ? FX.latest[cur].toFixed(4) : '';
+      r.querySelector('[data-rate-note]').textContent = rateNote(c);
+      el.querySelector('[data-k=paidOn]').disabled = !c.paid;
+    }
+    function refreshTotals() { var h = document.querySelector('[data-trip-tot]'); if (!h) return; [].forEach.call(document.querySelectorAll('[data-trip-tot]'), function (n) { var t = DB.trips[n.getAttribute('data-trip-tot')], m = tripMargin(t); n.innerHTML = m.count ? 'Costs <b>' + money(m.cost) + '</b>, margin <b' + (m.margin < 0 ? ' class="neg"' : '') + '>' + signed(m.margin) + '</b>' : 'No costs yet'; }); }
+    function renderOut() {
+      $('dl-guides').innerHTML = Object.keys(FIN.guides).map(function (k) { return '<option value="' + esc(FIN.guides[k].name) + '">'; }).join('');
+      var trips = visibleTrips(); if (!trips.length) return '<p class="empty-note">No trips yet.</p>';
+      return trips.map(function (t) {
+        var cs = tripCosts(t.id);
+        return '<div class="cgroup" data-trip="' + esc(t.id) + '"><div class="cgroup-head"><div><b>' + esc(t.clientName) + '</b><small class="sub">' + esc(t.title) + ', ' + esc(when(t)) + ' &middot; client pays ' + money(+t.price || 0) + '</small></div>' +
+          '<span class="cgroup-tot" data-trip-tot="' + esc(t.id) + '"></span><button type="button" class="btn small ghost" data-add="' + esc(t.id) + '" data-icon="plus">Add a cost</button></div>' +
+          (cs.length ? cs.map(costRow).join('') : '<p class="empty-note">No costs for this trip yet.</p>') + '</div>';
+      }).join('') + '<p class="hint">One line per payment you owe: the guide, a driver, a lodge. Choose any currency; the amount is converted to CHF with European Central Bank rates. If the ECB does not publish a currency (Kenyan shilling, for example), type the rate yourself. No bank details are kept here.</p>';
+    }
+
+    /* ---------- draw ---------- */
+    function render() {
+      if (FIN.error) { $('panel').innerHTML = '<p class="empty-note">' + esc(FIN.error) + '</p>'; return; }
+      var h = tab === 'margin' ? renderMargin() : tab === 'in' ? renderIn() : renderOut();
+      $('panel').innerHTML = h; paintIcons($('panel'));
+      [].forEach.call($('panel').querySelectorAll('.cost'), function (el) { paintRow(el, FIN.costs[el.getAttribute('data-id')]); });
+      refreshTotals();
+      $('fx-note').textContent = tab === 'out' ? '' : 'Exchange rates: European Central Bank, through frankfurter.dev. Only a currency code and a date are sent.';
+    }
+
+    /* ---------- editing costs ---------- */
+    function setRate(c, cur, iso, el) {
+      /* Fetch the rate of the payment day (or today's rate for an open cost) unless the user typed one. */
+      return fxRate(cur, iso).then(function (r) {
+        if (cleanCur(c.currency) !== cur) return;
+        if (c.paid) { if (!c.rateManual) { c.rate = r || ''; markDirty(c.id); } }
+        else if (!c.rateManual) { c.rate = ''; }
+        if (el && document.body.contains(el)) paintRow(el, c); refreshTotals();
+        if (tab === 'margin') render();
+      });
+    }
+    $('panel').addEventListener('input', function (e) {
+      var row = e.target.closest('.cost'), k = e.target.getAttribute('data-k'); if (!row || !k) return;
+      var c = FIN.costs[row.getAttribute('data-id')];
+      if (k === 'paid') return;
+      if (k === 'currency') { e.target.value = cleanCur(e.target.value); c.currency = e.target.value; c.rateManual = false; c.rate = ''; markDirty(c.id); paintRow(row, c); if (c.currency.length === 3) setRate(c, c.currency, c.paid ? c.paidOn : '', row); return; }
+      if (k === 'rate') { c.rate = e.target.value === '' ? '' : +e.target.value; c.rateManual = e.target.value !== ''; markDirty(c.id); paintRow(row, c); refreshTotals(); return; }
+      if (k === 'amount') c.amount = e.target.value === '' ? '' : +e.target.value; else c[k] = e.target.value;
+      if (k === 'supplier') { var g = Object.keys(FIN.guides).filter(function (id) { return FIN.guides[id].name === e.target.value; })[0]; c.supplierId = g || ''; }
+      if (k === 'paidOn') { if (!c.rateManual && c.paid && cleanCur(c.currency).length === 3) setRate(c, cleanCur(c.currency), c.paidOn, row); }
+      markDirty(c.id); paintRow(row, c); refreshTotals();
+    });
+    $('panel').addEventListener('change', function (e) {
+      var row = e.target.closest('.cost'); if (!row || e.target.getAttribute('data-k') !== 'paid') return;
+      var c = FIN.costs[row.getAttribute('data-id')]; c.paid = e.target.checked;
+      if (c.paid && !c.paidOn) { c.paidOn = todayISO(); row.querySelector('[data-k=paidOn]').value = c.paidOn; }
+      if (!c.paid) { if (!c.rateManual) c.rate = ''; }
+      markDirty(c.id); paintRow(row, c);
+      var cur = cleanCur(c.currency); if (cur.length === 3 && cur !== 'CHF') setRate(c, cur, c.paid ? c.paidOn : '', row); else refreshTotals();
+    });
+    $('panel').addEventListener('click', function (e) {
+      var add = e.target.closest('[data-add]'), rm = e.target.closest('[data-rm]'), op = e.target.closest('[data-open]');
+      if (op) { $('f-trip').value = op.getAttribute('data-open'); setTab('out'); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      if (add) {
+        var tid = add.getAttribute('data-add'), c = { id: uid('c'), tripId: tid, supplier: '', supplierId: '', label: '', currency: 'EUR', amount: '', due: '', paid: false, paidOn: '', rate: '', rateManual: false };
+        FIN.costs[c.id] = c; markDirty(c.id); askRates().then(function () {}); fxRate('EUR').then(function () { render(); });
+        render(); var el = $('panel').querySelector('.cost[data-id="' + c.id + '"] input'); if (el) el.focus(); return;
+      }
+      if (rm) {
+        var id = rm.closest('.cost').getAttribute('data-id'), c2 = FIN.costs[id];
+        if (!confirm('Remove this cost' + (c2.label ? ' (' + c2.label + ')' : '') + '? It is deleted when you save.')) return;
+        delete FIN.costs[id]; delete dirty[id]; removed[id] = true; $('savebar').hidden = false; render();
+      }
+    });
+    window.addEventListener('beforeunload', function (e) { if (anyDirty()) { e.preventDefault(); e.returnValue = ''; } });
+    $('discard').addEventListener('click', function () { if (confirm('Discard every unsaved change on this page?')) location.reload(); });
+    $('save').addEventListener('click', function () {
+      var btn = this; btn.disabled = true; $('dirty').textContent = 'Saving…';
+      var jobs = Object.keys(dirty).filter(function (id) { return FIN.costs[id]; }).map(function (id) { var c = FIN.costs[id]; return saveCost(c).then(function (ok) { return { ok: ok, id: id }; }); })
+        .concat(Object.keys(removed).map(function (id) { return deleteCost(id).then(function (ok) { return { ok: ok, id: id, rm: true }; }); }));
+      Promise.all(jobs).then(function (rs) {
+        btn.disabled = false; var bad = rs.filter(function (r) { return !r.ok; });
+        rs.forEach(function (r) { if (r.ok) { delete dirty[r.id]; delete removed[r.id]; } });
+        if (bad.length) { $('dirty').textContent = 'Not saved'; toast('Could not save everything. Check your connection and try again.'); return; }
+        $('savebar').hidden = true; toast('Saved.'); render();
+      });
+    });
+
+    askRates().then(function () { render(); });
+    setTab(tab);
+  });
+  </script>
+<script src="/kabani-test/test-banner.js"></script>
+</body>
+</html>

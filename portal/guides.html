@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-lang-fixed="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Guides — Kabani Safaris</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="portal.css?v=20261130d">
+</head>
+<body>
+  <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+  <div class="sidebar-backdrop"></div>
+  <aside class="sidebar" id="site-menu">
+    <button class="sidebar-close" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+    <a class="sidebar-logo" href="admin.html">Kabani <span>Safaris</span></a>
+    <div class="sidebar-sub">Admin</div>
+    <nav class="sidebar-nav" id="nav">
+      <a href="admin.html">All trips</a>
+      <a href="payments.html">Payments</a>
+      <a href="guides.html" class="active" aria-current="page">Guides</a>
+    </nav>
+    <a class="sidebar-web" href="https://boby-jun.github.io/kabani-test/" data-icon="arrow-left">Back to website</a>
+    <div class="sidebar-foot">Signed in as admin<br><span id="who"></span><br><a href="index.html" data-signout>Sign out</a></div>
+  </aside>
+
+  <main>
+    <div class="wrap">
+
+      <section id="guides">
+        <div class="sec-head"><h1 style="font-size:clamp(34px,4.4vw,54px)">Guides</h1><p class="lede">The guides and suppliers you work with, and where each contract stands. The page warns you 60 days before a contract ends.</p></div>
+        <div class="card">
+          <div id="g-list"></div>
+          <div class="row" style="margin-top:20px"><button class="btn green" type="button" id="g-add" data-icon="plus">Add a guide</button></div>
+          <p class="hint">Keep only what you need: a name, a region and the contract dates. Passport numbers, bank details and health information do not belong here.</p>
+        </div>
+      </section>
+      <div class="savebar" id="savebar" hidden>
+        <span class="todo-count" id="dirty" aria-live="polite">Unsaved changes</span>
+        <span class="row"><button class="btn ghost small" type="button" id="discard">Discard changes</button><button class="btn green small" type="button" id="save" data-icon="check">Save changes</button></span>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="vendor/supabase.js"></script>
+  <script src="config.js?v=20261117a"></script>
+  <script src="i18n.js?v=20261124a"></script>
+  <script src="portal.js?v=20261124a"></script>
+  <script src="finance.js?v=20261130a"></script>
+  <script>
+  portalStart('admin').then(function () { return financeLoad(); }).then(function () {
+    bindSignOut();
+    var $ = function (id) { return document.getElementById(id); };
+    $('who').textContent = DB.email;
+    var dirty = {}, removed = {};
+    var dshort = { day: 'numeric', month: 'short', year: 'numeric' };
+    function markDirty(id) { dirty[id] = true; $('savebar').hidden = false; $('dirty').textContent = 'Unsaved changes'; }
+    function anyDirty() { return Object.keys(dirty).length + Object.keys(removed).length > 0; }
+    function usedBy(g) { return Object.keys(FIN.costs).filter(function (k) { return FIN.costs[k].supplierId === g.id; }).length; }
+    function sorted() {
+      return Object.keys(FIN.guides).map(function (k) { return FIN.guides[k]; }).sort(function (a, b) {
+        var sa = contractSignal(a), sb2 = contractSignal(b); return sa.d - sb2.d || String(a.name).localeCompare(String(b.name));
+      });
+    }
+    function chip(g) {
+      var s = contractSignal(g), cls = s.level === 'late' ? 'late' : s.level === 'soon' ? 'soon' : s.level === 'ok' ? 'ok' : s.level === 'wait' ? 'wait' : '';
+      return '<span class="chip ' + cls + '">' + (s.level === 'late' || s.level === 'soon' ? '<i class="dot"></i>' : s.level === 'ok' ? icon('check') : '') + esc(s.text) + '</span>';
+    }
+    function card(g) {
+      var x = 'g' + g.id, c = g.contract || {}, st = c.status || 'none';
+      function opt(v, l) { return '<option value="' + v + '"' + (st === v ? ' selected' : '') + '>' + l + '</option>'; }
+      var used = usedBy(g);
+      return '<div class="guide-edit" data-id="' + esc(g.id) + '"><div class="guide-head"><b data-name>' + esc(g.name || 'New guide') + '</b><span data-chip>' + chip(g) + '</span><button type="button" class="btn ghost small" data-rm>Remove</button></div>' +
+        '<div class="form-grid">' +
+          '<div class="field"><label for="' + x + 'n">Name</label><input id="' + x + 'n" data-k="name" autocomplete="off" value="' + esc(g.name) + '"></div>' +
+          '<div class="field"><label for="' + x + 'b">Based in</label><input id="' + x + 'b" data-k="base" autocomplete="off" value="' + esc(g.base) + '" placeholder="Nairobi, Kigali, Arusha"></div>' +
+        '</div><div class="form-grid three">' +
+          '<div class="field"><label for="' + x + 's">Contract</label><select id="' + x + 's" data-k="status">' + opt('none', 'No contract yet') + opt('sent', 'Sent, waiting for signature') + opt('signed', 'Signed') + '</select></div>' +
+          '<div class="field"><label for="' + x + 'g">Signed on</label><input id="' + x + 'g" data-k="signed" type="date" value="' + esc(c.signed) + '"' + (st === 'signed' ? '' : ' disabled') + '></div>' +
+          '<div class="field"><label for="' + x + 'e">Ends on</label><input id="' + x + 'e" data-k="expires" type="date" value="' + esc(c.expires) + '"' + (st === 'signed' ? '' : ' disabled') + '></div>' +
+        '</div><div class="field"><label for="' + x + 't">Notes</label><textarea id="' + x + 't" data-k="notes" rows="2" placeholder="Languages, rates agreed, what the contract covers">' + esc(g.notes) + '</textarea></div>' +
+        (used ? '<p class="hint" style="margin:0">Used in ' + used + (used === 1 ? ' cost' : ' costs') + ' on the Payments page.</p>' : '') + '</div>';
+    }
+    function render() {
+      if (FIN.error) { $('g-list').innerHTML = '<p class="empty-note">' + esc(FIN.error) + '</p>'; $('g-add').hidden = true; return; }
+      var gs = sorted();
+      $('g-list').innerHTML = gs.length ? gs.map(card).join('') : '<p class="empty-note">No guides yet. Add the first one below.</p>';
+      paintIcons($('g-list'));
+      [].forEach.call($('g-list').querySelectorAll('textarea'), function (t) { t.style.height = 'auto'; t.style.height = Math.max(70, t.scrollHeight + 2) + 'px'; });
+    }
+    $('g-list').addEventListener('input', function (e) {
+      var row = e.target.closest('.guide-edit'), k = e.target.getAttribute('data-k'); if (!row || !k) return;
+      var g = FIN.guides[row.getAttribute('data-id')]; g.contract = g.contract || {};
+      if (k === 'status' || k === 'signed' || k === 'expires') {
+        g.contract[k] = e.target.value;
+        if (k === 'status') { var on = e.target.value === 'signed'; row.querySelector('[data-k=signed]').disabled = !on; row.querySelector('[data-k=expires]').disabled = !on; if (!on) { g.contract.signed = ''; g.contract.expires = ''; row.querySelector('[data-k=signed]').value = ''; row.querySelector('[data-k=expires]').value = ''; } }
+        row.querySelector('[data-chip]').innerHTML = chip(g);
+      } else { g[k] = e.target.value; if (k === 'name') row.querySelector('[data-name]').textContent = g.name || 'New guide'; }
+      markDirty(g.id);
+    });
+    $('g-add').addEventListener('click', function () {
+      var g = { id: uid('g'), name: '', base: '', notes: '', contract: { status: 'none', signed: '', expires: '' } };
+      FIN.guides[g.id] = g; markDirty(g.id); render();
+      var el = $('g-list').querySelector('[data-id="' + g.id + '"] input'); if (el) { el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    });
+    $('g-list').addEventListener('click', function (e) {
+      var rm = e.target.closest('[data-rm]'); if (!rm) return;
+      var id = rm.closest('.guide-edit').getAttribute('data-id'), g = FIN.guides[id], used = usedBy(g);
+      if (!confirm('Remove ' + (g.name || 'this guide') + '?' + (used ? ' The ' + used + ' cost' + (used === 1 ? '' : 's') + ' already entered keep the name as text.' : '') + ' It is deleted when you save.')) return;
+      delete FIN.guides[id]; delete dirty[id]; removed[id] = true; $('savebar').hidden = false; render();
+    });
+    window.addEventListener('beforeunload', function (e) { if (anyDirty()) { e.preventDefault(); e.returnValue = ''; } });
+    $('discard').addEventListener('click', function () { if (confirm('Discard every unsaved change on this page?')) location.reload(); });
+    $('save').addEventListener('click', function () {
+      var named = Object.keys(dirty).filter(function (id) { return FIN.guides[id] && !String(FIN.guides[id].name).trim(); });
+      if (named.length) { toast('Give each guide a name before saving.'); var f = $('g-list').querySelector('[data-id="' + named[0] + '"] input'); if (f) f.focus(); return; }
+      var btn = this; btn.disabled = true; $('dirty').textContent = 'Saving…';
+      var jobs = Object.keys(dirty).filter(function (id) { return FIN.guides[id]; }).map(function (id) { FIN.guides[id].name = String(FIN.guides[id].name).trim(); return saveGuide(FIN.guides[id]).then(function (ok) { return { ok: ok, id: id }; }); })
+        .concat(Object.keys(removed).map(function (id) { return deleteGuide(id).then(function (ok) { return { ok: ok, id: id }; }); }));
+      Promise.all(jobs).then(function (rs) {
+        btn.disabled = false; rs.forEach(function (r) { if (r.ok) { delete dirty[r.id]; delete removed[r.id]; } });
+        if (rs.some(function (r) { return !r.ok; })) { $('dirty').textContent = 'Not saved'; toast('Could not save everything. Check your connection and try again.'); return; }
+        $('savebar').hidden = true; toast('Saved.'); render();
+      });
+    });
+    render();
+  });
+  </script>
+<script src="/kabani-test/test-banner.js"></script>
+</body>
+</html>

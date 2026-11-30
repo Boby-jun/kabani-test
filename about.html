@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us — Kabani Safaris</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" href="favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --tan: #A26730; --tan-light: #C4915A; --tan-pale: #E8D4BB;
+      --navy-dark: #1A3344; --green: #4D7338; --green-dark: #354F28;
+      --ochre: #E2B04A; --cream: #EEE4D4; --cream-dark: #DDD0BA;
+      --dark: #2D2D2D; --off-white: #FAF7F2; --white: #FFFFFF;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Space Grotesk', sans-serif; color: var(--dark); background: var(--off-white); overflow-x: hidden; padding-left: 320px; }
+
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 320px;
+      z-index: 100; background: var(--navy-dark);
+      display: flex; flex-direction: column;
+      padding: 48px 40px 40px;
+      border-right: 1px solid rgba(255,255,255,0.06);
+    }
+    .sidebar-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px; white-space: nowrap; font-weight: 600; letter-spacing: -0.01em;
+      text-decoration: none;
+      color: var(--white); margin-bottom: 30px; line-height: 1.5;
+    }
+    .sidebar-logo span { color: var(--tan-light); }
+    .sidebar-nav { display: flex; flex-direction: column; flex: 1; gap: 0; }
+    .sidebar-nav a {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px; font-weight: 500; letter-spacing: 0.1em;
+      text-transform: uppercase; color: rgba(255,255,255,0.38);
+      text-decoration: none; padding: 15px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      transition: color 0.2s;
+    }
+    .sidebar-nav a:first-child { border-top: 1px solid rgba(255,255,255,0.07); }
+    .sidebar-nav a:hover, .sidebar-nav a.active { color: var(--white); }
+    .sidebar-nav a.nav-gold { color: var(--tan-light); }
+    .sidebar-nav a.nav-gold:hover { color: var(--tan-pale); }
+    .sidebar-nav a.nav-gold { display: flex; align-items: center; gap: 18px; }
+    .nav-new {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.12em; line-height: 1;
+      padding: 4px 9px; border-radius: 999px; background: var(--ochre, #E2B04A); color: var(--navy-dark, #1A3344);
+      animation: new-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.4s both, new-ring 4s ease-out 1.2s infinite;
+    }
+    .sidebar-nav a:hover .nav-new { transform: rotate(-4deg) scale(1.06); transition: transform 0.2s; }
+    @keyframes new-pop { from { opacity: 0; transform: scale(0.4) rotate(-12deg); } to { opacity: 1; transform: none; } }
+    @keyframes new-ring { 0% { box-shadow: 0 0 0 0 rgba(226,176,74,0.6); } 35%, 100% { box-shadow: 0 0 0 11px rgba(226,176,74,0); } }
+    .sidebar-nav a.nav-badge { display: flex; align-items: center; gap: 18px; }
+    .nav-new[hidden] { display: none; }
+    @media (prefers-reduced-motion: reduce) { .nav-new { animation: none; } }
+    .sidebar-nav a.nav-cta {
+      margin-top: 4px; text-align: center; color: var(--white);
+      background: var(--tan); border-bottom: none; border-radius: 2px;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .sidebar-nav a.nav-cta:hover, .sidebar-nav a.nav-cta.active { background: var(--tan-light); color: var(--white); transform: translateY(-1px); }
+    .sidebar-nav a.nav-login { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; margin-bottom: 40px; padding: 13px 0; color: var(--white); background: transparent; border: 1.5px solid rgba(255,255,255,0.5); border-radius: 2px; transition: background 0.2s, border-color 0.2s, transform 0.2s; }
+    .sidebar-nav a.nav-cta { border-top: none; }
+    .sidebar-nav a.nav-login + a { border-top: 1px solid rgba(255,255,255,0.07); }
+    .sidebar-nav a.nav-login svg { width: 18px; height: 18px; flex: none; }
+    .sidebar-nav a.nav-login:hover { background: rgba(255,255,255,0.1); border-color: var(--white); transform: translateY(-1px); }
+    .sidebar-footer {
+      margin-top: 28px; font-size: 10px; color: rgba(255,255,255,0.18);
+      letter-spacing: 0.06em; line-height: 1.9;
+    }
+
+    .eyebrow {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--tan);
+      margin-bottom: 12px; display: flex; align-items: center; gap: 12px;
+    }
+    .eyebrow::before { content: ''; width: 28px; height: 1px; background: var(--tan); }
+    .page { min-height: 100vh; display: flex; align-items: center; padding: 4vh 56px; position: relative; overflow: hidden; }
+    @media (min-width: 769px) and (min-height: 640px) {
+      body { height: 100vh; overflow: hidden; }
+      .page { height: 100vh; }
+    }
+    @media (max-width: 768px) {
+      body { padding-left: 0; }
+      .page { padding: 84px 24px 40px; }
+    }
+
+    body { background: #F6EEDF; }
+    .about-wrap { position: relative; z-index: 1; width: 100%; max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 4vh; }
+    .blob { position: absolute; border-radius: 50%; z-index: 0; pointer-events: none; }
+    .blob.b1 { width: 420px; height: 420px; background: var(--tan-pale); opacity: 0.55; top: -140px; right: -120px; }
+    .blob.b2 { width: 300px; height: 300px; background: #C9D8B6; opacity: 0.5; bottom: -120px; left: -80px; }
+
+    .who { display: grid; grid-template-columns: auto 1fr; gap: 44px; align-items: center; }
+    .portrait { position: relative; height: clamp(190px, 34vh, 330px); aspect-ratio: 4 / 5; }
+    .portrait::before {
+      content: ''; position: absolute; inset: 0; background: var(--tan);
+      border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%; transform: translate(12px, 12px) rotate(-3deg);
+    }
+    .portrait img {
+      position: relative; width: 100%; height: 100%; object-fit: cover; display: block;
+      border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%; border: 3px solid var(--dark);
+    }
+    .who-text h1 {
+      font-size: clamp(26px, min(3.4vw, 5vh), 46px); font-weight: 500; line-height: 1.05;
+      letter-spacing: -0.025em; margin-bottom: 14px; color: var(--dark);
+    }
+    .who-text h1 em { font-style: normal; color: var(--tan); }
+    .who-text p.bio { font-size: clamp(13.5px, 1.9vh, 16px); line-height: 1.6; color: #4D4034; max-width: 620px; font-weight: 400; }
+    .quote {
+      margin-top: 16px; display: inline-block; max-width: 620px;
+      background: var(--ochre); border: 2px solid var(--dark); border-radius: 14px;
+      padding: 12px 18px; font-size: clamp(12.5px, 1.7vh, 15px); font-weight: 500; line-height: 1.45;
+      box-shadow: 4px 4px 0 var(--dark); transform: rotate(-0.8deg);
+    }
+
+    .principles-head { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; margin-bottom: 2.2vh; }
+    .principles-head h2 { font-size: clamp(20px, min(2.3vw, 3.6vh), 34px); font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
+    .principles-head h2 span { color: var(--tan); }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .card {
+      position: relative; border: 2px solid var(--dark); border-radius: 22px;
+      padding: clamp(16px, 2.6vh, 26px) 22px clamp(16px, 2.6vh, 24px); box-shadow: 6px 6px 0 var(--dark);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card:nth-child(1) { background: var(--tan); color: var(--white); transform: rotate(-1.6deg); }
+    .card:nth-child(2) { background: var(--green); color: var(--white); transform: rotate(1.2deg) translateY(6px); }
+    .card:nth-child(3) { background: var(--ochre); color: var(--dark); transform: rotate(-0.8deg); }
+    .card:hover { transform: rotate(0) translateY(-6px); box-shadow: 9px 9px 0 var(--dark); }
+    .card-icon {
+      width: 46px; height: 46px; border-radius: 50%; background: var(--tan-pale); color: var(--green-dark);
+      border: 2px solid var(--green-dark); display: flex; align-items: center; justify-content: center; margin-bottom: 12px;
+    }
+    .card-icon svg { width: 25px; height: 25px; display: block; }
+    .card h3 { font-size: clamp(16px, 2.3vh, 21px); font-weight: 600; letter-spacing: -0.01em; margin-bottom: 8px; line-height: 1.15; }
+    .card p { font-size: clamp(12.5px, 1.65vh, 14.5px); line-height: 1.5; font-weight: 400; opacity: 0.95; }
+    @media (max-width: 1100px) { .who { grid-template-columns: 1fr; } .cards { grid-template-columns: 1fr; } }
+  
+    /* mobile menu: the sidebar slides in from a Menu button */
+    .menu-toggle, .sidebar-close, .sidebar-backdrop { display: none; }
+    @media (max-width: 768px) {
+      .menu-toggle {
+        position: fixed; top: 14px; left: 14px; z-index: 90; display: inline-flex; align-items: center; gap: 10px;
+        padding: 13px 16px 13px 14px; border: 1px solid rgba(255,255,255,0.18); border-radius: 999px;
+        background: #1A3344; color: #fff; font: 600 13px/1 'Space Grotesk', sans-serif; letter-spacing: 0.08em; text-transform: uppercase;
+        cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+      }
+      .menu-toggle svg { width: 18px; height: 18px; display: block; }
+      .sidebar {
+        display: flex; width: min(86vw, 320px); z-index: 130; transform: translateX(-102%); visibility: hidden;
+        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 0.32s;
+      }
+      .sidebar.open { transform: none; visibility: visible; box-shadow: 12px 0 40px rgba(0,0,0,0.35); transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
+      .sidebar-close {
+        display: flex; position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; align-items: center; justify-content: center;
+        border-radius: 50%; border: 1px solid rgba(255,255,255,0.2); background: transparent; color: #fff; font-size: 22px; line-height: 1; cursor: pointer;
+      }
+      .sidebar-backdrop { display: block; position: fixed; inset: 0; z-index: 120; background: rgba(8,16,22,0.55); opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+      .sidebar-backdrop.show { opacity: 1; pointer-events: auto; }
+      body.menu-open { overflow: hidden; }
+    }
+    @media (prefers-reduced-motion: reduce) { .sidebar, .sidebar-backdrop { transition: none; } }
+      .sidebar-close svg { width: 18px; height: 18px; display: block; }
+    svg.ar { width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-left: 0.5em; flex: none; }
+  </style>
+</head>
+<body>
+    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+  <div class="sidebar-backdrop"></div>
+  <aside class="sidebar" id="site-menu">
+    <button class="sidebar-close" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+    <a class="sidebar-logo" href="index.html">Kabani <span>Safaris</span></a>
+    <nav class="sidebar-nav">
+      <a href="plan-your-journey.html" class="nav-cta">Plan Your Journey</a>
+      <a href="https://boby-jun.github.io/kabani-test/portal/" class="nav-login"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.4 4-5 7-5s5.8 1.6 7 5"/></svg>Client Login</a>
+      <a href="index.html#services">Experiences</a>
+      <a href="index.html#destinations">Destinations</a>
+      <a href="index.html#coffee">Coffee</a>
+      <a href="about.html" class="active">About Us</a>
+      <a href="blog/" class="nav-badge">Field Notes <span class="nav-new" hidden>New</span></a>
+      <a href="travel-esim.html" class="nav-gold">Travel eSIM</a>
+    </nav>
+    <div class="sidebar-footer">
+      <p>Geneva, Switzerland</p>
+      <p>Est. 2026</p>
+    </div>
+  </aside>
+  <main class="page">
+    <span class="blob b1"></span><span class="blob b2"></span>
+    <div class="about-wrap">
+      <section class="who">
+        <div class="portrait"><img src="images/site/rafael-portrait-700.jpg" srcset="images/site/rafael-portrait-700.jpg 700w, images/site/rafael-portrait-1100.jpg 1100w" sizes="(max-width: 768px) 70vw, 340px" width="700" height="525" alt="Rafael Barakat" decoding="async" /></div>
+        <div class="who-text">
+          <p class="eyebrow">Who I Am</p>
+          <h1>A Consultant <em>Rooted in Africa</em></h1>
+          <p class="bio">After four years living in East Africa and based in Geneva, Switzerland, I built a deep network of local guides, operators, and farmers who know their terrain like the back of their hand. Kabani Safaris is not a booking platform — it is a consultancy that matches your curiosity with the right people on the ground.</p>
+          <p class="quote">"Every itinerary is built from scratch. The goal is always the same: a memory that outlasts the journey."</p>
+        </div>
+      </section>
+      <section>
+        <div class="principles-head">
+          <p class="eyebrow" style="margin:0">Our Philosophy</p>
+          <h2>Three principles that <span>guide every journey</span></h2>
+        </div>
+        <div class="cards">
+          <div class="card"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5.5" cy="18.5" r="2"/><path d="M7.7 18.5h6.8a3.5 3.5 0 0 0 3.5-3.5v-3.4"/><path d="M18 11.6c-2.1-2.2-3.4-3.8-3.4-5.5a3.4 3.4 0 1 1 6.8 0c0 1.7-1.3 3.3-3.4 5.5z"/><circle cx="18" cy="6.1" r="1.2"/></svg></div><h3>Tailor-Made by Design</h3><p>No two travellers are the same. Every itinerary is built from zero around your pace, interests, and budget — then refined until it fits perfectly.</p></div>
+          <div class="card"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c0-3.3 2.4-5.5 5.5-5.5s5.5 2.2 5.5 5.5"/><circle cx="16.8" cy="9" r="2.4"/><path d="M15.6 13.7c.4-.1.9-.2 1.4-.2 2.7 0 4.5 2 4.5 5"/></svg></div><h3>Local Professionals</h3><p>We connect you exclusively with guides and operators who live and breathe their territory. Deep knowledge is not taught in a classroom — it is inherited.</p></div>
+          <div class="card"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21v-8.5M7.5 21h9"/><path d="M12 14.2c-4.4 0-6.8-2.3-6.8-6.2 4.4 0 6.8 2.3 6.8 6.2z"/><path d="M12 11.6c0-3.9 2.4-6.2 6.8-6.2 0 3.9-2.4 6.2-6.8 6.2z"/></svg></div><h3>Impact-Led Travel</h3><p>Where possible, we route itineraries through cooperatives, community farms, and independent operators so that tourism becomes a direct economic engine for local producers.</p></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // mobile menu
+    (function() {
+      var b = document.querySelector('.menu-toggle'), s = document.querySelector('.sidebar'), bd = document.querySelector('.sidebar-backdrop'), c = document.querySelector('.sidebar-close');
+      if (!b || !s || !bd || !c) return;
+      function set(o) { s.classList.toggle('open', o); bd.classList.toggle('show', o); b.setAttribute('aria-expanded', o ? 'true' : 'false'); document.body.classList.toggle('menu-open', o); }
+      b.addEventListener('click', function() { set(true); });
+      c.addEventListener('click', function() { set(false); });
+      bd.addEventListener('click', function() { set(false); });
+      s.addEventListener('click', function(e) { if (e.target.closest('a')) set(false); });
+      document.addEventListener('keydown', function(e) { if (e.key === 'Escape') set(false); });
+      window.addEventListener('resize', function() { if (window.innerWidth > 768) set(false); });
+    })();
+  </script>
+<script src="/kabani-test/new-badge.js" defer></script>
+<script>
+(function () {
+  var m = document.cookie.match(/(?:^|; )kb_portal=(client|admin)/);
+  if (!m) return;
+  [].forEach.call(document.querySelectorAll('a.nav-login'), function (a) {
+    var admin = m[1] === 'admin';
+    a.href = 'https://boby-jun.github.io/kabani-test/portal/' + (admin ? 'admin.html' : 'trip.html');
+    if (a.lastChild && a.lastChild.nodeType === 3) a.lastChild.nodeValue = admin ? 'Admin' : 'My trip';
+  });
+})();
+</script>
+<script src="/kabani-test/test-banner.js"></script>
+</body>
+</html>

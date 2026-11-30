@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Plan Your Journey — Kabani Safaris</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" href="favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --tan: #A26730; --tan-light: #C4915A; --tan-pale: #E8D4BB;
+      --navy-dark: #1A3344; --green: #4D7338; --green-dark: #354F28;
+      --ochre: #E2B04A; --cream: #EEE4D4; --cream-dark: #DDD0BA;
+      --dark: #2D2D2D; --off-white: #FAF7F2; --white: #FFFFFF;
+      --tan-text: #855120; --muted-text: #6F6152;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Space Grotesk', sans-serif; color: var(--dark); background: var(--off-white); overflow-x: hidden; padding-left: 320px; }
+
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 320px;
+      z-index: 100; background: var(--navy-dark);
+      display: flex; flex-direction: column;
+      padding: 48px 40px 40px;
+      border-right: 1px solid rgba(255,255,255,0.06);
+    }
+    .sidebar-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px; white-space: nowrap; font-weight: 600; letter-spacing: -0.01em;
+      text-decoration: none;
+      color: var(--white); margin-bottom: 30px; line-height: 1.5;
+    }
+    .sidebar-logo span { color: var(--tan-light); }
+    .sidebar-nav { display: flex; flex-direction: column; flex: 1; gap: 0; }
+    .sidebar-nav a {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px; font-weight: 500; letter-spacing: 0.1em;
+      text-transform: uppercase; color: rgba(255,255,255,0.38);
+      text-decoration: none; padding: 15px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      transition: color 0.2s;
+    }
+    .sidebar-nav a:first-child { border-top: 1px solid rgba(255,255,255,0.07); }
+    .sidebar-nav a:hover, .sidebar-nav a.active { color: var(--white); }
+    .sidebar-nav a.nav-gold { color: var(--tan-light); }
+    .sidebar-nav a.nav-gold:hover { color: var(--tan-pale); }
+    .sidebar-nav a.nav-gold { display: flex; align-items: center; gap: 18px; }
+    .nav-new {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.12em; line-height: 1;
+      padding: 4px 9px; border-radius: 999px; background: var(--ochre, #E2B04A); color: var(--navy-dark, #1A3344);
+      animation: new-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.4s both, new-ring 4s ease-out 1.2s infinite;
+    }
+    .sidebar-nav a:hover .nav-new { transform: rotate(-4deg) scale(1.06); transition: transform 0.2s; }
+    @keyframes new-pop { from { opacity: 0; transform: scale(0.4) rotate(-12deg); } to { opacity: 1; transform: none; } }
+    @keyframes new-ring { 0% { box-shadow: 0 0 0 0 rgba(226,176,74,0.6); } 35%, 100% { box-shadow: 0 0 0 11px rgba(226,176,74,0); } }
+    .sidebar-nav a.nav-badge { display: flex; align-items: center; gap: 18px; }
+    .nav-new[hidden] { display: none; }
+    @media (prefers-reduced-motion: reduce) { .nav-new { animation: none; } }
+    .sidebar-nav a.nav-cta {
+      margin-top: 4px; text-align: center; color: var(--white);
+      background: var(--tan); border-bottom: none; border-radius: 2px;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .sidebar-nav a.nav-cta:hover, .sidebar-nav a.nav-cta.active { background: var(--tan-light); color: var(--white); transform: translateY(-1px); }
+    .sidebar-nav a.nav-login { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; margin-bottom: 40px; padding: 13px 0; color: var(--white); background: transparent; border: 1.5px solid rgba(255,255,255,0.5); border-radius: 2px; transition: background 0.2s, border-color 0.2s, transform 0.2s; }
+    .sidebar-nav a.nav-cta { border-top: none; }
+    .sidebar-nav a.nav-login + a { border-top: 1px solid rgba(255,255,255,0.07); }
+    .sidebar-nav a.nav-login svg { width: 18px; height: 18px; flex: none; }
+    .sidebar-nav a.nav-login:hover { background: rgba(255,255,255,0.1); border-color: var(--white); transform: translateY(-1px); }
+    .sidebar-footer {
+      margin-top: 28px; font-size: 10px; color: rgba(255,255,255,0.18);
+      letter-spacing: 0.06em; line-height: 1.9;
+    }
+
+    .eyebrow {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--tan-text);
+      margin-bottom: 12px; display: flex; align-items: center; gap: 12px;
+    }
+    .eyebrow::before { content: ''; width: 28px; height: 1px; background: var(--tan); }
+    .page { min-height: 100vh; display: flex; align-items: center; padding: 4vh 56px; position: relative; overflow: hidden; }
+    @media (min-width: 769px) and (min-height: 960px) {
+      body { height: 100vh; overflow: hidden; }
+      .page { height: 100vh; }
+    }
+    @media (max-width: 768px) {
+      body { padding-left: 0; }
+      .page { padding: 84px 24px 40px; }
+    }
+
+    body { background: #F6EEDF; }
+    .blob { position: absolute; border-radius: 50%; z-index: 0; pointer-events: none; }
+    .blob.b1 { width: 380px; height: 380px; background: var(--tan-pale); opacity: 0.55; top: -120px; left: -60px; }
+    .blob.b2 { width: 300px; height: 300px; background: #C9D8B6; opacity: 0.5; bottom: -120px; right: -80px; }
+    .plan-wrap { position: relative; z-index: 1; width: 100%; max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 56px; align-items: center; }
+    .plan-left h1 { font-size: clamp(28px, min(3.8vw, 6vh), 54px); font-weight: 500; line-height: 1.05; letter-spacing: -0.025em; margin-bottom: 16px; }
+    .plan-left h1 em { font-style: normal; color: var(--tan); }
+    .intro { font-size: clamp(13.5px, 1.85vh, 15.5px); line-height: 1.6; color: #4D4034; margin-bottom: 3vh; max-width: 440px; }
+    .plan-right { display: flex; flex-direction: column; gap: clamp(14px, 2.6vh, 24px); min-width: 0; }
+    .details { display: flex; flex-direction: column; gap: clamp(8px, 1.5vh, 14px); padding: 0 6px; }
+    .detail { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .detail > div { min-width: 0; }
+    .detail-value { overflow-wrap: break-word; }
+    .contact-actions { display: flex; gap: 8px; margin-top: 5px; }
+    .pill { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; color: var(--white); background: var(--green); border: 1.5px solid var(--dark); border-radius: 999px; padding: 5px 14px; transition: transform 0.15s; }
+    .pill.alt { background: var(--white); color: var(--dark); }
+    .pill:hover { transform: translateY(-1px); }
+    .details a:focus-visible { outline: 2px solid var(--tan); outline-offset: 3px; border-radius: 6px; }
+    .pill:focus-visible { border-radius: 999px; }
+    .detail:hover .detail-icon { background: var(--green); border-color: var(--green); color: var(--white); }
+    .detail-icon { color: var(--green-dark); transition: background 0.2s, color 0.2s, border-color 0.2s; width: 38px; height: 38px; border-radius: 50%; background: var(--tan-pale); border: 2px solid var(--green-dark); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .detail-label { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tan-text); }
+    .detail-value { font-size: 14px; font-weight: 500; }
+    .detail-value a { color: inherit; text-decoration: none; }
+    .plan-form {
+      background: var(--white); border: 2px solid var(--dark); border-radius: 24px; box-shadow: 8px 8px 0 var(--dark);
+      padding: clamp(18px, 3.2vh, 32px) 30px; display: flex; flex-direction: column; gap: clamp(8px, 1.6vh, 14px);
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .field label { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted-text); }
+    .field input, .field select, .field textarea {
+      font-family: 'Space Grotesk', sans-serif; font-size: 14px; color: var(--dark);
+      background: var(--off-white); border: 1.5px solid var(--cream-dark); border-radius: 8px;
+      padding: 11px 14px; outline: none; transition: border-color 0.2s; width: 100%;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--tan); background: var(--white); box-shadow: 0 0 0 4px rgba(162,103,48,0.16); }
+    .field input::placeholder, .field textarea::placeholder { color: #766757; }
+    .field input, .field select { min-height: 46px; }
+    .field select { appearance: none; -webkit-appearance: none; padding-right: 40px; cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%232D2D2D' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 14px center; }
+    .field.req label::after { content: " *"; color: var(--tan-text); }
+    .form-head { padding-bottom: 12px; border-bottom: 1.5px dashed var(--cream-dark); }
+    .form-head h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+    .form-head p { font-size: 12.5px; color: #7A6A5A; margin-top: 2px; }
+    .field textarea { resize: none; height: clamp(64px, 11vh, 110px); }
+    .submit {
+      font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--white); background: var(--tan); border: 2px solid var(--dark); border-radius: 999px;
+      padding: 14px 30px; cursor: pointer; box-shadow: 4px 4px 0 var(--dark); transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .submit { width: 100%; display: inline-flex; align-items: center; justify-content: center; }
+    .submit[disabled] { opacity: 0.65; cursor: wait; transform: none; }
+    .submit:hover { background: var(--tan-text); transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--dark); }
+    .form-error { display: none; font-size: 12px; color: #B04040; }
+    .success-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 1000; align-items: center; justify-content: center; }
+    .success-overlay.visible { display: flex; }
+    .success-box { background: var(--off-white); border: 2px solid var(--dark); border-radius: 20px; padding: 44px 40px; text-align: center; max-width: 420px; width: 90%; box-shadow: 8px 8px 0 var(--dark); }
+    .success-icon { width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%; background: var(--tan-pale); border: 2px solid var(--green-dark); color: var(--green-dark); display: flex; align-items: center; justify-content: center; }
+    .success-icon svg { width: 26px; height: 26px; display: block; }
+    .success-box h3 { font-size: 1.5rem; font-weight: 500; margin-bottom: 10px; }
+    .success-box p { font-size: 0.92rem; color: #6A5A4A; line-height: 1.65; margin-bottom: 22px; }
+    .success-close { background: var(--tan); color: var(--white); border: 2px solid var(--dark); border-radius: 999px; padding: 12px 30px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+    @media (min-width: 769px) and (max-height: 860px) {
+      body { height: auto !important; overflow-y: auto !important; }
+      .page { height: auto !important; min-height: 100vh; padding-top: 5vh; padding-bottom: 5vh; }
+    }
+    @media (max-width: 768px) {
+      .blob { display: none; }
+      .field input, .field select, .field textarea { font-size: 16px; }
+      .plan-form { box-shadow: 5px 5px 0 var(--dark); padding: 22px 20px; }
+    }
+    @media (max-width: 1100px) {
+      .plan-wrap { grid-template-columns: 1fr; gap: 28px; }
+      body { height: auto !important; overflow-y: auto !important; }
+      .page { height: auto !important; min-height: 100vh; }
+    }
+    @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+  
+    /* mobile menu: the sidebar slides in from a Menu button */
+    .menu-toggle, .sidebar-close, .sidebar-backdrop { display: none; }
+    @media (max-width: 768px) {
+      .menu-toggle {
+        position: fixed; top: 14px; left: 14px; z-index: 90; display: inline-flex; align-items: center; gap: 10px;
+        padding: 13px 16px 13px 14px; border: 1px solid rgba(255,255,255,0.18); border-radius: 999px;
+        background: #1A3344; color: #fff; font: 600 13px/1 'Space Grotesk', sans-serif; letter-spacing: 0.08em; text-transform: uppercase;
+        cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+      }
+      .menu-toggle svg { width: 18px; height: 18px; display: block; }
+      .sidebar {
+        display: flex; width: min(86vw, 320px); z-index: 130; transform: translateX(-102%); visibility: hidden;
+        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 0.32s;
+      }
+      .sidebar.open { transform: none; visibility: visible; box-shadow: 12px 0 40px rgba(0,0,0,0.35); transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
+      .sidebar-close {
+        display: flex; position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; align-items: center; justify-content: center;
+        border-radius: 50%; border: 1px solid rgba(255,255,255,0.2); background: transparent; color: #fff; font-size: 22px; line-height: 1; cursor: pointer;
+      }
+      .sidebar-backdrop { display: block; position: fixed; inset: 0; z-index: 120; background: rgba(8,16,22,0.55); opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+      .sidebar-backdrop.show { opacity: 1; pointer-events: auto; }
+      body.menu-open { overflow: hidden; }
+    }
+    @media (prefers-reduced-motion: reduce) { .sidebar, .sidebar-backdrop { transition: none; } }
+      .sidebar-close svg { width: 18px; height: 18px; display: block; }
+    svg.ar { width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-left: 0.5em; flex: none; }
+  
+    /* touch targets: 44px minimum on touch screens */
+    @media (pointer: coarse) {
+      .pill { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding-top: 0; padding-bottom: 0; }
+      .detail-value a:not(.pill) { display: inline-flex; align-items: center; min-height: 44px; }
+    }
+  </style>
+</head>
+<body>
+    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+  <div class="sidebar-backdrop"></div>
+  <aside class="sidebar" id="site-menu">
+    <button class="sidebar-close" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+    <a class="sidebar-logo" href="index.html">Kabani <span>Safaris</span></a>
+    <nav class="sidebar-nav">
+      <a href="plan-your-journey.html" class="nav-cta active">Plan Your Journey</a>
+      <a href="https://boby-jun.github.io/kabani-test/portal/" class="nav-login"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.4 4-5 7-5s5.8 1.6 7 5"/></svg>Client Login</a>
+      <a href="index.html#services">Experiences</a>
+      <a href="index.html#destinations">Destinations</a>
+      <a href="index.html#coffee">Coffee</a>
+      <a href="about.html">About Us</a>
+      <a href="blog/" class="nav-badge">Field Notes <span class="nav-new" hidden>New</span></a>
+      <a href="travel-esim.html" class="nav-gold">Travel eSIM</a>
+    </nav>
+    <div class="sidebar-footer">
+      <p>Geneva, Switzerland</p>
+      <p>Est. 2026</p>
+    </div>
+  </aside>
+  <main class="page">
+    <span class="blob b1"></span><span class="blob b2"></span>
+    <div class="plan-wrap">
+      <div class="plan-left">
+        <p class="eyebrow">Get in Touch</p>
+        <h1>Let's Plan <em>Your Journey</em></h1>
+        <p class="intro">Whether you have a vague idea or a detailed wish list, I start with a conversation. Tell me what excites you and I'll take it from there — connecting you with the right people in the right places.</p>
+      </div>
+      <div class="plan-right">
+      <form class="plan-form" id="contact-form">
+        <div class="form-head"><h2>Tell me about your trip</h2><p>I reply within 24 hours.</p></div>
+        <div class="row">
+          <div class="field req"><label for="first_name">First Name</label><input id="first_name" type="text" name="first_name" placeholder="Marie" required /></div>
+          <div class="field req"><label for="last_name">Last Name</label><input id="last_name" type="text" name="last_name" placeholder="Dupont" required /></div>
+        </div>
+        <div class="row">
+          <div class="field req"><label for="email">Email</label><input id="email" type="email" name="email" placeholder="marie@example.com" required /></div>
+          <div class="field"><label for="experience_type">Experience Type</label>
+            <select id="experience_type" name="experience_type">
+              <option value="">Select an experience…</option>
+              <option>Wildlife Safari</option>
+              <option>Adventure Safari</option>
+              <option>Agro-Tourism Safari</option>
+              <option>Not sure yet</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label for="departure_date">Preferred Departure Date</label><input id="departure_date" type="date" name="departure_date" /></div>
+        <div class="field"><label for="message">Tell me about your dream journey</label>
+          <textarea id="message" name="message" placeholder="Destinations you're curious about, travel dates, group size, anything that inspires you…"></textarea>
+        </div>
+        <p class="form-error" id="form-error">Something went wrong. Please try again or email reservations@kabanisafaris.com.</p>
+        <button type="submit" class="submit">Send Message<svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></button>
+      </form>
+      <div class="details">
+        <div class="detail"><span class="detail-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 19.5L12 5l9 14.5z"/><path d="M9.6 19.5L12 14.8l2.4 4.7"/></svg></span><div><div class="detail-label">Base</div><div class="detail-value">Geneva, Switzerland</div></div></div>
+        <div class="detail"><span class="detail-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><rect x="15" y="8.5" width="3.5" height="4" rx="0.8"/><path d="M6.5 10h5M6.5 13.5h6.5"/></svg></span><div><div class="detail-label">Email</div><div class="detail-value"><a href="mailto:reservations@kabanisafaris.com?subject=Planning%20my%20journey%20with%20Kabani%20Safaris">reservations@kabanisafaris.com</a></div></div></div>
+        <div class="detail"><span class="detail-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 4.5h3l1.6 4-2 1.3a9 9 0 0 0 4.4 4.4l1.3-2 4 1.6v3a1.7 1.7 0 0 1-1.8 1.7A14.5 14.5 0 0 1 3.5 6.3a1.7 1.7 0 0 1 1.7-1.8z"/><path d="M14 3.5a6.5 6.5 0 0 1 6.5 6.5M14 7a3 3 0 0 1 3 3"/></svg></span><div><div class="detail-label">Reach out</div><div class="contact-actions"><a class="pill" href="https://wa.me/41786112330?text=Hello%20Rafael%2C%20I%20found%20Kabani%20Safaris%20online%20and%20I%27d%20love%20your%20help%20planning%20a%20trip.%0A%0AFill%20in%3A%0A-%20Where%20I%27d%20like%20to%20go%3A%0A-%20When%3A%0A-%20Number%20of%20travellers%3A%0A-%20Budget%3A%0A-%20What%20I%27m%20hoping%20for%3A" target="_blank" rel="noopener">WhatsApp</a><a class="pill alt" href="tel:+41786112330">Call</a></div></div></div>
+        <div class="detail"><span class="detail-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="7.5" cy="15.5" r="3.6"/><circle cx="16.5" cy="15.5" r="3.6"/><path d="M10.6 14.8h2.8M5.6 12.6L6.8 6.5h2.7l.6 2.9M18.4 12.6l-1.2-6.1h-2.7l-.6 2.9"/></svg></span><div><div class="detail-label">Instagram</div><div class="detail-value"><a href="https://www.instagram.com/barakatrafael/" target="_blank" rel="noopener">@barakatrafael</a></div></div></div>
+      </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="success-overlay" id="success-overlay">
+    <div class="success-box">
+      <div class="success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 12.5l4.3 4.3 8.7-9.6"/></svg></div>
+      <h3>Application Submitted</h3>
+      <p>Thank you for reaching out. I'll review your request and be in touch within 24 hours.</p>
+      <button class="success-close" onclick="document.getElementById('success-overlay').classList.remove('visible')">Close</button>
+    </div>
+  </div>
+  <script>
+    document.getElementById('contact-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const form = e.target, err = document.getElementById('form-error');
+      err.style.display = 'none';
+      const btn = form.querySelector('.submit'), label = btn.innerHTML;
+      btn.disabled = true; btn.textContent = 'Sending…';
+      try {
+        const res = await fetch('https://formspree.io/f/xaewjgdg', { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } });
+        if (res.ok) { form.reset(); document.getElementById('success-overlay').classList.add('visible'); }
+        else err.style.display = 'block';
+      } catch { err.style.display = 'block'; }
+      btn.disabled = false; btn.innerHTML = label;
+    });
+  </script>
+  <script>
+    // mobile menu
+    (function() {
+      var b = document.querySelector('.menu-toggle'), s = document.querySelector('.sidebar'), bd = document.querySelector('.sidebar-backdrop'), c = document.querySelector('.sidebar-close');
+      if (!b || !s || !bd || !c) return;
+      function set(o) { s.classList.toggle('open', o); bd.classList.toggle('show', o); b.setAttribute('aria-expanded', o ? 'true' : 'false'); document.body.classList.toggle('menu-open', o); }
+      b.addEventListener('click', function() { set(true); });
+      c.addEventListener('click', function() { set(false); });
+      bd.addEventListener('click', function() { set(false); });
+      s.addEventListener('click', function(e) { if (e.target.closest('a')) set(false); });
+      document.addEventListener('keydown', function(e) { if (e.key === 'Escape') set(false); });
+      window.addEventListener('resize', function() { if (window.innerWidth > 768) set(false); });
+    })();
+  </script>
+<script src="/kabani-test/new-badge.js" defer></script>
+<script>
+(function () {
+  var m = document.cookie.match(/(?:^|; )kb_portal=(client|admin)/);
+  if (!m) return;
+  [].forEach.call(document.querySelectorAll('a.nav-login'), function (a) {
+    var admin = m[1] === 'admin';
+    a.href = 'https://boby-jun.github.io/kabani-test/portal/' + (admin ? 'admin.html' : 'trip.html');
+    if (a.lastChild && a.lastChild.nodeType === 3) a.lastChild.nodeValue = admin ? 'Admin' : 'My trip';
+  });
+})();
+</script>
+<script src="/kabani-test/test-banner.js"></script>
+</body>
+</html>

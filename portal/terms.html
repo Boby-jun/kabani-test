@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Terms of use — Kabani Safaris</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <meta name="description" content="Terms for using the Kabani Safaris client portal.">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="portal.css?v=20261124a">
+</head>
+<body class="legal-body">
+  <header class="legal-head">
+    <a class="brand" href="index.html">Kabani <span>Safaris</span></a>
+    <a class="web-link" href="trip.html" data-icon="arrow-left">Back to your portal</a>
+  </header>
+  <main class="legal">
+    <p class="draft-banner" id="draft"><b>Draft.</b> A Swiss lawyer has not yet reviewed this text, so it may be updated. The version and date are shown below the title.</p>
+
+    <h1>Terms of use</h1>
+    <p class="meta">Kabani Safaris client portal · Version 0.2 · 24 November 2026 · <a href="privacy.html">Privacy notice</a></p>
+
+    <p>These terms cover your use of the client portal. They do not replace your booking confirmation or travel contract with us, and they do not change your rights under it.</p>
+
+    <h2 id="what">1. What the portal is</h2>
+    <p>The portal is a free service for travellers who have booked a trip with Kabani Safaris. It shows your itinerary, guide, price and payment schedule, bookings and a preparation checklist, and lets you tick off checklist items. It is operated by Kabani Consulting, trading as Kabani Safaris, 24 Boulevard des Philosophes, 1205 Geneva, Switzerland.</p>
+
+    <h2 id="contract">2. The portal and your travel contract</h2>
+    <p>Your travel contract, booking confirmation and our booking conditions set out what you have bought, what it costs, when you pay and what happens if plans change. If anything in the portal differs from them, the contract and booking confirmation apply. Nothing in these terms limits your rights under the contract or under mandatory law, including the Swiss law on package travel where it applies.</p>
+
+    <h2 id="access">3. Your login</h2>
+    <ul>
+      <li>You sign in with the email address you gave us, using a one-time code we send to it. Accounts cannot be created by the public. A trip must be set up for your address first.</li>
+      <li>Your login is personal. Do not share the codes or your inbox access with others. You are responsible for what happens under your login.</li>
+      <li>If you think someone else has access to your email or your portal login, tell us straight away.</li>
+      <li>Your access to your trip page ends 3 months after your trip ends. We may also block a login earlier to protect the service or other clients, or if these terms are broken.</li>
+    </ul>
+
+    <h2 id="info">4. How reliable the information is</h2>
+    <ul>
+      <li>We keep the portal up to date, but itineraries, lodges and activities can change with wildlife, weather, park rules and what our local partners can provide. We will tell you about changes that matter.</li>
+      <li>Payments are shown as we have recorded them. If something looks wrong, please tell us. Showing a payment as received is not a legal receipt.</li>
+      <li>The checklist is a planning aid. Ticking an item does not prove that you meet any entry, visa, health or insurance requirement. You stay responsible for having valid travel documents, insurance and the vaccinations or health precautions advised for your trip.</li>
+      <li>We rely on information you give us being correct.</li>
+    </ul>
+
+    <h2 id="use">5. How to use it</h2>
+    <p>Please use the portal only for your own trip. Do not try to see anyone else's data, interfere with the service, copy it automatically, or use it for anything unlawful.</p>
+
+    <h2 id="availability">6. Availability and liability</h2>
+    <p>We aim to keep the portal available but cannot promise it will always work without interruption. To the extent the law allows, we are not liable for temporary unavailability of the portal or for indirect loss caused by using it. Nothing in these terms limits liability that cannot be limited by law, including liability for intent or gross negligence.</p>
+
+    <h2 id="content">7. Our content</h2>
+    <p>The texts, layout, logo and photographs in the portal belong to Kabani Safaris or to the people who made them, and are shown to you for your personal use. Please do not copy or republish them without asking.</p>
+
+    <h2 id="privacy">8. Your data</h2>
+    <p>How we handle personal data is explained in the <a href="privacy.html">privacy notice</a>.</p>
+
+    <h2 id="changes">9. Changes</h2>
+    <p>We may change these terms, for example when the portal gains new features. The version and date at the top show the latest one. Changes do not affect your travel contract.</p>
+
+    <h2 id="law">10. Law and courts</h2>
+    <p>Swiss law applies. The courts of Geneva have jurisdiction, subject to any mandatory rules that give consumers another place to sue.</p>
+
+    <h2 id="contact">11. Contact</h2>
+    <p><a href="mailto:reservations@kabanisafaris.com">reservations@kabanisafaris.com</a> · WhatsApp +41 78 611 23 30</p>
+    <p style="margin-top:28px"><a class="web-link" href="trip.html" data-icon="arrow-left">Back to your portal</a></p>
+  </main>
+  <script src="portal.js?v=20261124a"></script>
+  <script>
+    /* Who is reading? A visitor who came from the main website goes back to the website; everyone else (a client in the
+       portal, or someone at the login page) goes back to the portal. The website can also link here with ?from=website. */
+    (function () {
+      var fromSite = /[?&]from=website\b/.test(location.search) || /^https:\/\/(www\.)?kabanisafaris\.com(\/|$)/.test(document.referrer);
+      if (!fromSite) return;
+      [].forEach.call(document.querySelectorAll('a.web-link'), function (a) { a.href = 'https://boby-jun.github.io/kabani-test/'; a.textContent = 'Back to website'; });
+      [].forEach.call(document.querySelectorAll('a[href="terms.html"], a[href="privacy.html"]'), function (a) { a.href = a.getAttribute('href') + '?from=website'; });
+    })();
+  </script>
+<script src="/kabani-test/test-banner.js"></script>
+</body>
+</html>
