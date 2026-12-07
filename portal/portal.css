@@ -686,7 +686,7 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .show-pw { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; color: var(--muted); }
 
 /* ---- admin to-do list (todo.html) ---- */
-.td-add { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 220px) auto; gap: 0 16px; align-items: end; }
+.td-add { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 190px) minmax(0, 190px) auto; gap: 0 16px; align-items: end; }
 .td-add .btn { margin-bottom: 14px; }
 .td-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 6px 0 14px; padding-top: 18px; border-top: 1px solid var(--line); }
 .td-seg { display: inline-flex; border: 2px solid var(--dark); background: #fff; }
@@ -714,3 +714,13 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .td-url { color: var(--tan-text); font-size: 14px; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; }
 .td-edit .td-url { display: block; margin-top: -6px; }
 @media (max-width: 480px) { .td-seg { display: flex; width: 100%; } .td-seg button { flex: 1; padding: 0 8px; } }
+
+.td-bar { row-gap: 12px; }
+.td-tag { display: inline-block; margin-top: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.2; border: 1px solid var(--line); color: var(--muted); background: #fff; }
+.td-tag.p1 { background: var(--alert); border-color: var(--alert-dark); color: #fff; }
+.td-tag.p2 { background: var(--ochre); border-color: #9A7420; color: var(--navy-dark); }
+.td-tag.p3 { background: var(--tan-pale); border-color: var(--tan-light); color: var(--tan-text); }
+.td-tag.p4 { background: #fff; border-color: var(--line); color: var(--muted); }
+.td-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; border: 1px solid var(--dark); }
+.td-dot.p1 { background: var(--alert); } .td-dot.p2 { background: var(--ochre); } .td-dot.p3 { background: var(--tan-pale); } .td-dot.p4 { background: #fff; }
+.td-row.done .td-tag { opacity: .6; }
