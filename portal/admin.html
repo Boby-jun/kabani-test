@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261207a">
+  <link rel="stylesheet" href="portal.css?v=20261207b">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -21,13 +21,21 @@
     <div class="sidebar-sub">Admin</div>
     <nav class="sidebar-nav" id="nav">
       <a href="#trips">All trips</a>
-      <a href="#client" data-ed hidden>Client and trip</a>
-      <a href="#days" data-ed hidden>Itinerary days</a>
-      <a href="#money" data-ed hidden>Price and payments</a>
-      <a href="#bookings" data-ed hidden>Bookings</a>
-      <a href="#progress" data-ed hidden>Client checklist</a>
-      <a href="#translations" data-ed hidden>Translations</a>
-      <a href="#output" data-ed hidden>Languages and invite</a>
+      <div class="nav-trip" id="trip-menu" hidden>
+        <button type="button" class="nav-trip-btn" id="trip-menu-btn" aria-expanded="false" aria-controls="trip-menu-list">
+          <span class="nav-trip-text"><small id="trip-menu-client">This trip</small><b id="trip-menu-sec">Choose a section</b></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="nav-trip-list" id="trip-menu-list" hidden>
+          <a href="#client">Client and trip</a>
+          <a href="#days">Itinerary days</a>
+          <a href="#money">Price and payments</a>
+          <a href="#bookings">Bookings</a>
+          <a href="#progress">Client checklist</a>
+          <a href="#translations">Translations</a>
+          <a href="#output">Languages and invite</a>
+        </div>
+      </div>
       <a href="payments.html">Payments</a>
       <a href="guides.html">Guides</a>
     </nav>
@@ -176,7 +184,7 @@
     $('who').textContent = DB.email;
     var trip = newTrip({ clientName: '', email: '', title: '' }), editorOpen = false, dirty = false, lastCl = '', savedPaid = [], receipts = {}, sending = false, isNew = false;
     var longDate = { day: 'numeric', month: 'long', year: 'numeric' }, shortDate = { day: 'numeric', month: 'short', year: 'numeric' };
-    function mark() { dirty = true; $('dirty').textContent = 'Unsaved changes'; renderTable(); }
+    function mark() { dirty = true; $('dirty').textContent = 'Unsaved changes'; renderTable(); onScroll(); }
     function clean(a) { return a.map(function (s) { return String(s).trim(); }).filter(Boolean); }
     function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
 
@@ -224,9 +232,15 @@
 
     /* ---------- open and close the editor ---------- */
     function setNav() {
-      [].forEach.call(document.querySelectorAll('#nav [data-ed]'), function (a) { a.hidden = !editorOpen; });
+      $('trip-menu').hidden = !editorOpen; if (!editorOpen) tripMenu(false);
       onScroll();
     }
+    /* the trip's sections live in one dropdown, so the side menu never needs to scroll */
+    function tripMenu(open) { $('trip-menu-list').hidden = !open; $('trip-menu-btn').setAttribute('aria-expanded', open ? 'true' : 'false'); }
+    $('trip-menu-btn').addEventListener('click', function () { tripMenu($('trip-menu-list').hidden); });
+    $('trip-menu-list').addEventListener('click', function (e) { if (e.target.closest('a')) tripMenu(false); });
+    document.addEventListener('click', function (e) { if (!$('trip-menu-list').hidden && !$('trip-menu').contains(e.target)) tripMenu(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('trip-menu-list').hidden) { tripMenu(false); $('trip-menu-btn').focus(); } });
     function editingText() {
       $('editing').textContent = isNew
         ? 'You are creating a new trip. Add the client name, the sign-in email and the trip title, then press Save changes. You can change everything afterwards.'
@@ -751,9 +765,12 @@
 
     /* ---------- side menu highlight ---------- */
     function onScroll() {
-      var links = [].slice.call(document.querySelectorAll('#nav a')).filter(function (a) { return !a.hidden && a.getAttribute('href').charAt(0) === '#'; }), y = window.scrollY + 140, cur = 0;
-      links.forEach(function (a, i) { var s = document.querySelector(a.getAttribute('href')); if (s && s.offsetTop <= y) cur = i; });
+      var home = document.querySelector('#nav > a[href="#trips"]'), links = [].slice.call($('trip-menu-list').querySelectorAll('a')), y = window.scrollY + 140, cur = -1;
+      if (editorOpen) links.forEach(function (a, i) { var sec = document.querySelector(a.getAttribute('href')); if (sec && sec.offsetTop <= y) cur = i; });
+      home.classList.toggle('active', cur < 0);
       links.forEach(function (a, i) { a.classList.toggle('active', i === cur); });
+      $('trip-menu-btn').classList.toggle('active', cur >= 0);
+      if (editorOpen) { $('trip-menu-client').textContent = (trip.clientName || '').trim() || 'New trip'; $('trip-menu-sec').textContent = cur >= 0 ? links[cur].textContent : 'Choose a section'; }
     }
     window.addEventListener('scroll', onScroll, { passive: true });
 

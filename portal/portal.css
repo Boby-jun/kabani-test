@@ -654,3 +654,20 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .pay-head .rc { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .pay-head .rc-note { margin-left: auto; font-size: 14px; color: var(--muted, #6b6359); }
 .pay-head .rm-pay + .rc { margin-left: 12px; }
+
+/* admin side menu: the open trip's sections sit in one dropdown, so the menu never scrolls */
+.nav-trip { position: relative; border-bottom: 1px solid rgba(255,255,255,0.07); padding: 8px 0; }
+.nav-trip[hidden] { display: none; }
+.nav-trip-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 8px 14px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.2); color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.nav-trip-btn:active { transform: scale(0.99); }
+.nav-trip-btn svg { width: 20px; height: 20px; flex: none; }
+.nav-trip-text { min-width: 0; }
+.nav-trip-text small { display: block; font-size: 12px; letter-spacing: 0.06em; color: rgba(255,255,255,0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-trip-text b { display: block; margin-top: 2px; font-size: 14px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-trip-list { position: absolute; left: 0; right: 0; top: calc(100% - 4px); z-index: 6; background: #234559; border: 1px solid rgba(255,255,255,0.22); box-shadow: 0 16px 34px rgba(0,0,0,0.45); max-height: calc(100vh - 330px); overflow-y: auto; }
+.nav-trip-list[hidden] { display: none; }
+.nav-trip-list a { display: block; padding: 13px 16px; font-size: 13px; }
+.nav-trip-list a:last-child { border-bottom: 0; }
+.nav-trip-list a:first-child { border-top: 0; }
+.nav-trip-list a.active { color: #fff; background: rgba(255,255,255,0.09); }
+@media (hover: hover) and (pointer: fine) { .nav-trip-btn:hover { background: rgba(255,255,255,0.12); } .nav-trip-list a:hover { background: rgba(255,255,255,0.07); } }
