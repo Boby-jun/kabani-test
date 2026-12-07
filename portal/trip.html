@@ -132,6 +132,7 @@
     var $ = function (id) { return document.getElementById(id); };
     if (DB.admin) { $('admin-strip').hidden = false; $('side-admin').hidden = false; paintIcons(); }
     if (!trip) {
+      $('nav').style.display = 'none'; $('who').textContent = DB.email;
       document.querySelector('main').innerHTML = '<div class="wrap" style="padding:96px 24px"><div class="sec-head"><h1 style="font-size:clamp(30px,4vw,44px)">' + t('No trip here yet') + '</h1><p class="lede">' + esc(t('We could not find an active trip for {email}. Trip pages close 3 months after the trip ends. If you expect one, write to', { email: DB.email })) + ' <a href="mailto:reservations@kabanisafaris.com">reservations@kabanisafaris.com</a> ' + t('and we will sort it out.') + '</p></div><p><a class="btn ghost" href="' + WEBSITE + '" data-icon="arrow-left">' + t('Back to kabanisafaris.com') + '</a></p></div>';
       paintIcons(); return;
     }
