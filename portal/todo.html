@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261207k">
+  <link rel="stylesheet" href="portal.css?v=20261207l">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -39,7 +39,7 @@
           <form class="td-add" id="td-add" autocomplete="off">
             <div class="field"><label for="td-new">Add a to-do</label><input id="td-new" maxlength="200" placeholder="What needs doing?" required></div>
             <div class="field"><label for="td-grp">List</label><select id="td-grp"></select></div>
-            <div class="field"><label for="td-pri">Priority</label><select id="td-pri"></select></div>
+            <div class="field"><label for="td-pri">Colour</label><select id="td-pri"></select></div>
             <button class="btn green" type="submit" data-icon="plus">Add</button>
           </form>
           <div class="td-bar">
@@ -49,12 +49,17 @@
               <button type="button" data-f="all" aria-pressed="false">All</button>
             </div>
             <div class="td-seg" role="group" aria-label="Order by">
-              <button type="button" data-s="priority" aria-pressed="true">By priority</button>
+              <button type="button" data-s="color" aria-pressed="true">By colour</button>
               <button type="button" data-s="list" aria-pressed="false">By list</button>
             </div>
             <span class="todo-count" id="td-count" aria-live="polite"></span>
           </div>
           <div class="bar gold" role="progressbar" aria-label="Share of to-dos done" id="td-bar"><i></i></div>
+          <details class="td-rule"><summary>How the colours are decided</summary>
+            <p><b>Red</b>: needed so clients can come in and use their portal safely, and so the legal side is covered.</p>
+            <p><b>Yellow</b>: keeps the website robust, or makes it more competitive. Do these next.</p>
+            <p><b>Green</b>: convenience, ideas and bigger projects. No rush.</p>
+          </details>
           <div id="td-list"></div>
         </div>
       </section>
@@ -78,16 +83,17 @@
       { id: 'later', name: 'Later', hint: 'Ideas and parked work.' }
     ];
     var PRIS = [
-      { id: 1, name: 'Must do first', hint: 'Needed so clients can come in and use their portal safely, and so the legal side is covered.' },
-      { id: 2, name: 'Important', hint: 'Do these right after: they protect clients, emails and accessibility.' },
-      { id: 3, name: 'When ready', hint: 'Improves the site and your daily work. Nothing breaks without it.' },
-      { id: 4, name: 'Later', hint: 'Ideas and bigger projects, once the above is solid.' }
+      { id: 1, name: 'Red: top priority', short: 'Red', hint: 'Needed so clients can come in and use their portal safely, and so the legal side is covered.' },
+      { id: 2, name: 'Yellow: soon', short: 'Yellow', hint: 'Keeps the website robust, or makes it more competitive. Do these next.' },
+      { id: 3, name: 'Green: not urgent', short: 'Green', hint: 'Convenience, ideas and bigger projects. No rush.' }
     ];
-    var items = {}, filter = 'open', sortBy = 'priority', editing = null, loaded = false;
-    try { sortBy = localStorage.getItem('kabani_todo_sort') === 'list' ? 'list' : 'priority'; } catch (e) {}
-    $('td-pri').innerHTML = PRIS.map(function (p) { return '<option value="' + p.id + '"' + (p.id === 3 ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('');
-    function pri(i) { var p = +i.priority; return p >= 1 && p <= 4 ? p : 3; }
+    var items = {}, filter = 'open', sortBy = 'color', editing = null, loaded = false;
+    try { sortBy = localStorage.getItem('kabani_todo_sort2') === 'list' ? 'list' : 'color'; } catch (e) {}
+    $('td-pri').innerHTML = PRIS.map(function (p) { return '<option value="' + p.id + '"' + (p.id === 2 ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('');
+    function pri(i) { var p = +i.priority; return p >= 3 ? 3 : p >= 1 ? p : 2; }
     function priName(n) { return PRIS[n - 1].name; }
+    function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+    function adate(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
     $('td-grp').innerHTML = GROUPS.map(function (g) { return '<option value="' + g.id + '">' + esc(g.name) + '</option>'; }).join('');
     paintIcons();
 
@@ -110,16 +116,18 @@
           '<div class="field"><label for="' + x + 'n">Note</label><textarea id="' + x + 'n" data-k="note" rows="2">' + esc(it.note) + '</textarea></div>' +
           '<div class="form-grid"><div class="field"><label for="' + x + 'l">Link (optional)</label><input id="' + x + 'l" data-k="link" type="url" placeholder="https://" value="' + esc(it.link) + '">' + (safeLink(it.link) ? '<a class="td-url" href="' + esc(safeLink(it.link)) + '" target="_blank" rel="noopener">' + esc(it.link) + '</a>' : '') + '</div>' +
           '<div class="field"><label for="' + x + 'g">List</label><select id="' + x + 'g" data-k="group">' + GROUPS.map(function (g) { return '<option value="' + g.id + '"' + (g.id === gid(it) ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select></div></div>' +
-          '<div class="field"><label for="' + x + 'p">Priority</label><select id="' + x + 'p" data-k="priority">' + PRIS.map(function (p) { return '<option value="' + p.id + '"' + (p.id === pri(it) ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select></div>' +
+          '<div class="form-grid"><div class="field"><label for="' + x + 'a">Added on</label><input id="' + x + 'a" data-k="added" type="date" value="' + esc(it.added) + '"></div></div>' +
+          '<div class="field"><label for="' + x + 'p">Colour</label><select id="' + x + 'p" data-k="priority">' + PRIS.map(function (p) { return '<option value="' + p.id + '"' + (p.id === pri(it) ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select></div>' +
           '<div class="row"><button class="btn green small" type="submit">Save</button><button class="btn ghost small" type="button" data-cancel>Cancel</button><button class="btn ghost small td-del" type="button" data-del>Delete</button></div></form>';
       }
       var lk = safeLink(it.link);
       return '<div class="td-row' + (it.done ? ' done' : '') + '" data-id="' + esc(it.id) + '">' +
         '<button type="button" class="td-box" role="checkbox" aria-checked="' + (it.done ? 'true' : 'false') + '" aria-label="' + esc(it.title) + '" data-tick>' + icon('check') + '</button>' +
         '<div class="td-main"><b>' + esc(it.title) + '</b>' +
-        '<span class="td-tag' + (sortBy === 'priority' ? '' : ' p' + pri(it)) + '">' + esc(sortBy === 'priority' ? gname(gid(it)) : priName(pri(it))) + '</span>' +
+        '<span class="td-tag' + (sortBy === 'color' ? '' : ' p' + pri(it)) + '">' + esc(sortBy === 'color' ? gname(gid(it)) : priName(pri(it))) + '</span>' +
         (it.note ? '<small>' + esc(it.note) + '</small>' : '') +
         (lk ? '<small><a class="td-url" href="' + esc(lk) + '" target="_blank" rel="noopener">' + esc(lk) + '</a></small>' : '') +
+        (it.added ? '<small>Added ' + esc(adate(it.added)) + '</small>' : '') +
         (it.done && it.doneAt ? '<small>Done on ' + esc(dstr(it.doneAt)) + '</small>' : '') + '</div>' +
         '<button type="button" class="td-edit-btn" data-edit aria-label="Edit: ' + esc(it.title) + '">Edit</button></div>';
     }
@@ -135,12 +143,12 @@
       var out = '';
       function visible(i) { return filter === 'all' || (filter === 'done' ? i.done : !i.done) || editing === i.id; }
       function byPos(a, b) { return (a.done - b.done) || ((a.pos || 0) - (b.pos || 0)); }
-      if (sortBy === 'priority') {
+      if (sortBy === 'color') {
         PRIS.forEach(function (p) {
           var mine = all.filter(function (i) { return pri(i) === p.id; }).sort(byPos), shown = mine.filter(visible);
           if (!shown.length) return;
           var o = mine.filter(function (i) { return !i.done; }).length;
-          out += '<div class="group"><h4><span><i class="td-dot p' + p.id + '"></i>' + (p.id) + '. ' + esc(p.name) + '</span><span class="todo-count">' + o + ' open</span></h4><p class="td-hint">' + esc(p.hint) + '</p>' + shown.map(rowHtml).join('') + '</div>';
+          out += '<div class="group"><h4><span><i class="td-dot p' + p.id + '"></i>' + esc(p.name) + '</span><span class="todo-count">' + o + ' open</span></h4><p class="td-hint">' + esc(p.hint) + '</p>' + shown.map(rowHtml).join('') + '</div>';
         });
       } else {
         GROUPS.forEach(function (g) {
@@ -158,7 +166,7 @@
     $('td-add').addEventListener('submit', function (e) {
       e.preventDefault();
       var t = $('td-new').value.trim(); if (!t) return;
-      var it = { id: uid('t'), title: t, note: '', link: '', group: $('td-grp').value, priority: +$('td-pri').value, done: false, pos: nextPos() };
+      var it = { id: uid('t'), title: t, note: '', link: '', group: $('td-grp').value, priority: +$('td-pri').value, added: today(), done: false, pos: nextPos() };
       items[it.id] = it; $('td-new').value = ''; render();
       save(it).then(function (ok) { if (!ok) { delete items[it.id]; render(); toast('Could not save. Check your connection and try again.'); } });
     });
@@ -189,7 +197,7 @@
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && editing) { editing = null; render(); } });
     [].forEach.call(document.querySelectorAll('.td-seg button[data-f]'), function (b) { b.addEventListener('click', function () { filter = b.getAttribute('data-f'); render(); }); });
-    [].forEach.call(document.querySelectorAll('.td-seg button[data-s]'), function (b) { b.addEventListener('click', function () { sortBy = b.getAttribute('data-s'); try { localStorage.setItem('kabani_todo_sort', sortBy); } catch (e) {} render(); }); });
+    [].forEach.call(document.querySelectorAll('.td-seg button[data-s]'), function (b) { b.addEventListener('click', function () { sortBy = b.getAttribute('data-s'); try { localStorage.setItem('kabani_todo_sort2', sortBy); } catch (e) {} render(); }); });
 
     sb.from('admin_todos').select('id,data').then(function (r) {
       if (r.error) { console.error(r.error); $('td-list').innerHTML = '<p class="empty-note">The to-do table is not set up in the database yet.</p>'; $('td-add').hidden = true; return; }

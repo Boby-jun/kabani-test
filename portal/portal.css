@@ -719,8 +719,11 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .td-tag { display: inline-block; margin-top: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.2; border: 1px solid var(--line); color: var(--muted); background: #fff; }
 .td-tag.p1 { background: var(--alert); border-color: var(--alert-dark); color: #fff; }
 .td-tag.p2 { background: var(--ochre); border-color: #9A7420; color: var(--navy-dark); }
-.td-tag.p3 { background: var(--tan-pale); border-color: var(--tan-light); color: var(--tan-text); }
-.td-tag.p4 { background: #fff; border-color: var(--line); color: var(--muted); }
+.td-tag.p3 { background: var(--green); border-color: var(--green-dark); color: #fff; }
 .td-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; border: 1px solid var(--dark); }
-.td-dot.p1 { background: var(--alert); } .td-dot.p2 { background: var(--ochre); } .td-dot.p3 { background: var(--tan-pale); } .td-dot.p4 { background: #fff; }
+.td-dot.p1 { background: var(--alert); } .td-dot.p2 { background: var(--ochre); } .td-dot.p3 { background: var(--green); }
 .td-row.done .td-tag { opacity: .6; }
+
+.td-rule { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+.td-rule summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; color: var(--tan-text); text-decoration: underline; text-underline-offset: 3px; }
+.td-rule p { margin: 4px 0; max-width: 70ch; line-height: 1.5; }
