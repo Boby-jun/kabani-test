@@ -713,3 +713,4 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 
 .td-url { color: var(--tan-text); font-size: 14px; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; }
 .td-edit .td-url { display: block; margin-top: -6px; }
+@media (max-width: 480px) { .td-seg { display: flex; width: 100%; } .td-seg button { flex: 1; padding: 0 8px; } }
