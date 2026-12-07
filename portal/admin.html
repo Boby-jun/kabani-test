@@ -405,8 +405,7 @@
         if (r.error || !r.data) { console.error(r.error); toast('Could not prepare the email: ' + ((r.error && r.error.message) || 'unknown error')); return; }
         var d = r.data;
         $('rc-h').textContent = rcAgain ? 'Send the receipt again?' : 'Send the final payment receipt?';
-        $('rc-to').textContent = d.to; $('rc-lang').textContent = langLabel(d.lang); $('rc-subj').textContent = d.subject; $('rc-frame').srcdoc = '<!doctype html><meta charset="utf-8"><body style="margin:16px;background:#fff">' + d.html + '<script src="/kabani-test/test-banner.js"></script>
-</body>';
+        $('rc-to').textContent = d.to; $('rc-lang').textContent = langLabel(d.lang); $('rc-subj').textContent = d.subject; $('rc-frame').srcdoc = '<!doctype html><meta charset="utf-8"><body style="margin:16px;background:#fff">' + d.html;
         $('rc').showModal(); $('rc-cancel').focus();
       });
     });
@@ -808,5 +807,6 @@
     if (wanted && loadTripById(wanted)) openTrip(wanted);
   });
   </script>
+<script src="/kabani-test/test-banner.js"></script>
 </body>
 </html>
