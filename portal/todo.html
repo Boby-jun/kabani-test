@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" data-lang-fixed="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>To-do — Kabani Safaris</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="portal.css?v=20261207h">
+</head>
+<body>
+  <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+  <div class="sidebar-backdrop"></div>
+  <aside class="sidebar" id="site-menu">
+    <button class="sidebar-close" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+    <a class="sidebar-logo" href="admin.html">Kabani <span>Safaris</span></a>
+    <div class="sidebar-sub">Admin</div>
+    <nav class="sidebar-nav" id="nav">
+      <a href="admin.html">All trips</a>
+      <a href="payments.html">Payments</a>
+      <a href="guides.html">Guides</a>
+      <a href="todo.html" class="active" aria-current="page">To-do</a>
+    </nav>
+    <a class="sidebar-web" href="https://boby-jun.github.io/kabani-test/" data-icon="arrow-left">Back to website</a>
+    <div class="sidebar-foot">Signed in as admin<br><span id="who"></span><br><a href="index.html" data-signout>Sign out</a></div>
+  </aside>
+
+  <main>
+    <div class="wrap">
+
+      <section id="todo">
+        <div class="sec-head"><h1 style="font-size:clamp(34px,4.4vw,54px)">To-do</h1><p class="lede">Your list. Tick a line when it is done: it is saved straight away and stays the same on every device.</p></div>
+
+        <div class="card td-card">
+          <form class="td-add" id="td-add" autocomplete="off">
+            <div class="field"><label for="td-new">Add a to-do</label><input id="td-new" maxlength="200" placeholder="What needs doing?" required></div>
+            <div class="field"><label for="td-grp">List</label><select id="td-grp"></select></div>
+            <button class="btn green" type="submit" data-icon="plus">Add</button>
+          </form>
+          <div class="td-bar">
+            <div class="td-seg" role="group" aria-label="Show">
+              <button type="button" data-f="open" aria-pressed="true">Open</button>
+              <button type="button" data-f="done" aria-pressed="false">Done</button>
+              <button type="button" data-f="all" aria-pressed="false">All</button>
+            </div>
+            <span class="todo-count" id="td-count" aria-live="polite"></span>
+          </div>
+          <div class="bar gold" role="progressbar" aria-label="Share of to-dos done" id="td-bar"><i></i></div>
+          <div id="td-list"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="vendor/supabase.js"></script>
+  <script src="config.js?v=20261117a"></script>
+  <script src="i18n.js?v=20261124a"></script>
+  <script src="portal.js?v=20261207c"></script>
+  <script>
+  portalStart('admin').then(function () {
+    bindSignOut();
+    var $ = function (id) { return document.getElementById(id); };
+    $('who').textContent = DB.email;
+    var GROUPS = [
+      { id: 'mine', name: 'Mine to do', hint: 'Things only you can do.' },
+      { id: 'yes', name: 'Waiting for your yes', hint: 'Ready on the test site. Say publish it.' },
+      { id: 'build', name: 'I build next', hint: 'Things I build for you, test site first.' },
+      { id: 'later', name: 'Later', hint: 'Ideas and parked work.' }
+    ];
+    var items = {}, filter = 'open', editing = null, loaded = false;
+    $('td-grp').innerHTML = GROUPS.map(function (g) { return '<option value="' + g.id + '">' + esc(g.name) + '</option>'; }).join('');
+    paintIcons();
+
+    function uid(p) { return p + '-' + Math.random().toString(36).slice(2, 9); }
+    function gid(i) { return GROUPS.some(function (g) { return g.id === i.group; }) ? i.group : 'later'; }
+    function save(it) {
+      var d = clone(it); delete d.id;
+      return sb.from('admin_todos').upsert({ id: it.id, data: d }).then(function (r) { if (r.error) console.error(r.error); return !r.error; });
+    }
+    function nextPos() { return Object.keys(items).reduce(function (m, k) { return Math.max(m, items[k].pos || 0); }, 0) + 1; }
+    function safeLink(u) { return /^https?:\/\//i.test(u || '') ? u : ''; }
+    function dstr(iso) { try { return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; } }
+
+    function rowHtml(it) {
+      if (editing === it.id) {
+        var x = 'e' + it.id.replace(/[^a-z0-9]/gi, '');
+        return '<form class="td-edit" data-id="' + esc(it.id) + '">' +
+          '<div class="field"><label for="' + x + 't">To-do</label><input id="' + x + 't" data-k="title" maxlength="200" value="' + esc(it.title) + '" required></div>' +
+          '<div class="field"><label for="' + x + 'n">Note</label><textarea id="' + x + 'n" data-k="note" rows="2">' + esc(it.note) + '</textarea></div>' +
+          '<div class="form-grid"><div class="field"><label for="' + x + 'l">Link (optional)</label><input id="' + x + 'l" data-k="link" type="url" placeholder="https://" value="' + esc(it.link) + '"></div>' +
+          '<div class="field"><label for="' + x + 'g">List</label><select id="' + x + 'g" data-k="group">' + GROUPS.map(function (g) { return '<option value="' + g.id + '"' + (g.id === it.group ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select></div></div>' +
+          '<div class="row"><button class="btn green small" type="submit">Save</button><button class="btn ghost small" type="button" data-cancel>Cancel</button><button class="btn ghost small td-del" type="button" data-del>Delete</button></div></form>';
+      }
+      var lk = safeLink(it.link);
+      return '<div class="td-row' + (it.done ? ' done' : '') + '" data-id="' + esc(it.id) + '">' +
+        '<button type="button" class="td-box" role="checkbox" aria-checked="' + (it.done ? 'true' : 'false') + '" aria-label="' + esc(it.title) + '" data-tick>' + icon('check') + '</button>' +
+        '<div class="td-main"><b>' + esc(it.title) + '</b>' +
+        (it.note ? '<small>' + esc(it.note) + '</small>' : '') +
+        (lk ? '<small><a href="' + esc(lk) + '" target="_blank" rel="noopener">Open the page</a></small>' : '') +
+        (it.done && it.doneAt ? '<small>Done on ' + esc(dstr(it.doneAt)) + '</small>' : '') + '</div>' +
+        '<button type="button" class="td-edit-btn" data-edit aria-label="Edit: ' + esc(it.title) + '">Edit</button></div>';
+    }
+    function render() {
+      var all = Object.keys(items).map(function (k) { return items[k]; });
+      var nDone = all.filter(function (i) { return i.done; }).length, nOpen = all.length - nDone;
+      $('td-count').textContent = nOpen + ' open · ' + nDone + ' done';
+      $('td-bar').firstElementChild.style.width = (all.length ? Math.round(100 * nDone / all.length) : 0) + '%';
+      $('td-bar').setAttribute('aria-valuenow', all.length ? Math.round(100 * nDone / all.length) : 0);
+      [].forEach.call(document.querySelectorAll('.td-seg button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-f') === filter ? 'true' : 'false'); });
+      if (!loaded) return;
+      var out = '';
+      GROUPS.forEach(function (g) {
+        var mine = all.filter(function (i) { return gid(i) === g.id; }).sort(function (a, b) { return (a.done - b.done) || ((a.pos || 0) - (b.pos || 0)); });
+        var shown = mine.filter(function (i) { return filter === 'all' || (filter === 'done' ? i.done : !i.done) || editing === i.id; });
+        if (!shown.length) return;
+        var o = mine.filter(function (i) { return !i.done; }).length;
+        out += '<div class="group"><h4><span>' + esc(g.name) + '</span><span class="todo-count">' + o + ' open</span></h4><p class="td-hint">' + esc(g.hint) + '</p>' + shown.map(rowHtml).join('') + '</div>';
+      });
+      $('td-list').innerHTML = out || '<p class="empty-note">' + (filter === 'done' ? 'Nothing ticked yet.' : filter === 'open' ? 'Everything is done. Well done.' : 'No to-dos yet. Add the first one above.') + '</p>';
+      if (editing) { var f = $('td-list').querySelector('.td-edit input'); if (f && !f.dataset.focused) { f.dataset.focused = '1'; f.focus(); } }
+    }
+
+    $('td-add').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var t = $('td-new').value.trim(); if (!t) return;
+      var it = { id: uid('t'), title: t, note: '', link: '', group: $('td-grp').value, done: false, pos: nextPos() };
+      items[it.id] = it; $('td-new').value = ''; render();
+      save(it).then(function (ok) { if (!ok) { delete items[it.id]; render(); toast('Could not save. Check your connection and try again.'); } });
+    });
+    $('td-list').addEventListener('click', function (e) {
+      var row = e.target.closest('[data-id]'); if (!row) return;
+      var it = items[row.getAttribute('data-id')]; if (!it) return;
+      if (e.target.closest('[data-tick]')) {
+        var was = { done: it.done, doneAt: it.doneAt };
+        it.done = !it.done; if (it.done) it.doneAt = new Date().toISOString(); else delete it.doneAt;
+        render();
+        save(it).then(function (ok) { if (!ok) { it.done = was.done; if (was.doneAt) it.doneAt = was.doneAt; else delete it.doneAt; render(); toast('Could not save that tick. Try again.'); } });
+      } else if (e.target.closest('[data-edit]')) { editing = it.id; render(); }
+      else if (e.target.closest('[data-cancel]')) { editing = null; render(); }
+      else if (e.target.closest('[data-del]')) {
+        if (!confirm('Delete "' + it.title + '"? This cannot be undone.')) return;
+        var copy = clone(it); delete items[it.id]; editing = null; render();
+        sb.from('admin_todos').delete().eq('id', copy.id).then(function (r) { if (r.error) { items[copy.id] = copy; render(); toast('Could not delete. Try again.'); } });
+      }
+    });
+    $('td-list').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = e.target, it = items[f.getAttribute('data-id')]; if (!it) return;
+      var prev = clone(it);
+      [].forEach.call(f.querySelectorAll('[data-k]'), function (el) { it[el.getAttribute('data-k')] = el.value.trim(); });
+      if (!it.title) { it.title = prev.title; }
+      editing = null; render();
+      save(it).then(function (ok) { if (!ok) { items[it.id] = prev; render(); toast('Could not save that change. Try again.'); } });
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && editing) { editing = null; render(); } });
+    [].forEach.call(document.querySelectorAll('.td-seg button'), function (b) { b.addEventListener('click', function () { filter = b.getAttribute('data-f'); render(); }); });
+
+    sb.from('admin_todos').select('id,data').then(function (r) {
+      if (r.error) { console.error(r.error); $('td-list').innerHTML = '<p class="empty-note">The to-do table is not set up in the database yet.</p>'; $('td-add').hidden = true; return; }
+      r.data.forEach(function (row) { var d = row.data || {}; d.id = row.id; items[row.id] = d; });
+      loaded = true; render();
+    });
+    render();
+  });
+  </script>
+<script src="/kabani-test/test-banner.js"></script>
+</body>
+</html>
