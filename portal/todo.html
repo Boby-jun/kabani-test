@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261207h">
+  <link rel="stylesheet" href="portal.css?v=20261207i">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -67,9 +67,9 @@
     var $ = function (id) { return document.getElementById(id); };
     $('who').textContent = DB.email;
     var GROUPS = [
-      { id: 'mine', name: 'Mine to do', hint: 'Things only you can do.' },
+      { id: 'mine', name: 'To do now', hint: 'Needs you: do these first.' },
       { id: 'yes', name: 'Waiting for your yes', hint: 'Ready on the test site. Say publish it.' },
-      { id: 'build', name: 'I build next', hint: 'Things I build for you, test site first.' },
+      { id: 'build', name: 'Next to build', hint: 'Coming up on the site and portal, test site first.' },
       { id: 'later', name: 'Later', hint: 'Ideas and parked work.' }
     ];
     var items = {}, filter = 'open', editing = null, loaded = false;
@@ -92,7 +92,7 @@
         return '<form class="td-edit" data-id="' + esc(it.id) + '">' +
           '<div class="field"><label for="' + x + 't">To-do</label><input id="' + x + 't" data-k="title" maxlength="200" value="' + esc(it.title) + '" required></div>' +
           '<div class="field"><label for="' + x + 'n">Note</label><textarea id="' + x + 'n" data-k="note" rows="2">' + esc(it.note) + '</textarea></div>' +
-          '<div class="form-grid"><div class="field"><label for="' + x + 'l">Link (optional)</label><input id="' + x + 'l" data-k="link" type="url" placeholder="https://" value="' + esc(it.link) + '"></div>' +
+          '<div class="form-grid"><div class="field"><label for="' + x + 'l">Link (optional)</label><input id="' + x + 'l" data-k="link" type="url" placeholder="https://" value="' + esc(it.link) + '">' + (safeLink(it.link) ? '<a class="td-url" href="' + esc(safeLink(it.link)) + '" target="_blank" rel="noopener">' + esc(it.link) + '</a>' : '') + '</div>' +
           '<div class="field"><label for="' + x + 'g">List</label><select id="' + x + 'g" data-k="group">' + GROUPS.map(function (g) { return '<option value="' + g.id + '"' + (g.id === it.group ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select></div></div>' +
           '<div class="row"><button class="btn green small" type="submit">Save</button><button class="btn ghost small" type="button" data-cancel>Cancel</button><button class="btn ghost small td-del" type="button" data-del>Delete</button></div></form>';
       }
@@ -101,7 +101,7 @@
         '<button type="button" class="td-box" role="checkbox" aria-checked="' + (it.done ? 'true' : 'false') + '" aria-label="' + esc(it.title) + '" data-tick>' + icon('check') + '</button>' +
         '<div class="td-main"><b>' + esc(it.title) + '</b>' +
         (it.note ? '<small>' + esc(it.note) + '</small>' : '') +
-        (lk ? '<small><a href="' + esc(lk) + '" target="_blank" rel="noopener">Open the page</a></small>' : '') +
+        (lk ? '<small><a class="td-url" href="' + esc(lk) + '" target="_blank" rel="noopener">' + esc(lk) + '</a></small>' : '') +
         (it.done && it.doneAt ? '<small>Done on ' + esc(dstr(it.doneAt)) + '</small>' : '') + '</div>' +
         '<button type="button" class="td-edit-btn" data-edit aria-label="Edit: ' + esc(it.title) + '">Edit</button></div>';
     }

@@ -710,3 +710,6 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .td-edit .btn.td-del { margin-left: auto; }
 @media (hover: hover) and (pointer: fine) { .td-row:not(.done) .td-box:hover::before { background: var(--tan-pale); } .td-seg button:not([aria-pressed="true"]):hover { background: var(--tan-pale); } }
 @media (max-width: 720px) { .td-add { grid-template-columns: 1fr; } .td-add .btn { width: 100%; } }
+
+.td-url { color: var(--tan-text); font-size: 14px; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; }
+.td-edit .td-url { display: block; margin-top: -6px; }
