@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261207b">
+  <link rel="stylesheet" href="portal.css?v=20261207c">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -237,6 +237,10 @@
     }
     /* the trip's sections live in one dropdown, so the side menu never needs to scroll */
     function tripMenu(open) { $('trip-menu-list').hidden = !open; $('trip-menu-btn').setAttribute('aria-expanded', open ? 'true' : 'false'); }
+    /* All trips (and the logo) take you back to the plain list: the open trip closes and the trip menu goes away */
+    [].forEach.call(document.querySelectorAll('.sidebar-logo, #nav > a[href="#trips"]'), function (a) {
+      a.addEventListener('click', function (e) { e.preventDefault(); if (editorOpen) closeEditor(); else $('trips').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    });
     $('trip-menu-btn').addEventListener('click', function () { tripMenu($('trip-menu-list').hidden); });
     $('trip-menu-list').addEventListener('click', function (e) { if (e.target.closest('a')) tripMenu(false); });
     document.addEventListener('click', function (e) { if (!$('trip-menu-list').hidden && !$('trip-menu').contains(e.target)) tripMenu(false); });
