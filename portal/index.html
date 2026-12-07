@@ -86,6 +86,18 @@
         }, 1000);
         $('resend').textContent = t('Send a new code in {n}s', { n: cooldown });
       }
+      /* Supabase allows one code email per address per minute; its message says how many seconds are left */
+      function waitSeconds(msg) { var m = /(\d+)\s*seconds?/i.exec(msg || ''); return Math.min(Math.max(m ? +m[1] : 60, 1), 120); }
+      var waitTimer = null;
+      function waitThenRetry(msg) {
+        var n = waitSeconds(msg), btn = $('send');
+        clearInterval(waitTimer); btn.disabled = true;
+        function tick() {
+          if (n <= 0) { clearInterval(waitTimer); btn.disabled = false; $('email-msg').textContent = t('You can ask for a code again now. Press Continue.'); return; }
+          $('email-msg').textContent = t('A code was just sent to this address. Please wait {n} seconds, then press Continue again.', { n: n }); n--;
+        }
+        tick(); waitTimer = setInterval(tick, 1000);
+      }
       function sendCode() {
         var redirect = new URL('index.html', location.href).href;
         return sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: true, emailRedirectTo: redirect } });
@@ -117,7 +129,7 @@
         busy($('send'), true, t('Sending…')); $('email-msg').textContent = '';
         sendCode().then(function (r) {
           busy($('send'), false, t('Continue with your email'));
-          if (r.error && (r.error.status === 429 || /rate|limit|seconds/i.test(r.error.message || ''))) { $('email-msg').textContent = t('Too many requests. Please wait a minute and try again.'); return; }
+          if (r.error && (r.error.status === 429 || /rate|limit|seconds/i.test(r.error.message || ''))) { waitThenRetry(r.error.message); return; }
           /* The same answer whether or not the address has a trip, so nobody can probe who our clients are. */
           $('email-form').hidden = true; $('code-form').hidden = false;
           $('lede').textContent = t('If {email} has a trip with us, a code is on its way. It can take a minute.', { email: email });
@@ -146,7 +158,11 @@
         if (d.length === CODE_LEN && !$('verify').disabled) $('code-form').requestSubmit();
       });
       $('resend').addEventListener('click', function () {
-        $('code-msg').textContent = ''; sendCode().then(function () { $('code-msg').textContent = t('A new code is on its way.'); startCooldown(); });
+        $('code-msg').textContent = '';
+        sendCode().then(function (r) {
+          if (r.error && (r.error.status === 429 || /rate|limit|seconds/i.test(r.error.message || ''))) { var n = waitSeconds(r.error.message); $('code-msg').textContent = t('A code was just sent. You can ask for another in {n} seconds.', { n: n }); return; }
+          $('code-msg').textContent = t('A new code is on its way.'); startCooldown();
+        });
       });
       $('other').addEventListener('click', function () {
         clearInterval(timer); $('code-form').hidden = true; $('email-form').hidden = false; $('code').value = '';
