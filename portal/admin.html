@@ -41,7 +41,7 @@
       <a href="todo.html">To-do</a>
     </nav>
     <a class="sidebar-web" href="https://boby-jun.github.io/kabani-test/" data-icon="arrow-left">Back to website</a>
-    <div class="sidebar-foot">Signed in as admin<br><span id="who"></span><br><button type="button" class="linkish" id="pw-open">Set admin password</button><br><a href="index.html" data-signout>Sign out</a></div>
+    <div class="sidebar-foot">Signed in as admin<br><span id="who"></span><br><button type="button" class="linkish" id="pw-open">Set admin password</button><br><button type="button" class="linkish" id="bk-open">Download backup</button><br><a href="index.html" data-signout>Sign out</a></div>
   </aside>
 
   <main>
@@ -423,6 +423,20 @@
       });
     });
     $('rc-cancel').addEventListener('click', function () { $('rc').close(); });
+    /* manual backup: every admin table in one file. Contains client data, so it is for Rafael only. */
+    $('bk-open').addEventListener('click', function () {
+      if (!confirm('This file holds all client data in plain text. Save it somewhere private, such as your password manager, and never send it by email. Download it now?')) return;
+      var tables = ['admins', 'trips', 'trip_progress', 'guides', 'trip_costs', 'receipt_log', 'admin_todos'];
+      Promise.all(tables.map(function (t) { return sb.from(t).select('*').then(function (r) { return { t: t, r: r }; }); })).then(function (rs) {
+        var out = { taken_at: new Date().toISOString(), tables: {} }, bad = [];
+        rs.forEach(function (x) { if (x.r.error) bad.push(x.t); else out.tables[x.t] = x.r.data || []; });
+        if (bad.length) { toast('Could not read: ' + bad.join(', ') + '. No file was saved.'); return; }
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
+        a.download = 'kabani-backup-' + out.taken_at.slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+        toast('Backup downloaded. Keep the file private.');
+      });
+    });
     /* admin password: set once here, then sign in with it at admin-login.html */
     function pwMsg(t) { $('pw-msg').textContent = t; }
     $('pw-open').addEventListener('click', function () { $('pw-form').reset(); pwMsg(''); $('pw-form').elements.username.value = DB.email || ''; $('pw').showModal(); $('pw-new').focus(); });
