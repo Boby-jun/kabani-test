@@ -69,7 +69,7 @@ function portalStart(role) {
     DB.email = (s.user && s.user.email) || '';
     return sb.rpc('is_admin');
   }).then(function (r) {
-    DB.admin = r.data === true; if (DB.admin) setKeep(false); setFlag();
+    DB.admin = r.data === true; setFlag();
     if (role === 'admin' && !DB.admin) { location.replace('trip.html'); return never(); }
     return Promise.all([sb.from('trips').select('id,data'), sb.from('trip_progress').select('trip_id,state')]);
   }).then(function (rs) {
@@ -93,9 +93,9 @@ function portalStart(role) {
     return never();
   });
 }
-/* ---- sign-in memory: you stay signed in while you use the portal, and for 30 minutes after you last used it (30 days if you ticked "keep me signed in") ---- */
+/* ---- sign-in memory: you stay signed in while you use the portal, and for 30 minutes after you last used it (30 days if you ticked "keep me signed in", admin included) ---- */
 var IDLE_SHORT = 30 * 60 * 1000, IDLE_LONG = 30 * 24 * 60 * 60 * 1000, ACT_KEY = 'kabani_portal_last_active', KEEP_KEY = 'kabani_portal_keep';
-/* A client who ticked "Keep me signed in on this device" stays signed in for 30 days after last use; everyone else, and always the admin, for 30 minutes. */
+/* Anyone (client or admin) who ticked "Keep me signed in on this device" stays signed in for 30 days after last use; everyone else for 30 minutes. */
 function keepOn() { try { return localStorage.getItem(KEEP_KEY) === '1'; } catch (e) { return false; } }
 function setKeep(on) { try { localStorage.setItem(KEEP_KEY, on ? '1' : '0'); } catch (e) {} }
 function idleMs() { return keepOn() ? IDLE_LONG : IDLE_SHORT; }
