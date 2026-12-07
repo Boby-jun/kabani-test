@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261130e">
+  <link rel="stylesheet" href="portal.css?v=20261207a">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -164,17 +164,6 @@
     </div>
   </main>
 
-  <dialog id="nt" class="dlg" aria-labelledby="nt-h">
-    <form id="nt-form" method="dialog">
-      <h3 id="nt-h">New trip</h3>
-      <p class="hint" style="margin-top:4px">You can change everything afterwards. The client email decides who can open this trip.</p>
-      <div class="field"><label for="nt-name">Client name</label><input id="nt-name" required autocomplete="off" placeholder="Anna &amp; Marc Keller"></div>
-      <div class="field"><label for="nt-email">Client email</label><input id="nt-email" type="email" required autocomplete="off" inputmode="email" autocapitalize="none" placeholder="name@example.com"></div>
-      <div class="field"><label for="nt-title">Trip title</label><input id="nt-title" required autocomplete="off" placeholder="Kenya Highlights"></div>
-      <div class="field"><label for="nt-start">Departure date</label><input id="nt-start" type="date"></div>
-      <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost small" type="button" id="nt-cancel">Cancel</button><button class="btn green small" type="submit">Create trip</button></div>
-    </form>
-  </dialog>
 
   <script src="vendor/supabase.js"></script>
   <script src="config.js?v=20261117a"></script>
@@ -185,7 +174,7 @@
     bindSignOut();
     var $ = function (id) { return document.getElementById(id); };
     $('who').textContent = DB.email;
-    var trip = newTrip({ clientName: '', email: '', title: '' }), editorOpen = false, dirty = false, lastCl = '', savedPaid = [], receipts = {}, sending = false;
+    var trip = newTrip({ clientName: '', email: '', title: '' }), editorOpen = false, dirty = false, lastCl = '', savedPaid = [], receipts = {}, sending = false, isNew = false;
     var longDate = { day: 'numeric', month: 'long', year: 'numeric' }, shortDate = { day: 'numeric', month: 'short', year: 'numeric' };
     function mark() { dirty = true; $('dirty').textContent = 'Unsaved changes'; renderTable(); }
     function clean(a) { return a.map(function (s) { return String(s).trim(); }).filter(Boolean); }
@@ -238,13 +227,29 @@
       [].forEach.call(document.querySelectorAll('#nav [data-ed]'), function (a) { a.hidden = !editorOpen; });
       onScroll();
     }
+    function editingText() {
+      $('editing').textContent = isNew
+        ? 'You are creating a new trip. Add the client name, the sign-in email and the trip title, then press Save changes. You can change everything afterwards.'
+        : 'You are editing ' + trip.clientName + ', ' + trip.title + '.' + (trip.start && trip.days.length ? ' The client can see this trip until ' + fmt(addDays(trip.start, trip.days.length - 1 + 90), longDate) + ' (3 months after the trip ends).' : '');
+    }
+    function startNewTrip() {
+      if (editorOpen && dirty && !confirm('You have unsaved changes on this trip. Discard them?')) return;
+      trip = newTrip({ clientName: '', email: '', title: '' }); isNew = true; dirty = false; lastCl = ''; receipts = {}; savedPaid = [];
+      editorOpen = true; $('editor').hidden = false;
+      fillFields(); renderLangs(); renderDays(); renderPay(); renderLines(); renderBook(); renderChecklist(); renderTranslations(); renderLive();
+      $('dirty').textContent = 'New trip, not saved yet'; $('see').style.display = 'none'; editingText();
+      setNav(); renderTable(); autosizeAll(); requestAnimationFrame(autosizeAll);
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      $('client').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(function () { $('f-client').focus({ preventScroll: true }); }, 400);
+    }
     function openTrip(id) {
       if (editorOpen && dirty && !confirm('You have unsaved changes on this trip. Discard them?')) return;
       trip = loadTripById(id); dirty = false; lastCl = '';
       editorOpen = true; $('editor').hidden = false;
       fillFields(); renderLangs(); renderDays(); renderPay(); renderLines(); renderBook(); renderChecklist(); renderTranslations(); renderLive();
       $('dirty').textContent = 'No unsaved changes';
-      $('see').href = 'trip.html?trip=' + id; $('editing').textContent = 'You are editing ' + trip.clientName + ', ' + trip.title + '.' + (trip.start && trip.days.length ? ' The client can see this trip until ' + fmt(addDays(trip.start, trip.days.length - 1 + 90), longDate) + ' (3 months after the trip ends).' : '');
+      isNew = false; $('see').style.display = ''; $('see').href = 'trip.html?trip=' + id; editingText();
       savedPaid = trip.payments.filter(function (p) { return p.paid; }).map(function (p) { return p.id; });
       loadReceipts(id);
       setNav(); renderTable(); autosizeAll(); requestAnimationFrame(autosizeAll);
@@ -253,7 +258,7 @@
     }
     function closeEditor() {
       if (dirty && !confirm('You have unsaved changes on this trip. Close without saving?')) return;
-      dirty = false; editorOpen = false; $('editor').hidden = true;
+      dirty = false; isNew = false; editorOpen = false; $('editor').hidden = true;
       try { history.replaceState(null, '', location.pathname); } catch (e) {}
       setNav(); renderTable(); $('trips').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -542,6 +547,13 @@
 
     /* ---------- save, reset, misc actions ---------- */
     $('save').addEventListener('click', function () {
+      if (isNew) {
+        var nm = String(trip.clientName || '').trim(), em = String(trip.email || '').trim(), tt = String(trip.title || '').trim();
+        var bad = !nm ? 'f-client' : !/^\S+@\S+\.\S+$/.test(em) ? 'f-email' : !tt ? 'f-title' : '';
+        if (bad) { toast(bad === 'f-client' ? 'Add the client name first.' : bad === 'f-email' ? 'Add a valid sign-in email first. It decides who can open this trip.' : 'Add the trip title first.'); $(bad).focus(); return; }
+        trip.id = newTrip({ clientName: nm, email: em, title: tt }).id;
+        if (!String(trip.firstName || '').trim()) trip.firstName = nm.split(/\s|&/)[0];
+      }
       trip.included = clean(trip.included); trip.excluded = clean(trip.excluded);
       trip.bookings = trip.bookings.filter(function (b) { return (b.name || '').trim(); });
       trip.checklist.forEach(function (g) { g.items = g.items.filter(function (i) { return i.dynamic || (i.title || '').trim(); }); });
@@ -550,13 +562,17 @@
       $('dirty').textContent = 'Saving…';
       saveTrip(trip).then(function (ok) {
         if (!ok) { $('dirty').textContent = 'Not saved'; toast('Could not save. Check your connection and try again.'); return; }
+        var wasNew = isNew;
+        if (isNew) { isNew = false; $('see').style.display = ''; $('see').href = 'trip.html?trip=' + trip.id; editingText(); try { history.replaceState(null, '', '?trip=' + trip.id); } catch (e) {} setNav(); renderTable(); }
         dirty = false; $('dirty').textContent = 'Saved';
         savedPaid = trip.payments.filter(function (p) { return p.paid; }).map(function (p) { return p.id; });
         renderLines(); renderBook(); renderChecklist(); renderPay(); renderTranslations(); renderLive();
+        if (wasNew) { toast('Trip created. ' + trip.email + ' can now sign in to the portal.'); return; }
         toast(fresh.some(function (p) { return p === trip.payments[trip.payments.length - 1]; }) ? 'Saved. Press "Send receipt" on the final balance when you want the client to get the email.' : 'Saved. The client sees the update now.');
       });
     });
     $('delete').addEventListener('click', function () {
+      if (isNew) { if (dirty && !confirm('Discard this new trip? Nothing has been saved yet.')) return; dirty = false; isNew = false; editorOpen = false; $('editor').hidden = true; setNav(); renderTable(); $('trips').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       if (!confirm('Delete the trip for ' + trip.clientName + '? This removes the trip and the client\'s ticks for good and cannot be undone.')) return;
       deleteTrip(trip.id).then(function (ok) { if (!ok) { toast('Could not delete the trip.'); return; } dirty = false; editorOpen = false; $('editor').hidden = true; try { history.replaceState(null, '', location.pathname); } catch (e) {} setNav(); renderTable(); toast('Trip deleted.'); });
     });
@@ -604,17 +620,7 @@
       }
       mark();
     });
-    $('new-trip').addEventListener('click', function () { $('nt-form').reset(); $('nt').showModal(); $('nt-name').focus(); });
-    $('nt-cancel').addEventListener('click', function () { $('nt').close(); });
-    $('nt-form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (editorOpen && dirty && !confirm('You have unsaved changes on this trip. Discard them?')) return;
-      var t = newTrip({ clientName: $('nt-name').value.trim(), email: $('nt-email').value, title: $('nt-title').value.trim(), start: $('nt-start').value });
-      saveTrip(t).then(function (ok) {
-        if (!ok) { toast('Could not create the trip.'); return; }
-        dirty = false; $('nt').close(); openTrip(t.id);
-      });
-    });
+    $('new-trip').addEventListener('click', startNewTrip);
     window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
 
