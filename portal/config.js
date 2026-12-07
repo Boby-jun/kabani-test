@@ -1,4 +1,4 @@
-// Public connection settings for the Kabani Safaris portal (TEST Supabase project "Kabani Portal Test" (fake data only)).
+// Public connection settings for the Kabani Safaris portal (Supabase project "Kabani Portal Zurich", eu-central-2).
 // Both values are meant to be public: the publishable key can only do what the
 // row rules in supabase/schema.sql allow. Never put a secret / service_role key here.
 window.KABANI_PORTAL = {
