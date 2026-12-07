@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261207c">
+  <link rel="stylesheet" href="portal.css?v=20261207e">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -172,6 +172,17 @@
     </div>
   </main>
 
+
+  <dialog id="rc" class="dlg rc-dlg" aria-labelledby="rc-h">
+    <form id="rc-form" method="dialog">
+      <h3 id="rc-h">Send the final payment receipt?</h3>
+      <p class="hint" style="margin-top:4px">This is exactly what the client will receive.</p>
+      <dl class="rc-meta"><dt>To</dt><dd id="rc-to"></dd><dt>Copy to</dt><dd>reservations@kabanisafaris.com</dd><dt>Language</dt><dd id="rc-lang"></dd><dt>Subject</dt><dd id="rc-subj"></dd></dl>
+      <iframe class="rc-frame" id="rc-frame" title="Email preview" sandbox="" referrerpolicy="no-referrer"></iframe>
+      <p class="hint">An email cannot be recalled once it is sent.</p>
+      <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost small" type="button" id="rc-cancel">Cancel</button><button class="btn green small" type="submit" id="rc-send">Send email</button></div>
+    </form>
+  </dialog>
 
   <script src="vendor/supabase.js"></script>
   <script src="config.js?v=20261117a"></script>
@@ -384,14 +395,28 @@
         renderPay();
       });
     }
+    var rcAgain = false;
     $('pay-list').addEventListener('click', function (e) {
       var b = e.target.closest('.send-receipt'); if (!b || sending) return;
-      var again = !!b.dataset.again, fin = trip.payments[trip.payments.length - 1];
       if (dirty) { toast('Save your changes first, then send the receipt.'); return; }
-      if (!confirm((again ? 'Send the receipt AGAIN to ' : 'Send the final payment receipt to ') + trip.email + '?\n\nA copy also goes to reservations@kabanisafaris.com. An email cannot be recalled once sent.')) return;
-      sending = true; b.disabled = true; b.textContent = 'Sending…';
+      rcAgain = !!b.dataset.again; b.disabled = true;
+      sb.rpc('receipt_email', { p_trip_id: trip.id }).then(function (r) {
+        b.disabled = false;
+        if (r.error || !r.data) { console.error(r.error); toast('Could not prepare the email: ' + ((r.error && r.error.message) || 'unknown error')); return; }
+        var d = r.data;
+        $('rc-h').textContent = rcAgain ? 'Send the receipt again?' : 'Send the final payment receipt?';
+        $('rc-to').textContent = d.to; $('rc-lang').textContent = langLabel(d.lang); $('rc-subj').textContent = d.subject; $('rc-frame').srcdoc = '<!doctype html><meta charset="utf-8"><body style="margin:16px;background:#fff">' + d.html + '<script src="/kabani-test/test-banner.js"></script>
+</body>';
+        $('rc').showModal(); $('rc-cancel').focus();
+      });
+    });
+    $('rc-cancel').addEventListener('click', function () { $('rc').close(); });
+    $('rc-form').addEventListener('submit', function (e) {
+      e.preventDefault(); $('rc').close();
+      var fin = trip.payments[trip.payments.length - 1], b = document.querySelector('.send-receipt');
+      sending = true; if (b) { b.disabled = true; b.textContent = 'Sending…'; }
       var done = function (msg) { sending = false; renderPay(); toast(msg); };
-      sb.rpc('send_final_receipt', { p_trip_id: trip.id, p_again: again }).then(function (r) {
+      sb.rpc('send_final_receipt', { p_trip_id: trip.id, p_again: rcAgain }).then(function (r) {
         if (r.error) { console.error(r.error); done('Could not send: ' + (r.error.message || 'unknown error')); return; }
         var d = r.data || {};
         if (d.status === 'already_sent') { receipts[fin.id] = d.sent_at; done('The receipt was already sent on ' + fmt(new Date(d.sent_at), longDate) + '.'); return; }
@@ -404,7 +429,6 @@
         }, 3000);
       });
     });
-
     $('pay-list').addEventListener('input', function (e) {
       var row = e.target.closest('.pay-row'); if (!row || !e.target.dataset.k) return;
       var k = e.target.dataset.k, p = trip.payments[+row.dataset.i];
@@ -784,6 +808,5 @@
     if (wanted && loadTripById(wanted)) openTrip(wanted);
   });
   </script>
-<script src="/kabani-test/test-banner.js"></script>
 </body>
 </html>

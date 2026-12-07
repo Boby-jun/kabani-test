@@ -671,3 +671,12 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .nav-trip-list a:first-child { border-top: 0; }
 .nav-trip-list a.active { color: #fff; background: rgba(255,255,255,0.09); }
 @media (hover: hover) and (pointer: fine) { .nav-trip-btn:hover { background: rgba(255,255,255,0.12); } .nav-trip-list a:hover { background: rgba(255,255,255,0.07); } }
+
+/* receipt preview */
+.rc-dlg { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow-y: auto; }
+.rc-meta { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 16px 0 0; font-size: 15px; }
+.rc-meta dt { color: var(--muted); }
+.rc-meta dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.rc-text { margin: 16px 0 0; padding: 16px; background: var(--off-white); border: 1px solid var(--line); font: inherit; font-size: 15px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.rc-frame { display: block; width: 100%; height: 420px; margin: 16px 0 0; border: 1px solid var(--line); background: #fff; }
