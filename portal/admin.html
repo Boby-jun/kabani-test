@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261207e">
+  <link rel="stylesheet" href="portal.css?v=20261207f">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -40,7 +40,7 @@
       <a href="guides.html">Guides</a>
     </nav>
     <a class="sidebar-web" href="https://boby-jun.github.io/kabani-test/" data-icon="arrow-left">Back to website</a>
-    <div class="sidebar-foot">Signed in as admin<br><span id="who"></span><br><a href="index.html" data-signout>Sign out</a></div>
+    <div class="sidebar-foot">Signed in as admin<br><span id="who"></span><br><button type="button" class="linkish" id="pw-open">Set admin password</button><br><a href="index.html" data-signout>Sign out</a></div>
   </aside>
 
   <main>
@@ -181,6 +181,18 @@
       <iframe class="rc-frame" id="rc-frame" title="Email preview" sandbox="" referrerpolicy="no-referrer"></iframe>
       <p class="hint">An email cannot be recalled once it is sent.</p>
       <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost small" type="button" id="rc-cancel">Cancel</button><button class="btn green small" type="submit" id="rc-send">Send email</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="pw" class="dlg" aria-labelledby="pw-h">
+    <form id="pw-form" autocomplete="on">
+      <h3 id="pw-h">Admin password</h3>
+      <p class="hint" style="margin-top:4px">With a password you can sign in at <b>admin-login.html</b> without waiting for an email code. Clients keep using the email code. Use a long, unique password from your password manager.</p>
+      <input type="email" name="username" autocomplete="username" value="" hidden>
+      <div class="field"><label for="pw-new">New password (at least 12 characters)</label><input id="pw-new" type="password" autocomplete="new-password" minlength="12" required></div>
+      <div class="field"><label for="pw-new2">Type it again</label><input id="pw-new2" type="password" autocomplete="new-password" minlength="12" required></div>
+      <p class="msg" id="pw-msg" role="status" aria-live="polite"></p>
+      <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost small" type="button" id="pw-cancel">Cancel</button><button class="btn green small" type="submit" id="pw-save">Save password</button></div>
     </form>
   </dialog>
 
@@ -410,6 +422,23 @@
       });
     });
     $('rc-cancel').addEventListener('click', function () { $('rc').close(); });
+    /* admin password: set once here, then sign in with it at admin-login.html */
+    function pwMsg(t) { $('pw-msg').textContent = t; }
+    $('pw-open').addEventListener('click', function () { $('pw-form').reset(); pwMsg(''); $('pw-form').elements.username.value = DB.email || ''; $('pw').showModal(); $('pw-new').focus(); });
+    $('pw-cancel').addEventListener('click', function () { $('pw').close(); });
+    $('pw-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var a = $('pw-new').value, b = $('pw-new2').value;
+      if (a.length < 12) { pwMsg('Please use at least 12 characters.'); return; }
+      if (a !== b) { pwMsg('The two passwords do not match.'); return; }
+      $('pw-save').disabled = true; pwMsg('Saving…');
+      sb.auth.updateUser({ password: a }).then(function (r) {
+        $('pw-save').disabled = false;
+        if (r.error) { pwMsg('Could not save: ' + (r.error.message || 'unknown error')); return; }
+        $('pw-form').reset(); pwMsg(''); $('pw').close();
+        toast('Admin password saved. Sign in with it at admin-login.html.');
+      });
+    });
     $('rc-form').addEventListener('submit', function (e) {
       e.preventDefault(); $('rc').close();
       var fin = trip.payments[trip.payments.length - 1], b = document.querySelector('.send-receipt');
