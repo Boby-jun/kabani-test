@@ -727,3 +727,57 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .td-rule { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
 .td-rule summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; color: var(--tan-text); text-decoration: underline; text-underline-offset: 3px; }
 .td-rule p { margin: 4px 0; max-width: 70ch; line-height: 1.5; }
+
+/* ---- Payments, one client at a time (8 Dec 2026) ---- */
+.muted { color: var(--muted); }
+.rowlink { color: inherit; text-decoration: none; }
+.rowlink b { text-decoration: underline; text-decoration-color: rgba(45,45,45,0.3); text-underline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) { .rowlink:hover b { text-decoration-color: currentColor; } }
+.fin td.next b { display: block; font-weight: 500; font-size: 15px; }
+.fin td.next .chip { margin-top: 6px; }
+.mbar { display: block; height: 6px; margin-top: 7px; background: var(--tan-pale); border: 1px solid var(--dark); overflow: hidden; min-width: 96px; }
+.mbar > i { display: block; height: 100%; background: var(--green); }
+.back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 14px; color: var(--tan-text); font-weight: 600; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; }
+.back svg { width: 18px; height: 18px; }
+.deal-head { display: flex; gap: 16px 24px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; }
+.deal-head .lede { margin-top: 8px; }
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 28px; }
+.kpi { border: 2px solid var(--dark); background: var(--off-white); padding: 18px 20px; display: flex; flex-direction: column; gap: 4px; }
+.kpi-l { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tan-text); }
+.kpi b { font-size: clamp(24px, 2.6vw, 32px); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.kpi small { font-size: 14px; color: var(--muted); line-height: 1.45; }
+.kpi.key { background: var(--navy-dark); border-color: var(--navy-dark); color: #fff; }
+.kpi.key .kpi-l { color: var(--ochre); }
+.kpi.key small { color: #D5DDE2; }
+.kpi.key.neg b { color: #FFB4A8; }
+.card + .card { margin-top: 28px; }
+.h-sm { font-size: 22px; margin: 0 0 14px; }
+.h-sm small { font-size: 14px; font-weight: 400; color: var(--muted); margin-left: 8px; }
+.cost2 { padding: 20px 0 14px; border-top: 2px solid var(--dark); }
+.cost2:first-child { border-top: 0; padding-top: 0; }
+.cost2 .field { margin: 0; }
+.cost2-head { display: grid; grid-template-columns: 1.3fr 1.3fr 110px 1fr; gap: 10px 14px; }
+.cost2 select { min-height: 48px; width: 100%; }
+.pays { margin: 14px 0 0 18px; border-left: 3px solid var(--tan-pale); padding-left: 18px; }
+.pay2 { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-end; padding: 14px 0; border-top: 1px solid var(--line); }
+.pay2:first-child { border-top: 0; }
+.pay2 .field:nth-child(1) { flex: 0 1 130px; }
+.pay2 .field:nth-child(2), .pay2 .field:nth-child(4) { flex: 0 1 170px; }
+.pay2 .check { flex: none; min-height: 48px; }
+.pay2 .rate { flex: 1 1 220px; }
+.pay2 .rate[hidden] { display: none; }
+.pay2 .cval { flex: 1 1 150px; min-width: 130px; }
+.pay2 > .btn { margin-left: auto; }
+.pay2 .sub { display: block; font-size: 13px; color: var(--muted); margin-top: 3px; }
+.cost2-foot { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: 8px 0 0 18px; padding-left: 21px; }
+.cost2-foot [hidden] { display: none; }
+.cost2-sum { flex: 1 1 260px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.cost2-sum .sub { display: block; font-size: 13px; color: var(--muted); }
+.cost2-sum .warn { color: var(--alert-dark); }
+@media (max-width: 960px) {
+  .kpis { grid-template-columns: 1fr; gap: 12px; }
+  .cost2-head { grid-template-columns: 1fr 1fr; }
+  .cost2-head .field:nth-child(1), .cost2-head .field:nth-child(2) { grid-column: span 2; }
+  .pay2 .field:nth-child(1), .pay2 .field:nth-child(2), .pay2 .field:nth-child(4) { flex: 1 1 140px; }
+  .pays, .cost2-foot { margin-left: 0; }
+}

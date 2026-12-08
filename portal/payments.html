@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261130d">
+  <link rel="stylesheet" href="portal.css?v=20261208a">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -31,29 +31,12 @@
 
   <main>
     <div class="wrap">
-
-      <section id="pay">
-        <div class="sec-head"><h1 style="font-size:clamp(34px,4.4vw,54px)">Payments</h1><p class="lede">What clients pay you, what you pay guides and suppliers, and what is left for you. Every total is in CHF.</p></div>
-        <div class="card">
-          <div class="pay-top">
-            <div class="seg" role="tablist" aria-label="Payments view">
-              <button type="button" role="tab" id="tab-margin" data-tab="margin" aria-selected="true">Margin</button>
-              <button type="button" role="tab" id="tab-in" data-tab="in" aria-selected="false">From clients</button>
-              <button type="button" role="tab" id="tab-out" data-tab="out" aria-selected="false">To guides and suppliers</button>
-            </div>
-            <div class="field"><label for="f-trip">Trip</label><select id="f-trip"></select></div>
-          </div>
-          <div id="panel" role="tabpanel" aria-live="polite"></div>
-          <p class="hint" id="fx-note"></p>
-        </div>
-      </section>
+      <section id="pay"><div id="view" aria-live="polite"></div><p class="hint" id="fx-note"></p></section>
       <datalist id="dl-guides"></datalist>
-      <datalist id="dl-cur"></datalist>
       <div class="savebar" id="savebar" hidden>
         <span class="todo-count" id="dirty" aria-live="polite">Unsaved changes</span>
         <span class="row"><button class="btn ghost small" type="button" id="discard">Discard changes</button><button class="btn green small" type="button" id="save" data-icon="check">Save changes</button></span>
       </div>
-
     </div>
   </main>
 
@@ -61,16 +44,16 @@
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261124a"></script>
   <script src="portal.js?v=20261207c"></script>
-  <script src="finance.js?v=20261130a"></script>
+  <script src="finance.js?v=20261208a"></script>
   <script>
   portalStart('admin').then(function () { return financeLoad(); }).then(function () {
     bindSignOut();
     var $ = function (id) { return document.getElementById(id); };
     $('who').textContent = DB.email;
     var qs = new URLSearchParams(location.search);
-    var tab = ['margin', 'in', 'out'].indexOf(qs.get('tab')) >= 0 ? qs.get('tab') : 'margin';
-    var dirty = {}, removed = {}, fxAsked = {};
-    var longShort = { day: 'numeric', month: 'short', year: 'numeric' };
+    var cur = qs.get('trip') && DB.trips[qs.get('trip')] ? DB.trips[qs.get('trip')] : null;   /* null = the list of clients */
+    var dirty = {}, tripDirty = {}, removed = {}, fxAsked = {};
+    var longShort = { day: 'numeric', month: 'short', year: 'numeric' }, shortDay = { day: 'numeric', month: 'short' };
     function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
     function tripsSorted() {
       /* upcoming trips first, soonest on top; departed trips last, most recent first */
@@ -78,203 +61,247 @@
       return tripIds().map(function (id) { return DB.trips[id]; }).sort(function (a, b) { var da = du(a), db = du(b), pa = da < 0, pb = db < 0; return pa !== pb ? (pa ? 1 : -1) : (pa ? db - da : da - db); });
     }
     function when(t) { return t.start ? fmt(parseISO(t.start), longShort) : 'No date'; }
-    function selTrip() { return $('f-trip').value; }
-    function visibleTrips() { var s = selTrip(); return tripsSorted().filter(function (t) { return !s || t.id === s; }); }
-    function markDirty(id) { dirty[id] = true; $('savebar').hidden = false; $('dirty').textContent = 'Unsaved changes'; }
-    function anyDirty() { return Object.keys(dirty).length + Object.keys(removed).length > 0; }
-
-    /* ---------- trip picker, tabs ---------- */
-    $('f-trip').innerHTML = '<option value="">All trips</option>' + tripsSorted().map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.clientName) + ', ' + esc(t.title) + '</option>'; }).join('');
-    if (qs.get('trip') && DB.trips[qs.get('trip')]) $('f-trip').value = qs.get('trip');
-    $('dl-cur').innerHTML = CURRENCIES.map(function (c) { return '<option value="' + c + '">'; }).join('');
-    function url() { var q = []; if (selTrip()) q.push('trip=' + encodeURIComponent(selTrip())); if (tab !== 'margin') q.push('tab=' + tab); try { history.replaceState(null, '', location.pathname + (q.length ? '?' + q.join('&') : '')); } catch (e) {} }
-    function setTab(t) {
-      tab = t; url();
-      [].forEach.call(document.querySelectorAll('.seg [role=tab]'), function (b) { var on = b.getAttribute('data-tab') === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
-      render();
+    function dateText(iso) { return iso ? fmt(parseISO(iso), shortDay) : 'no date'; }
+    function showBar() { $('savebar').hidden = false; $('dirty').textContent = 'Unsaved changes'; }
+    function markDirty(id) { dirty[id] = true; showBar(); }
+    function anyDirty() { return Object.keys(dirty).length + Object.keys(removed).length + Object.keys(tripDirty).length > 0; }
+    function bar(n, of) { var p = of > 0 ? Math.max(0, Math.min(100, Math.round(n / of * 100))) : 0; return '<span class="mbar" role="img" aria-label="' + p + ' percent"><i style="width:' + p + '%"></i></span>'; }
+    function dueChip(iso) {
+      var d = iso ? daysUntil(iso) : null;
+      return d == null ? '' : d < 0 ? '<span class="chip late"><i class="dot"></i>' + plural(-d, 'day') + ' late</span>' : d <= 20 ? '<span class="chip soon"><i class="dot"></i>Due in ' + plural(d, 'day') + '</span>' : '';
     }
-    document.querySelector('.seg').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) setTab(b.getAttribute('data-tab')); });
-    document.querySelector('.seg').addEventListener('keydown', function (e) {
-      var order = ['margin', 'in', 'out'], i = order.indexOf(tab);
-      if (e.key === 'ArrowRight') i = (i + 1) % 3; else if (e.key === 'ArrowLeft') i = (i + 2) % 3; else return;
-      e.preventDefault(); setTab(order[i]); $('tab-' + order[i]).focus();
-    });
-    $('f-trip').addEventListener('change', function () { url(); render(); });
 
     /* ---------- exchange rates for the currencies in use ---------- */
     function askRates() {
       var jobs = [];
       Object.keys(FIN.costs).forEach(function (k) {
-        var c = FIN.costs[k], cur = cleanCur(c.currency); if (cur.length !== 3 || cur === 'CHF') return;
-        var key = cur + '|latest'; if (!fxAsked[key]) { fxAsked[key] = 1; jobs.push(fxRate(cur)); }
+        var cu = cleanCur(FIN.costs[k].currency); if (cu.length !== 3 || cu === 'CHF') return;
+        var key = cu + '|latest'; if (!fxAsked[key]) { fxAsked[key] = 1; jobs.push(fxRate(cu)); }
       });
       return Promise.all(jobs);
     }
 
-    /* ---------- tab: margin ---------- */
-    function renderMargin() {
-      var rows = visibleTrips().map(function (t) { return { t: t, m: tripMargin(t) }; });
-      if (!rows.length) return '<p class="empty-note">No trips yet.</p>';
-      var tp = 0, tc = 0, nC = 0, anyEst = false, anyMissing = false;
-      var body = rows.map(function (r) {
-        var m = r.m; if (m.count) { tp += m.price; tc += m.cost; nC++; } if (m.est) anyEst = true; if (m.unknown) anyMissing = true;
-        var note = !m.count ? 'No costs entered yet' : plural(m.count - m.open, 'cost') + ' paid of ' + m.count + (m.unknown ? ', ' + m.unknown + ' without a rate' : m.est ? ', rest at today’s rate' : '');
-        return '<tr><td data-label="Trip"><b>' + esc(r.t.clientName) + '</b><small class="sub">' + esc(r.t.title) + ', ' + esc(when(r.t)) + '</small></td>' +
-          '<td data-label="Client pays" class="num">' + money(m.price) + '</td>' +
-          '<td data-label="Costs" class="num">' + (m.count ? money(m.cost) : '–') + '</td>' +
-          '<td data-label="Your margin" class="num strong' + (m.count && m.margin < 0 ? ' neg' : '') + '">' + (m.count ? signed(m.margin) + (m.pct == null ? '' : '<small class="sub">' + m.pct.toFixed(1) + '%</small>') : '–') + '</td>' +
-          '<td data-label="Status" class="note">' + esc(note) + '</td>' +
-          '<td class="act"><button type="button" class="btn small ghost" data-open="' + esc(r.t.id) + '">Costs</button></td></tr>';
+    /* ---------- the list: one line per client ---------- */
+    function nextStep(i, o) {
+      var a = i.next ? { date: i.next.date, text: 'Client pays ' + money(i.next.amount) } : null;
+      var b = o.next ? { date: o.next.date, text: 'Pay ' + o.next.who + ' ' + money(o.next.amount, o.next.cur) } : null;
+      var n = a && b ? (String(a.date || '9999') <= String(b.date || '9999') ? a : b) : (a || b);
+      if (!n) return '';
+      return '<b>' + esc(n.text) + '</b><small class="sub">' + esc(dateText(n.date)) + '</small>' + dueChip(n.date);
+    }
+    function renderList() {
+      var ts = tripsSorted(); if (!ts.length) return '<p class="empty-note">No trips yet.</p>';
+      var tp = 0, tr = 0, tc = 0, tpd = 0, nC = 0, anyEst = false, anyMissing = false;
+      var body = ts.map(function (t) {
+        var i = tripIn(t), o = tripOut(t), m = tripMargin(t);
+        if (o.count) { tp += i.price; tr += i.recv; tc += o.cost; tpd += o.paid; nC++; } if (o.est) anyEst = true; if (o.unknown) anyMissing = true;
+        var next = nextStep(i, o), settled = i.price && i.toCome === 0 && o.count && o.owe < 0.5;
+        return '<tr><td data-label="Client"><a class="rowlink" href="payments.html?trip=' + encodeURIComponent(t.id) + '"><b>' + esc(t.clientName) + '</b></a><small class="sub">' + esc(t.title) + ', ' + esc(when(t)) + '</small></td>' +
+          '<td data-label="Client pays" class="num">' + (i.price ? money(i.recv) + '<small class="sub">of ' + money(i.price) + '</small>' + bar(i.recv, i.price) : '–') + '</td>' +
+          '<td data-label="You pay out" class="num">' + (o.count ? (o.est ? '≈ ' : '') + money(o.paid) + '<small class="sub">of ' + (o.est ? '≈ ' : '') + money(o.cost) + '</small>' + bar(o.paid, o.cost) : '<span class="muted">No costs yet</span>') + '</td>' +
+          '<td data-label="Your margin" class="num strong' + (o.count && m.margin < 0 ? ' neg' : '') + '">' + (o.count ? (o.est ? '≈ ' : '') + signed(m.margin) + (m.pct == null ? '' : '<small class="sub">' + m.pct.toFixed(1) + '%</small>') : '–') + '</td>' +
+          '<td data-label="Next" class="next">' + (settled ? '<span class="chip ok">' + icon('check') + 'All settled</span>' : next || '<span class="muted">–</span>') + '</td>' +
+          '<td class="act"><a class="btn small ghost" href="payments.html?trip=' + encodeURIComponent(t.id) + '">Open</a></td></tr>';
       }).join('');
       var tm = tp - tc;
-      var foot = nC > 1 ? '<tr class="total"><td data-label="Trips with costs"><b>Total</b><small class="sub">' + nC + ' trips with costs</small></td><td class="num" data-label="Client pays">' + money(tp) + '</td><td class="num" data-label="Costs">' + money(tc) + '</td><td class="num strong' + (tm < 0 ? ' neg' : '') + '" data-label="Your margin">' + signed(tm) + (tp ? '<small class="sub">' + (tm / tp * 100).toFixed(1) + '%</small>' : '') + '</td><td></td><td></td></tr>' : '';
-      return '<div class="table-wrap"><table class="fin"><thead><tr><th>Trip</th><th class="num">Client pays</th><th class="num">Costs</th><th class="num">Your margin</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead><tbody>' + body + foot + '</tbody></table></div>' +
-        '<p class="hint">Margin is the price the client agreed to pay minus every cost, converted to CHF. A cost you have paid is fixed at the rate of the day you paid it. A cost still open follows today’s rate' + (anyEst ? ', so it can still move' : '') + '.' + (anyMissing ? ' Costs without a rate are left out until you type one.' : '') + '</p>';
+      var foot = nC > 1 ? '<tr class="total"><td data-label="Client"><b>Total</b><small class="sub">' + nC + ' clients with costs</small></td><td class="num" data-label="Client pays">' + money(tr) + '<small class="sub">of ' + money(tp) + '</small></td><td class="num" data-label="You pay out">' + money(tpd) + '<small class="sub">of ' + money(tc) + '</small></td><td class="num strong' + (tm < 0 ? ' neg' : '') + '" data-label="Your margin">' + signed(tm) + (tp ? '<small class="sub">' + (tm / tp * 100).toFixed(1) + '%</small>' : '') + '</td><td></td><td></td></tr>' : '';
+      return '<div class="sec-head"><h1 style="font-size:clamp(34px,4.4vw,54px)">Payments</h1><p class="lede">One line per client: what they pay you, what you pay guides and suppliers, and what is left for you. Open a client to enter or tick payments. Totals are in CHF.</p></div>' +
+        '<div class="card"><div class="table-wrap"><table class="fin"><thead><tr><th>Client</th><th class="num">Client pays</th><th class="num">You pay out</th><th class="num">Your margin</th><th>Next</th><th><span class="sr">Open</span></th></tr></thead><tbody>' + body + foot + '</tbody></table></div>' +
+        '<p class="hint">Margin is the price the client agreed to pay minus every cost, converted to CHF. A payment you have made is fixed at the rate of the day you paid. A payment still open follows today’s rate' + (anyEst ? ' (shown with ≈, so it can still move)' : '') + '.' + (anyMissing ? ' Payments without a rate are left out until you type one.' : '') + '</p></div>';
     }
 
-    /* ---------- tab: from clients ---------- */
-    function renderIn() {
-      var items = [], rec = 0, todo = 0;
-      visibleTrips().forEach(function (t) {
-        var n = t.payments.length;
-        t.payments.forEach(function (p, i) {
-          var a = +p.amount || 0; if (!a) return;
-          if (p.paid) rec += a; else todo += a;
-          var d = p.date ? daysUntil(p.date) : null;
-          items.push({ t: t, p: p, a: a, d: d });
-        });
-      });
-      items.sort(function (x, y) { if (x.p.paid !== y.p.paid) return x.p.paid ? 1 : -1; return String(x.p.date || '9999').localeCompare(String(y.p.date || '9999')); });
-      if (!items.length) return '<p class="empty-note">No client payments yet. Add a price and instalments inside the trip.</p>';
-      var body = items.map(function (x) {
-        var chip = x.p.paid ? '<span class="chip ok">' + icon('check') + 'Paid</span>' : x.d == null ? '<span class="chip">No date</span>' : x.d < 0 ? '<span class="chip late"><i class="dot"></i>' + plural(-x.d, 'day') + ' late</span>' : x.d <= 20 ? '<span class="chip soon"><i class="dot"></i>Due in ' + plural(x.d, 'day') + '</span>' : '<span class="chip">Due in ' + plural(x.d, 'day') + '</span>';
-        return '<tr><td data-label="Trip"><b>' + esc(x.t.clientName) + '</b><small class="sub">' + esc(x.t.title) + '</small></td><td data-label="What">' + esc(x.p.note || 'Payment') + '</td><td data-label="Due">' + (x.p.date ? esc(fmt(parseISO(x.p.date), longShort)) : '–') + '</td><td data-label="Amount" class="num">' + money(x.a) + '</td><td data-label="Status">' + chip + '</td><td class="act"><a class="btn small ghost" href="admin.html?trip=' + esc(x.t.id) + '#money">Edit in trip</a></td></tr>';
+    /* ---------- one client: money in, money out, margin ---------- */
+    function kpis(t) {
+      var i = tripIn(t), o = tripOut(t), m = tripMargin(t), ap = o.est ? '≈ ' : '';
+      return '<div class="kpi"><span class="kpi-l">Client pays</span><b>' + money(i.price) + '</b><small>Received ' + money(i.recv) + ', still to come ' + money(Math.max(0, i.price - i.recv)) + '</small></div>' +
+        '<div class="kpi"><span class="kpi-l">Your costs</span><b>' + (o.count ? ap + money(o.cost) : '–') + '</b><small>' + (o.count ? 'Paid ' + money(o.paid) + ', still to pay ' + ap + money(o.owe) : 'None entered yet') + '</small></div>' +
+        '<div class="kpi key' + (o.count && m.margin < 0 ? ' neg' : '') + '"><span class="kpi-l">Your margin</span><b>' + (o.count ? ap + signed(m.margin) : '–') + '</b><small>' + (o.count && m.pct != null ? m.pct.toFixed(1) + '% of the price' + (o.unknown ? ', ' + plural(o.unknown, 'payment') + ' without a rate' : '') : 'Add a cost to see it') + '</small></div>';
+    }
+    function inRows(t) {
+      var ps = t.payments || [];
+      var rows = ps.map(function (p, i) {
+        var a = +p.amount || 0; if (!a) return '';
+        var st = p.paid ? '<span class="chip ok">' + icon('check') + 'Paid</span>' : (dueChip(p.date) || '<span class="chip">Due ' + esc(dateText(p.date)) + '</span>');
+        return '<tr><td data-label="What">' + esc(p.note || 'Payment') + '</td><td data-label="Due">' + (p.date ? esc(fmt(parseISO(p.date), longShort)) : '–') + '</td><td data-label="Amount" class="num">' + money(a) + '</td><td data-label="Status">' + st + '</td>' +
+          '<td class="act"><label class="check"><input type="checkbox" data-cpay="' + i + '"' + (p.paid ? ' checked' : '') + '> Paid</label></td></tr>';
       }).join('');
-      return '<div class="table-wrap"><table class="fin"><thead><tr><th>Trip</th><th>What</th><th>Due</th><th class="num">Amount</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead><tbody>' + body + '</tbody></table></div>' +
-        '<p class="hint"><b>Received</b> ' + money(rec) + '. <b>Still to come</b> ' + money(todo) + '. Client payments are entered and ticked inside each trip, so you never type them twice.</p>';
+      return rows ? '<div class="table-wrap"><table class="fin"><thead><tr><th>What</th><th>Due</th><th class="num">Amount</th><th>Status</th><th><span class="sr">Mark paid</span></th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="empty-note">No client payments yet. Add a price and instalments inside the trip.</p>';
     }
-
-    /* ---------- tab: to guides and suppliers ---------- */
-    function costRow(c) {
-      var cur = cleanCur(c.currency), chf = cur === 'CHF', v = costChf(c), x = 'c' + c.id;
-      return '<div class="cost" data-id="' + esc(c.id) + '">' +
-        '<div class="cost-a">' +
+    function curSelect(v) {
+      var list = CURRENCIES.slice(); if (v && list.indexOf(v) < 0) list.push(v);
+      return list.map(function (c) { return '<option value="' + c + '"' + (c === v ? ' selected' : '') + '>' + c + '</option>'; }).join('');
+    }
+    function payRow(c, p) {
+      var x = 'p' + p.id, cu = cleanCur(c.currency);
+      return '<div class="pay2" data-pid="' + esc(p.id) + '">' +
+        '<div class="field"><label for="' + x + 'a">Amount</label><input id="' + x + 'a" data-pk="amount" type="number" inputmode="decimal" min="0" step="0.01" value="' + esc(p.amount) + '"></div>' +
+        '<div class="field"><label for="' + x + 'd">Due</label><input id="' + x + 'd" data-pk="due" type="date" value="' + esc(p.due) + '"></div>' +
+        '<label class="check"><input type="checkbox" data-pk="paid"' + (p.paid ? ' checked' : '') + '> Paid</label>' +
+        '<div class="field"><label for="' + x + 'p">Paid on</label><input id="' + x + 'p" data-pk="paidOn" type="date" value="' + esc(p.paidOn) + '"' + (p.paid ? '' : ' disabled') + '></div>' +
+        '<div class="cval" data-val></div>' +
+        '<button type="button" class="btn ghost small" data-rmpay aria-label="Remove this payment">Remove</button>' +
+        '<div class="field rate" hidden><label for="' + x + 'r" data-rate-label>CHF for 1 ' + esc(cu) + '</label><input id="' + x + 'r" data-pk="rate" type="number" inputmode="decimal" min="0" step="any" value="' + esc(p.rate) + '"><small class="sub" data-rate-note></small></div>' + '</div>';
+    }
+    function costCard(c) {
+      var x = 'c' + c.id;
+      return '<div class="cost2" data-id="' + esc(c.id) + '">' +
+        '<div class="cost2-head">' +
           '<div class="field"><label for="' + x + 's">Paid to</label><input id="' + x + 's" data-k="supplier" list="dl-guides" autocomplete="off" value="' + esc(c.supplier) + '" placeholder="Guide or supplier"></div>' +
           '<div class="field"><label for="' + x + 'l">What for</label><input id="' + x + 'l" data-k="label" autocomplete="off" value="' + esc(c.label) + '" placeholder="Guide fee, driver, lodge"></div>' +
-          '<div class="field"><label for="' + x + 'c">Currency</label><input id="' + x + 'c" data-k="currency" list="dl-cur" maxlength="3" autocomplete="off" autocapitalize="characters" value="' + esc(cur) + '"></div>' +
-          '<div class="field"><label for="' + x + 'a">Amount</label><input id="' + x + 'a" data-k="amount" type="number" inputmode="decimal" min="0" step="0.01" value="' + esc(c.amount) + '"></div>' +
-          '<div class="field"><label for="' + x + 'd">Due</label><input id="' + x + 'd" data-k="due" type="date" value="' + esc(c.due) + '"></div>' +
-        '</div><div class="cost-b">' +
-          '<label class="check"><input type="checkbox" data-k="paid"' + (c.paid ? ' checked' : '') + '> Paid</label>' +
-          '<div class="field"><label for="' + x + 'p">Paid on</label><input id="' + x + 'p" data-k="paidOn" type="date" value="' + esc(c.paidOn) + '"' + (c.paid ? '' : ' disabled') + '></div>' +
-          '<div class="field rate"' + (chf ? ' hidden' : '') + '><label for="' + x + 'r" data-rate-label>CHF for 1 ' + esc(cur || '…') + '</label><input id="' + x + 'r" data-k="rate" type="number" inputmode="decimal" min="0" step="any" value="' + esc(c.rate) + '"><small class="sub" data-rate-note></small></div>' +
-          '<div class="cval" data-val></div>' +
-          '<button type="button" class="btn ghost small" data-rm aria-label="Remove this cost">Remove</button>' +
-        '</div></div>';
+          '<div class="field"><label for="' + x + 'c">Currency</label><select id="' + x + 'c" data-k="currency">' + curSelect(cleanCur(c.currency)) + '</select></div>' +
+          '<div class="field"><label for="' + x + 't">Total agreed</label><input id="' + x + 't" data-k="amount" type="number" inputmode="decimal" min="0" step="0.01" value="' + esc(c.amount) + '"></div>' +
+        '</div><div class="pays">' + c.pays.map(function (p) { return payRow(c, p); }).join('') + '</div>' +
+        '<div class="cost2-foot"><button type="button" class="btn ghost small" data-addpay data-icon="plus">Add a payment</button><button type="button" class="btn ghost small" data-split>Split 50 / 50</button>' +
+          '<span class="cost2-sum" data-sum></span><button type="button" class="btn ghost small" data-rm>Remove this cost</button></div></div>';
     }
-    function valText(c) {
-      var cur = cleanCur(c.currency), v = costChf(c);
-      if (cur === 'CHF') return '<b>' + money(v.v) + '</b>';
-      if (v.v == null) return '<span class="chip wait">' + (cur.length === 3 ? 'Type the rate' : 'Add a currency') + '</span>';
-      return '<b>' + money(v.v) + '</b>' + (v.est ? '<small class="sub">estimate at today’s rate</small>' : '<small class="sub">fixed on payment day</small>');
-    }
-    function rateNote(c) {
-      var cur = cleanCur(c.currency); if (cur === 'CHF' || cur.length !== 3) return '';
-      if (c.rateManual && +c.rate) return 'Typed by you';
-      var k = cur + '|' + (c.paid && c.paidOn && c.paidOn < todayISO() ? c.paidOn : 'latest'), d = FX.date[k];
-      if (c.paid) return +c.rate ? (d ? 'European Central Bank, ' + fmt(parseISO(d), longShort) : '') : 'The ECB does not publish ' + cur + '. Type the rate you got.';
-      var l = FX.latest[cur]; return l ? 'Today: ' + l.toFixed(4) + ' (ECB' + (FX.date[cur + '|latest'] ? ', ' + fmt(parseISO(FX.date[cur + '|latest']), longShort) : '') + ')' : (k in FX.hist ? 'The ECB does not publish ' + cur + '. Type a rate to include it.' : '');
-    }
-    function paintRow(el, c) {
-      el.querySelector('[data-val]').innerHTML = valText(c);
-      var cur = cleanCur(c.currency), r = el.querySelector('.rate');
-      r.hidden = cur === 'CHF'; r.querySelector('[data-rate-label]').textContent = 'CHF for 1 ' + (cur || '…');
-      var inp = r.querySelector('input'); if (document.activeElement !== inp) inp.value = c.rate == null ? '' : c.rate; inp.placeholder = !c.paid && FX.latest[cur] ? FX.latest[cur].toFixed(4) : '';
-      r.querySelector('[data-rate-note]').textContent = rateNote(c);
-      el.querySelector('[data-k=paidOn]').disabled = !c.paid;
-    }
-    function refreshTotals() { var h = document.querySelector('[data-trip-tot]'); if (!h) return; [].forEach.call(document.querySelectorAll('[data-trip-tot]'), function (n) { var t = DB.trips[n.getAttribute('data-trip-tot')], m = tripMargin(t); n.innerHTML = m.count ? 'Costs <b>' + money(m.cost) + '</b>, margin <b' + (m.margin < 0 ? ' class="neg"' : '') + '>' + signed(m.margin) + '</b>' : 'No costs yet'; }); }
-    function renderOut() {
+    function renderDeal(t) {
+      var cs = tripCosts(t.id);
       $('dl-guides').innerHTML = Object.keys(FIN.guides).map(function (k) { return '<option value="' + esc(FIN.guides[k].name) + '">'; }).join('');
-      var trips = visibleTrips(); if (!trips.length) return '<p class="empty-note">No trips yet.</p>';
-      return trips.map(function (t) {
-        var cs = tripCosts(t.id);
-        return '<div class="cgroup" data-trip="' + esc(t.id) + '"><div class="cgroup-head"><div><b>' + esc(t.clientName) + '</b><small class="sub">' + esc(t.title) + ', ' + esc(when(t)) + ' &middot; client pays ' + money(+t.price || 0) + '</small></div>' +
-          '<span class="cgroup-tot" data-trip-tot="' + esc(t.id) + '"></span><button type="button" class="btn small ghost" data-add="' + esc(t.id) + '" data-icon="plus">Add a cost</button></div>' +
-          (cs.length ? cs.map(costRow).join('') : '<p class="empty-note">No costs for this trip yet.</p>') + '</div>';
-      }).join('') + '<p class="hint">One line per payment you owe: the guide, a driver, a lodge. Choose any currency; the amount is converted to CHF with European Central Bank rates. If the ECB does not publish a currency (Kenyan shilling, for example), type the rate yourself. No bank details are kept here.</p>';
+      return '<a class="back" href="payments.html" data-icon="arrow-left">All clients</a>' +
+        '<div class="sec-head deal-head"><div><h1 style="font-size:clamp(34px,4.4vw,54px)">' + esc(t.clientName) + '</h1><p class="lede">' + esc(t.title) + ', ' + esc(when(t)) + '</p></div><a class="btn ghost small" href="admin.html?trip=' + encodeURIComponent(t.id) + '#money">Edit the trip</a></div>' +
+        '<div class="kpis" id="kpis">' + kpis(t) + '</div>' +
+        '<div class="card"><h2 class="h-sm">Money in <small>from the client</small></h2><div id="in-box">' + inRows(t) + '</div><p class="hint">The price and the instalments are set inside the trip. Ticking Paid here also ticks it there, and the client sees it in their tracker. Ticking never sends an email.</p></div>' +
+        '<div class="card"><h2 class="h-sm">Money out <small>to guides and suppliers</small></h2><div id="costs">' + (cs.length ? cs.map(costCard).join('') : '<p class="empty-note">No costs yet. Once you sign with a guide or supplier, add what you pay them: the total, then when you pay it.</p>') + '</div>' +
+        '<button type="button" class="btn small" data-addcost data-icon="plus" style="margin-top:18px">Add a guide or supplier cost</button>' +
+        '<p class="hint">Choose any currency. The amount is converted to CHF with European Central Bank rates. If the ECB does not publish a currency (Kenyan shilling, for example), type the rate yourself. No bank details are kept here.</p></div>';
     }
 
-    /* ---------- draw ---------- */
+    /* ---------- painting the live numbers ---------- */
+    function valText(c, p) {
+      var cu = cleanCur(c.currency), v = payChf(c, p);
+      if (cu === 'CHF') return '<b>' + money(v.v) + '</b>';
+      if (v.v == null) return (+p.amount) ? '<span class="chip wait">' + (cu.length === 3 ? 'Type the rate' : 'Add a currency') + '</span>' : '';
+      return '<b>' + (v.est ? '≈ ' : '') + money(v.v) + '</b>' + (v.est ? '<small class="sub">at today’s rate</small>' : '<small class="sub">fixed on payment day</small>');
+    }
+    function rateNote(c, p) {
+      var cu = cleanCur(c.currency); if (cu === 'CHF' || cu.length !== 3) return '';
+      if (p.rateManual && +p.rate) return 'Typed by you';
+      var k = cu + '|' + (p.paid && p.paidOn && p.paidOn < todayISO() ? p.paidOn : 'latest'), d = FX.date[k];
+      if (p.paid) return +p.rate ? (d ? 'European Central Bank, ' + fmt(parseISO(d), longShort) : '') : 'The ECB does not publish ' + cu + '. Type the rate you got.';
+      var l = FX.latest[cu]; return l ? 'Today: ' + l.toFixed(4) + ' (ECB)' : (k in FX.hist ? 'The ECB does not publish ' + cu + '. Type a rate to include it.' : '');
+    }
+    function paintPay(el, c, p) {
+      var cu = cleanCur(c.currency), r = el.querySelector('.rate');
+      el.querySelector('[data-val]').innerHTML = valText(c, p);
+      var showRate = cu !== 'CHF' && (p.paid || p.rateManual || (cu.length === 3 && !FX.latest[cu] && (cu + '|latest') in FX.hist));
+      r.hidden = !showRate; r.querySelector('[data-rate-label]').textContent = 'CHF for 1 ' + (cu || '…');
+      var inp = r.querySelector('input'); if (document.activeElement !== inp) inp.value = p.rate == null ? '' : p.rate; inp.placeholder = !p.paid && FX.latest[cu] ? FX.latest[cu].toFixed(4) : '';
+      r.querySelector('[data-rate-note]').textContent = rateNote(c, p);
+      el.querySelector('[data-pk=paidOn]').disabled = !p.paid;
+    }
+    function paintCost(el, c) {
+      var x = costTotals(c), cu = x.cur || '', ap = x.est ? '≈ ' : '';
+      [].forEach.call(el.querySelectorAll('.pay2'), function (pe) { var p = c.pays.filter(function (q) { return String(q.id) === pe.getAttribute('data-pid'); })[0]; if (p) paintPay(pe, c, p); });
+      var s = '<b>Paid ' + money(x.paidA, cu) + '</b>, still to pay <b>' + money(Math.max(0, x.owedA), cu) + '</b>';
+      if (x.cur !== 'CHF' && x.v) s += ' <span class="muted">(' + ap + money(x.v) + ' in total)</span>';
+      if (x.rest > 0.004 && c.pays.length > 1) s += '<small class="sub warn">' + money(x.rest, cu) + ' of the total is not in a payment yet.</small>';
+      if (x.over > 0.004) s += '<small class="sub warn">The payments add up to ' + money(x.over, cu) + ' more than the total.</small>';
+      el.querySelector('[data-sum]').innerHTML = s;
+      el.querySelector('[data-split]').hidden = !(c.pays.length === 1 && !c.pays[0].paid && +c.amount > 0);
+    }
+    function paintAll() {
+      if (!cur) return;
+      $('kpis').innerHTML = kpis(cur); $('in-box').innerHTML = inRows(cur); paintIcons($('in-box'));
+      [].forEach.call(document.querySelectorAll('.cost2'), function (el) { paintCost(el, FIN.costs[el.getAttribute('data-id')]); });
+    }
     function render() {
-      if (FIN.error) { $('panel').innerHTML = '<p class="empty-note">' + esc(FIN.error) + '</p>'; return; }
-      var h = tab === 'margin' ? renderMargin() : tab === 'in' ? renderIn() : renderOut();
-      $('panel').innerHTML = h; paintIcons($('panel'));
-      [].forEach.call($('panel').querySelectorAll('.cost'), function (el) { paintRow(el, FIN.costs[el.getAttribute('data-id')]); });
-      refreshTotals();
-      $('fx-note').textContent = tab === 'out' ? '' : 'Exchange rates: European Central Bank, through frankfurter.dev. Only a currency code and a date are sent.';
+      if (FIN.error) { $('view').innerHTML = '<p class="empty-note">' + esc(FIN.error) + '</p>'; return; }
+      $('view').innerHTML = cur ? renderDeal(cur) : renderList(); paintIcons($('view'));
+      paintAll();
+      $('fx-note').textContent = 'Exchange rates: European Central Bank, through frankfurter.dev. Only a currency code and a date are sent.';
     }
 
-    /* ---------- editing costs ---------- */
-    function setRate(c, cur, iso, el) {
-      /* Fetch the rate of the payment day (or today's rate for an open cost) unless the user typed one. */
-      return fxRate(cur, iso).then(function (r) {
-        if (cleanCur(c.currency) !== cur) return;
-        if (c.paid) { if (!c.rateManual) { c.rate = r || ''; markDirty(c.id); } }
-        else if (!c.rateManual) { c.rate = ''; }
-        if (el && document.body.contains(el)) paintRow(el, c); refreshTotals();
-        if (tab === 'margin') render();
+    /* ---------- editing ---------- */
+    function setRate(c, p, cu, iso, el) {
+      /* Fetch the rate of the payment day (or today's rate for an open payment) unless the user typed one. */
+      return fxRate(cu, iso).then(function (r) {
+        if (cleanCur(c.currency) !== cu) return;
+        if (p.paid) { if (!p.rateManual) { p.rate = r || ''; markDirty(c.id); } }
+        else if (!p.rateManual) { p.rate = ''; }
+        var el2 = el && document.body.contains(el) ? el.closest('.cost2') : null; if (el2) paintCost(el2, c); paintAll();
       });
     }
-    $('panel').addEventListener('input', function (e) {
-      var row = e.target.closest('.cost'), k = e.target.getAttribute('data-k'); if (!row || !k) return;
-      var c = FIN.costs[row.getAttribute('data-id')];
-      if (k === 'paid') return;
-      if (k === 'currency') { e.target.value = cleanCur(e.target.value); c.currency = e.target.value; c.rateManual = false; c.rate = ''; markDirty(c.id); paintRow(row, c); if (c.currency.length === 3) setRate(c, c.currency, c.paid ? c.paidOn : '', row); return; }
-      if (k === 'rate') { c.rate = e.target.value === '' ? '' : +e.target.value; c.rateManual = e.target.value !== ''; markDirty(c.id); paintRow(row, c); refreshTotals(); return; }
-      if (k === 'amount') c.amount = e.target.value === '' ? '' : +e.target.value; else c[k] = e.target.value;
-      if (k === 'supplier') { var g = Object.keys(FIN.guides).filter(function (id) { return FIN.guides[id].name === e.target.value; })[0]; c.supplierId = g || ''; }
-      if (k === 'paidOn') { if (!c.rateManual && c.paid && cleanCur(c.currency).length === 3) setRate(c, cleanCur(c.currency), c.paidOn, row); }
-      markDirty(c.id); paintRow(row, c); refreshTotals();
-    });
-    $('panel').addEventListener('change', function (e) {
-      var row = e.target.closest('.cost'); if (!row || e.target.getAttribute('data-k') !== 'paid') return;
-      var c = FIN.costs[row.getAttribute('data-id')]; c.paid = e.target.checked;
-      if (c.paid && !c.paidOn) { c.paidOn = todayISO(); row.querySelector('[data-k=paidOn]').value = c.paidOn; }
-      if (!c.paid) { if (!c.rateManual) c.rate = ''; }
-      markDirty(c.id); paintRow(row, c);
-      var cur = cleanCur(c.currency); if (cur.length === 3 && cur !== 'CHF') setRate(c, cur, c.paid ? c.paidOn : '', row); else refreshTotals();
-    });
-    $('panel').addEventListener('click', function (e) {
-      var add = e.target.closest('[data-add]'), rm = e.target.closest('[data-rm]'), op = e.target.closest('[data-open]');
-      if (op) { $('f-trip').value = op.getAttribute('data-open'); setTab('out'); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-      if (add) {
-        var tid = add.getAttribute('data-add'), c = { id: uid('c'), tripId: tid, supplier: '', supplierId: '', label: '', currency: 'EUR', amount: '', due: '', paid: false, paidOn: '', rate: '', rateManual: false };
-        FIN.costs[c.id] = c; markDirty(c.id); askRates().then(function () {}); fxRate('EUR').then(function () { render(); });
-        render(); var el = $('panel').querySelector('.cost[data-id="' + c.id + '"] input'); if (el) el.focus(); return;
+    function cardOf(el) { return el.closest('.cost2'); }
+    function costOf(el) { return FIN.costs[cardOf(el).getAttribute('data-id')]; }
+    function payOf(c, el) { var id = el.closest('.pay2').getAttribute('data-pid'); return c.pays.filter(function (q) { return String(q.id) === id; })[0]; }
+    function redrawCard(c) { var old = document.querySelector('.cost2[data-id="' + c.id + '"]'); if (!old) return; var d = document.createElement('div'); d.innerHTML = costCard(c); var n = d.firstChild; old.replaceWith(n); paintIcons(n); paintCost(n, c); paintAll(); return n; }
+    function newPay(amount) { return { id: uid('p'), amount: amount, due: '', paid: false, paidOn: '', rate: '', rateManual: false }; }
+
+    $('view').addEventListener('input', function (e) {
+      var t = e.target, k = t.getAttribute('data-k'), pk = t.getAttribute('data-pk');
+      if (k) {
+        var c = costOf(t);
+        if (k === 'amount') { c.amount = t.value === '' ? '' : +t.value; if (c.pays.length === 1 && !c.pays[0].paid) c.pays[0].amount = c.amount; var inp = cardOf(t).querySelector('.pay2 [data-pk=amount]'); if (c.pays.length === 1 && !c.pays[0].paid && inp) inp.value = c.pays[0].amount; }
+        else if (k === 'supplier') { c.supplier = t.value; var g = Object.keys(FIN.guides).filter(function (id) { return FIN.guides[id].name === t.value; })[0]; c.supplierId = g || ''; }
+        else c[k] = t.value;
+        markDirty(c.id); paintCost(cardOf(t), c); paintAll(); return;
       }
-      if (rm) {
-        var id = rm.closest('.cost').getAttribute('data-id'), c2 = FIN.costs[id];
+      if (pk) {
+        var c2 = costOf(t), p = payOf(c2, t);
+        if (pk === 'paid') return;
+        if (pk === 'rate') { p.rate = t.value === '' ? '' : +t.value; p.rateManual = t.value !== ''; }
+        else if (pk === 'amount') p.amount = t.value === '' ? '' : +t.value;
+        else p[pk] = t.value;
+        markDirty(c2.id); paintCost(cardOf(t), c2); paintAll();
+        if (pk === 'paidOn' && !p.rateManual && p.paid && cleanCur(c2.currency).length === 3) setRate(c2, p, cleanCur(c2.currency), p.paidOn, t);
+      }
+    });
+    $('view').addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.hasAttribute('data-cpay')) {
+        var pay = cur.payments[+t.getAttribute('data-cpay')]; pay.paid = t.checked; tripDirty[cur.id] = true; showBar(); paintAll(); return;
+      }
+      if (t.getAttribute('data-k') === 'currency') {
+        var c = costOf(t); c.currency = cleanCur(t.value);
+        c.pays.forEach(function (p) { p.rateManual = false; p.rate = ''; }); markDirty(c.id);
+        askRates().then(function () { c.pays.forEach(function (p) { if (c.currency !== 'CHF') setRate(c, p, c.currency, p.paid ? p.paidOn : '', cardOf(t)); }); paintCost(cardOf(t), c); paintAll(); });
+        paintCost(cardOf(t), c); paintAll(); return;
+      }
+      if (t.getAttribute('data-pk') === 'paid') {
+        var c2 = costOf(t), p = payOf(c2, t); p.paid = t.checked;
+        if (p.paid && !p.paidOn) { p.paidOn = todayISO(); t.closest('.pay2').querySelector('[data-pk=paidOn]').value = p.paidOn; }
+        if (!p.paid && !p.rateManual) p.rate = '';
+        markDirty(c2.id); paintCost(cardOf(t), c2); paintAll();
+        var cu = cleanCur(c2.currency); if (cu.length === 3 && cu !== 'CHF') setRate(c2, p, cu, p.paid ? p.paidOn : '', t);
+      }
+    });
+    $('view').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-addcost')) {
+        var c = { id: uid('c'), tripId: cur.id, supplier: '', supplierId: '', label: '', currency: 'EUR', amount: '', pays: [newPay('')] };
+        FIN.costs[c.id] = c; markDirty(c.id); fxRate('EUR').then(function () { render(); });
+        render(); var el = document.querySelector('.cost2[data-id="' + c.id + '"] input'); if (el) el.focus(); return;
+      }
+      var card = b.closest('.cost2'); if (!card) return; var c2 = FIN.costs[card.getAttribute('data-id')];
+      if (b.hasAttribute('data-addpay')) { var x = costTotals(c2); var np = newPay(x.rest > 0 ? +x.rest.toFixed(2) : ''); c2.pays.push(np); markDirty(c2.id); var n = redrawCard(c2); var f = n && n.querySelector('.pay2[data-pid="' + np.id + '"] input'); if (f) f.focus(); return; }
+      if (b.hasAttribute('data-split')) { var tot = +c2.amount || 0, h = +(tot / 2).toFixed(2); c2.pays = [newPay(h), newPay(+(tot - h).toFixed(2))]; markDirty(c2.id); redrawCard(c2); return; }
+      if (b.hasAttribute('data-rmpay')) {
+        if (c2.pays.length < 2) { toast('A cost needs at least one payment. Use Remove this cost to delete it.'); return; }
+        var p = payOf(c2, b); if (!confirm('Remove this payment of ' + money(+p.amount || 0, cleanCur(c2.currency)) + '? It is deleted when you save.')) return;
+        c2.pays = c2.pays.filter(function (q) { return q !== p; }); markDirty(c2.id); redrawCard(c2); return;
+      }
+      if (b.hasAttribute('data-rm')) {
         if (!confirm('Remove this cost' + (c2.label ? ' (' + c2.label + ')' : '') + '? It is deleted when you save.')) return;
-        delete FIN.costs[id]; delete dirty[id]; removed[id] = true; $('savebar').hidden = false; render();
+        delete FIN.costs[c2.id]; delete dirty[c2.id]; removed[c2.id] = true; showBar(); render();
       }
     });
     window.addEventListener('beforeunload', function (e) { if (anyDirty()) { e.preventDefault(); e.returnValue = ''; } });
-    $('discard').addEventListener('click', function () { if (confirm('Discard every unsaved change on this page?')) location.reload(); });
+    $('discard').addEventListener('click', function () { if (confirm('Discard every unsaved change on this page?')) { dirty = {}; removed = {}; tripDirty = {}; location.reload(); } });
     $('save').addEventListener('click', function () {
       var btn = this; btn.disabled = true; $('dirty').textContent = 'Saving…';
-      var jobs = Object.keys(dirty).filter(function (id) { return FIN.costs[id]; }).map(function (id) { var c = FIN.costs[id]; return saveCost(c).then(function (ok) { return { ok: ok, id: id }; }); })
-        .concat(Object.keys(removed).map(function (id) { return deleteCost(id).then(function (ok) { return { ok: ok, id: id, rm: true }; }); }));
+      var jobs = Object.keys(dirty).filter(function (id) { return FIN.costs[id]; }).map(function (id) { return saveCost(FIN.costs[id]).then(function (ok) { return { ok: ok, id: id, k: 'c' }; }); })
+        .concat(Object.keys(removed).map(function (id) { return deleteCost(id).then(function (ok) { return { ok: ok, id: id, k: 'r' }; }); }))
+        .concat(Object.keys(tripDirty).map(function (id) { return saveTrip(DB.trips[id]).then(function (ok) { return { ok: ok, id: id, k: 't' }; }); }));
       Promise.all(jobs).then(function (rs) {
         btn.disabled = false; var bad = rs.filter(function (r) { return !r.ok; });
-        rs.forEach(function (r) { if (r.ok) { delete dirty[r.id]; delete removed[r.id]; } });
+        rs.forEach(function (r) { if (r.ok) { if (r.k === 't') delete tripDirty[r.id]; else { delete dirty[r.id]; delete removed[r.id]; } } });
         if (bad.length) { $('dirty').textContent = 'Not saved'; toast('Could not save everything. Check your connection and try again.'); return; }
-        $('savebar').hidden = true; toast('Saved.'); render();
+        $('savebar').hidden = true; toast('Saved.'); paintAll();
       });
     });
 
     askRates().then(function () { render(); });
-    setTab(tab);
+    render();
   });
   </script>
 <script src="/kabani-test/test-banner.js"></script>
