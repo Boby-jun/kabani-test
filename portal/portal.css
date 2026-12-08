@@ -741,11 +741,13 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .back svg { width: 18px; height: 18px; }
 .deal-head { display: flex; gap: 16px 24px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; }
 .deal-head .lede { margin-top: 8px; }
-.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 28px; }
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 28px; }
 .kpi { border: 2px solid var(--dark); background: var(--off-white); padding: 18px 20px; display: flex; flex-direction: column; gap: 4px; }
 .kpi-l { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tan-text); }
-.kpi b { font-size: clamp(24px, 2.6vw, 32px); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.kpi b { font-size: clamp(22px, 2vw, 28px); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; }
 .kpi small { font-size: 14px; color: var(--muted); line-height: 1.45; }
+.kpi .chip { align-self: flex-start; margin-top: 6px; }
+.kpi.late { border-color: var(--alert-dark); }
 .kpi.key { background: var(--navy-dark); border-color: var(--navy-dark); color: #fff; }
 .kpi.key .kpi-l { color: var(--ochre); }
 .kpi.key small { color: #D5DDE2; }
@@ -774,6 +776,7 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .cost2-sum { flex: 1 1 260px; font-size: 15px; font-variant-numeric: tabular-nums; }
 .cost2-sum .sub { display: block; font-size: 13px; color: var(--muted); }
 .cost2-sum .warn { color: var(--alert-dark); }
+@media (min-width: 1480px) { .kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); } .kpi b { font-size: 24px; white-space: nowrap; } }
 @media (max-width: 960px) {
   .kpis { grid-template-columns: 1fr; gap: 12px; }
   .cost2-head { grid-template-columns: 1fr 1fr; }

@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261208a">
+  <link rel="stylesheet" href="portal.css?v=20261208c">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -82,39 +82,35 @@
     }
 
     /* ---------- the list: one line per client ---------- */
-    function nextStep(i, o) {
-      var a = i.next ? { date: i.next.date, text: 'Client pays ' + money(i.next.amount) } : null;
-      var b = o.next ? { date: o.next.date, text: 'Pay ' + o.next.who + ' ' + money(o.next.amount, o.next.cur) } : null;
-      var n = a && b ? (String(a.date || '9999') <= String(b.date || '9999') ? a : b) : (a || b);
-      if (!n) return '';
-      return '<b>' + esc(n.text) + '</b><small class="sub">' + esc(dateText(n.date)) + '</small>' + dueChip(n.date);
-    }
     function renderList() {
       var ts = tripsSorted(); if (!ts.length) return '<p class="empty-note">No trips yet.</p>';
-      var tp = 0, tr = 0, tc = 0, tpd = 0, nC = 0, anyEst = false, anyMissing = false;
+      var tg = 0, tgp = 0, tp = 0, tr = 0, tm = 0, tdue = 0, nC = 0, anyEst = false, anyMissing = false;
       var body = ts.map(function (t) {
-        var i = tripIn(t), o = tripOut(t), m = tripMargin(t);
-        if (o.count) { tp += i.price; tr += i.recv; tc += o.cost; tpd += o.paid; nC++; } if (o.est) anyEst = true; if (o.unknown) anyMissing = true;
-        var next = nextStep(i, o), settled = i.price && i.toCome === 0 && o.count && o.owe < 0.5;
-        return '<tr><td data-label="Client"><a class="rowlink" href="payments.html?trip=' + encodeURIComponent(t.id) + '"><b>' + esc(t.clientName) + '</b></a><small class="sub">' + esc(t.title) + ', ' + esc(when(t)) + '</small></td>' +
-          '<td data-label="Client pays" class="num">' + (i.price ? money(i.recv) + '<small class="sub">of ' + money(i.price) + '</small>' + bar(i.recv, i.price) : '–') + '</td>' +
-          '<td data-label="You pay out" class="num">' + (o.count ? (o.est ? '≈ ' : '') + money(o.paid) + '<small class="sub">of ' + (o.est ? '≈ ' : '') + money(o.cost) + '</small>' + bar(o.paid, o.cost) : '<span class="muted">No costs yet</span>') + '</td>' +
-          '<td data-label="Your margin" class="num strong' + (o.count && m.margin < 0 ? ' neg' : '') + '">' + (o.count ? (o.est ? '≈ ' : '') + signed(m.margin) + (m.pct == null ? '' : '<small class="sub">' + m.pct.toFixed(1) + '%</small>') : '–') + '</td>' +
-          '<td data-label="Next" class="next">' + (settled ? '<span class="chip ok">' + icon('check') + 'All settled</span>' : next || '<span class="muted">–</span>') + '</td>' +
-          '<td class="act"><a class="btn small ghost" href="payments.html?trip=' + encodeURIComponent(t.id) + '">Open</a></td></tr>';
+        var i = tripIn(t), o = tripOut(t), m = tripMargin(t), left = Math.max(0, i.price - i.recv);
+        if (o.count) { tg += o.cost; tgp += o.paid; tp += i.price; tr += i.recv; tdue += left; tm += m.margin; nC++; } if (o.est) anyEst = true; if (o.unknown) anyMissing = true;
+        var ap = o.est ? '≈ ' : '', go = o.next ? '<small class="sub">next ' + esc(dateText(o.next.date)) + '</small>' : '';
+        return '<tr><td data-label="Client"><a class="rowlink" href="payments.html?trip=' + encodeURIComponent(t.id) + '"><b>' + esc(t.clientName) + ' <span aria-hidden="true">›</span></b></a><small class="sub">' + esc(t.title) + ', ' + esc(when(t)) + '</small></td>' +
+          '<td data-label="Guide cost" class="num">' + (o.count ? ap + money(o.cost) + '<small class="sub">paid ' + money(o.paid) + '</small>' + bar(o.paid, o.cost) + go : '<span class="muted">No costs yet</span>') + '</td>' +
+          '<td data-label="Client pays" class="num">' + (i.price ? money(i.price) : '–') + '</td>' +
+          '<td data-label="Payments" class="num">' + (i.price ? money(i.recv) + bar(i.recv, i.price) : '–') + '</td>' +
+          '<td data-label="Payments due" class="num">' + (i.price ? (left > 0 ? money(left) + (i.next ? '<small class="sub">' + esc(dateText(i.next.date)) + '</small>' + dueChip(i.next.date) : '') : '<span class="chip ok">' + icon('check') + 'Paid in full</span>') : '–') + '</td>' +
+          '<td data-label="Your margin" class="num strong' + (o.count && m.margin < 0 ? ' neg' : '') + '">' + (o.count ? ap + signed(m.margin) + (m.pct == null ? '' : '<small class="sub">' + m.pct.toFixed(1) + '%</small>') : '–') + '</td>' +
+          '</tr>';
       }).join('');
-      var tm = tp - tc;
-      var foot = nC > 1 ? '<tr class="total"><td data-label="Client"><b>Total</b><small class="sub">' + nC + ' clients with costs</small></td><td class="num" data-label="Client pays">' + money(tr) + '<small class="sub">of ' + money(tp) + '</small></td><td class="num" data-label="You pay out">' + money(tpd) + '<small class="sub">of ' + money(tc) + '</small></td><td class="num strong' + (tm < 0 ? ' neg' : '') + '" data-label="Your margin">' + signed(tm) + (tp ? '<small class="sub">' + (tm / tp * 100).toFixed(1) + '%</small>' : '') + '</td><td></td><td></td></tr>' : '';
-      return '<div class="sec-head"><h1 style="font-size:clamp(34px,4.4vw,54px)">Payments</h1><p class="lede">One line per client: what they pay you, what you pay guides and suppliers, and what is left for you. Open a client to enter or tick payments. Totals are in CHF.</p></div>' +
-        '<div class="card"><div class="table-wrap"><table class="fin"><thead><tr><th>Client</th><th class="num">Client pays</th><th class="num">You pay out</th><th class="num">Your margin</th><th>Next</th><th><span class="sr">Open</span></th></tr></thead><tbody>' + body + foot + '</tbody></table></div>' +
+      var foot = nC > 1 ? '<tr class="total"><td data-label="Client"><b>Total</b><small class="sub">' + nC + ' clients with costs</small></td><td class="num" data-label="Guide cost">' + money(tg) + '<small class="sub">paid ' + money(tgp) + '</small></td><td class="num" data-label="Client pays">' + money(tp) + '</td><td class="num" data-label="Payments">' + money(tr) + '</td><td class="num" data-label="Payments due">' + money(tdue) + '</td><td class="num strong' + (tm < 0 ? ' neg' : '') + '" data-label="Your margin">' + signed(tm) + (tp ? '<small class="sub">' + (tm / tp * 100).toFixed(1) + '%</small>' : '') + '</td><td></td></tr>' : '';
+      return '<div class="sec-head"><h1 style="font-size:clamp(34px,4.4vw,54px)">Payments</h1><p class="lede">One line per client: the guide cost, what the client pays, what has come in, what is still due, and what is left for you. Click a client’s name to enter or tick payments. Totals are in CHF.</p></div>' +
+        '<div class="card"><div class="table-wrap"><table class="fin"><thead><tr><th>Client</th><th class="num">Guide cost</th><th class="num">Client pays</th><th class="num">Payments</th><th class="num">Payments due</th><th class="num">Your margin</th></tr></thead><tbody>' + body + foot + '</tbody></table></div>' +
         '<p class="hint">Margin is the price the client agreed to pay minus every cost, converted to CHF. A payment you have made is fixed at the rate of the day you paid. A payment still open follows today’s rate' + (anyEst ? ' (shown with ≈, so it can still move)' : '') + '.' + (anyMissing ? ' Payments without a rate are left out until you type one.' : '') + '</p></div>';
     }
 
     /* ---------- one client: money in, money out, margin ---------- */
     function kpis(t) {
-      var i = tripIn(t), o = tripOut(t), m = tripMargin(t), ap = o.est ? '≈ ' : '';
-      return '<div class="kpi"><span class="kpi-l">Client pays</span><b>' + money(i.price) + '</b><small>Received ' + money(i.recv) + ', still to come ' + money(Math.max(0, i.price - i.recv)) + '</small></div>' +
-        '<div class="kpi"><span class="kpi-l">Your costs</span><b>' + (o.count ? ap + money(o.cost) : '–') + '</b><small>' + (o.count ? 'Paid ' + money(o.paid) + ', still to pay ' + ap + money(o.owe) : 'None entered yet') + '</small></div>' +
+      var i = tripIn(t), o = tripOut(t), m = tripMargin(t), ap = o.est ? '≈ ' : '', left = Math.max(0, i.price - i.recv), n = (t.payments || []).filter(function (p) { return +p.amount; }), got = n.filter(function (p) { return p.paid; }).length;
+      var nd = i.next ? dueChip(i.next.date) : '';
+      return '<div class="kpi"><span class="kpi-l">Guide cost</span><b>' + (o.count ? ap + money(o.cost) : '–') + '</b><small>' + (o.count ? 'Paid ' + money(o.paid) + ', still to pay ' + ap + money(o.owe) : 'None entered yet') + '</small></div>' +
+        '<div class="kpi"><span class="kpi-l">Client pays</span><b>' + money(i.price) + '</b><small>The agreed price</small></div>' +
+        '<div class="kpi"><span class="kpi-l">Payments</span><b>' + money(i.recv) + '</b><small>Received: ' + got + ' of ' + n.length + ' instalments</small></div>' +
+        '<div class="kpi' + (left > 0 && i.next && i.next.date && daysUntil(i.next.date) < 0 ? ' late' : '') + '"><span class="kpi-l">Payments due</span><b>' + money(left) + '</b><small>' + (left > 0 ? (i.next ? 'Next: ' + esc(i.next.note) + ', ' + esc(dateText(i.next.date)) : 'Still to come') : 'Nothing left to collect') + '</small>' + nd + '</div>' +
         '<div class="kpi key' + (o.count && m.margin < 0 ? ' neg' : '') + '"><span class="kpi-l">Your margin</span><b>' + (o.count ? ap + signed(m.margin) : '–') + '</b><small>' + (o.count && m.pct != null ? m.pct.toFixed(1) + '% of the price' + (o.unknown ? ', ' + plural(o.unknown, 'payment') + ' without a rate' : '') : 'Add a cost to see it') + '</small></div>';
     }
     function inRows(t) {
