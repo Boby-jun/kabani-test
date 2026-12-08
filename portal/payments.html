@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261208c">
+  <link rel="stylesheet" href="portal.css?v=20261208d">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -95,11 +95,11 @@
           '<td data-label="Payments" class="num">' + (i.price ? money(i.recv) + bar(i.recv, i.price) : '–') + '</td>' +
           '<td data-label="Payments due" class="num">' + (i.price ? (left > 0 ? money(left) + (i.next ? '<small class="sub">' + esc(dateText(i.next.date)) + '</small>' + dueChip(i.next.date) : '') : '<span class="chip ok">' + icon('check') + 'Paid in full</span>') : '–') + '</td>' +
           '<td data-label="Your margin" class="num strong' + (o.count && m.margin < 0 ? ' neg' : '') + '">' + (o.count ? ap + signed(m.margin) + (m.pct == null ? '' : '<small class="sub">' + m.pct.toFixed(1) + '%</small>') : '–') + '</td>' +
-          '</tr>';
+          '<td class="act"><a class="btn small" href="payments.html?trip=' + encodeURIComponent(t.id) + '">Edit payments</a></td></tr>';
       }).join('');
       var foot = nC > 1 ? '<tr class="total"><td data-label="Client"><b>Total</b><small class="sub">' + nC + ' clients with costs</small></td><td class="num" data-label="Guide cost">' + money(tg) + '<small class="sub">paid ' + money(tgp) + '</small></td><td class="num" data-label="Client pays">' + money(tp) + '</td><td class="num" data-label="Payments">' + money(tr) + '</td><td class="num" data-label="Payments due">' + money(tdue) + '</td><td class="num strong' + (tm < 0 ? ' neg' : '') + '" data-label="Your margin">' + signed(tm) + (tp ? '<small class="sub">' + (tm / tp * 100).toFixed(1) + '%</small>' : '') + '</td><td></td></tr>' : '';
-      return '<div class="sec-head"><h1 style="font-size:clamp(34px,4.4vw,54px)">Payments</h1><p class="lede">One line per client: the guide cost, what the client pays, what has come in, what is still due, and what is left for you. Click a client’s name to enter or tick payments. Totals are in CHF.</p></div>' +
-        '<div class="card"><div class="table-wrap"><table class="fin"><thead><tr><th>Client</th><th class="num">Guide cost</th><th class="num">Client pays</th><th class="num">Payments</th><th class="num">Payments due</th><th class="num">Your margin</th></tr></thead><tbody>' + body + foot + '</tbody></table></div>' +
+      return '<div class="sec-head"><h1 style="font-size:clamp(34px,4.4vw,54px)">Payments</h1><p class="lede">One line per client: the guide cost, what the client pays, what has come in, what is still due, and what is left for you. Press Edit payments on a client to enter the guide’s payments and tick what has been paid. Totals are in CHF.</p></div>' +
+        '<div class="card"><div class="table-wrap"><table class="fin"><thead><tr><th>Client</th><th class="num">Guide cost</th><th class="num">Client pays</th><th class="num">Payments</th><th class="num">Payments due</th><th class="num">Your margin</th><th><span class="sr">Edit</span></th></tr></thead><tbody>' + body + foot + '</tbody></table></div>' +
         '<p class="hint">Margin is the price the client agreed to pay minus every cost, converted to CHF. A payment you have made is fixed at the rate of the day you paid. A payment still open follows today’s rate' + (anyEst ? ' (shown with ≈, so it can still move)' : '') + '.' + (anyMissing ? ' Payments without a rate are left out until you type one.' : '') + '</p></div>';
     }
 
