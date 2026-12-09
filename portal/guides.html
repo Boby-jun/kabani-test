@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261209v">
+  <link rel="stylesheet" href="portal.css?v=20261209w">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -85,7 +85,7 @@
       guide: { title: 'Guides', one: 'guide', add: 'Add a guide', blank: 'New guide', hint: 'Keep only what you need: a name, where they are based, what they offer, their rates and the contract dates. Passport numbers, bank details and health information do not belong here.' },
       operator: { title: 'Operators', one: 'operator', add: 'Add an operator', blank: 'New operator', hint: 'A tour company you work with. Note who your contact is, whether they use their own cars and guides or outsource them, and what they charge per day.' },
       hotel: { title: 'Hotels', one: 'hotel', add: 'Add a hotel', blank: 'New hotel', hint: 'Write the price you were quoted for each season, and where you read it. Hotels change their prices every year.' },
-      parkfee: { title: 'Park fees', one: 'park fee', add: 'Add a park fee', blank: 'New park fee', hint: 'Fees change often. Always write where you read the price and the date you checked it.' }
+      parkfee: { title: 'National parks & conservancies', one: 'park or conservancy', add: 'Add a national park or conservancy', blank: 'New park or conservancy', hint: 'One entry per fee, for example the gorilla permit at Bwindi and the park entry at Bwindi. Fees change often: always write where you read the price and the date you checked it.' }
     };
     function localCur(c) { for (var i = 0; i < PLACES.length; i++) if (PLACES[i][0] === c) return PLACES[i][1]; return ''; }
     function baseCountry(b) { var m = /,\s*([^,]+)$/.exec(b || ''); return m ? m[1].trim() : ''; }
@@ -111,7 +111,12 @@
     function hasV(v) { return v !== '' && v != null; }
     function norm(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
     function waText(c) { c = c || {}; return c.whatsapp ? ((c.cc ? c.cc + ' ' : '') + c.whatsapp) : ''; }
-    function contactPairs(r) { var c = r.contact || {}; return [['Point of contact', [c.name, c.role].filter(Boolean).join(' · ')], ['WhatsApp', waText(c)], ['Email', c.email]]; }
+    function nameParts(r) { if (r.first != null || r.last != null) return [r.first || '', r.last || '']; var t = String(r.name || '').trim().split(/\s+/); return t.length > 1 ? [t.slice(0, -1).join(' '), t[t.length - 1]] : [t[0] || '', '']; }
+    function contactPairs(r) {
+      var c = r.contact || {}, wa = waText(c), out = [];
+      if (r.category !== 'guide') { var cn = [c.first, c.last].filter(Boolean).join(' ') || c.name; out.push(['Point of contact', [cn, c.role].filter(Boolean).join(' · ')]); }
+      out.push(['WhatsApp', wa], ['Email', c.email]); return out;
+    }
     function dialOpt(n, c, on) { return '<button type="button" class="dial-o' + (on ? ' on' : '') + '" role="option" aria-selected="' + on + '" data-dial-opt data-name="' + esc(n) + '" data-code="' + esc(c) + '" data-s="' + esc(norm(n)) + '"><span>' + esc(n) + '</span><b>' + esc(c) + '</b></button>'; }
     function dialPicker(r) {
       var c = r.contact || {}, work = PLACES.map(function (p) { return p[0]; });
@@ -124,10 +129,12 @@
         '<div class="ms-g dial-g">All other countries</div>' + rest.map(function (d) { return dialOpt(d[0], d[1], on(d)); }).join('') + '<p class="dial-none" hidden>No country matches.</p></div></div></div>';
     }
     function contactFields(x, r) {
-      var c = r.contact || {};
-      return '<p class="ms-l" style="margin:10px 0 8px">Point of contact</p><div class="form-grid">' + inp(x, 'ct_name', 'Contact name', c.name) + inp(x, 'ct_role', 'Role in the company', c.role) + '</div>' +
-        '<div class="form-grid"><div class="field"><label for="' + x + 'ct_whatsapp">WhatsApp</label><div class="wa-row">' + dialPicker(r) + '<input id="' + x + 'ct_whatsapp" data-k="ct_whatsapp" type="tel" inputmode="tel" autocomplete="off" placeholder="712 345 678" value="' + esc(c.whatsapp) + '"></div></div>' +
-        inp(x, 'ct_email', 'Email', c.email, ' type="email" inputmode="email" autocapitalize="none"') + '</div>';
+      var c = r.contact || {}, guide = r.category === 'guide', cn = nameParts({ first: c.first, last: c.last, name: c.name });
+      var wa = '<div class="field"><label for="' + x + 'ct_whatsapp">WhatsApp</label><div class="wa-row">' + dialPicker(r) + '<input id="' + x + 'ct_whatsapp" data-k="ct_whatsapp" type="tel" inputmode="tel" autocomplete="off" placeholder="712 345 678" value="' + esc(c.whatsapp) + '"></div></div>' +
+        inp(x, 'ct_email', 'Email', c.email, ' type="email" inputmode="email" autocapitalize="none"');
+      if (guide) return '<p class="ms-l" style="margin:10px 0 8px">Contact</p><div class="form-grid">' + wa + '</div>';
+      return '<p class="ms-l" style="margin:10px 0 8px">Point of contact</p><div class="form-grid">' + inp(x, 'ct_first', 'First name', cn[0]) + inp(x, 'ct_last', 'Last name', cn[1]) + '</div>' +
+        '<div class="form-grid">' + inp(x, 'ct_role', 'Role in the company', c.role) + '</div><div class="form-grid">' + wa + '</div>';
     }
     function curUE(x, r) { var v = (r.rate || {}).cur || 'USD', l = ['USD', 'EUR']; if (v && l.indexOf(v) < 0) l.push(v); return '<div class="field"><label for="' + x + 'cur">Currency they charge in</label><select id="' + x + 'cur" data-k="rate_cur">' + l.map(function (c) { return '<option' + (c === v ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>'; }
     function numF(x, k, label, v) { return '<div class="field"><label for="' + x + k + '">' + label + '</label><input id="' + x + k + '" data-k="rate_' + k + '" type="number" min="0" step="any" inputmode="decimal" value="' + esc(v) + '"></div>'; }
@@ -172,7 +179,7 @@
       if (r.category === 'guide') { var city = String(r.base || '').split(',')[0].trim(), cs = countriesOf(r); return [city ? 'Based in ' + city : '', cs.length ? 'covers ' + cs.join(', ') : ''].filter(Boolean).join(' · '); }
       if (r.category === 'operator') { var oc = String(r.base || '').split(',')[0].trim(), ocs = countriesOf(r); return [oc ? 'Based in ' + oc : '', ocs.length ? 'operates in ' + ocs.join(', ') : ''].filter(Boolean).join(' · '); }
       if (r.category === 'hotel') return [r.location, r.country, r.tier].filter(Boolean).join(' · ');
-      return [r.country, r.type].filter(Boolean).join(' · ');
+      return [r.country, r.kind, r.type].filter(Boolean).join(' · ');
     }
     function dl(pairs) { var rows = pairs.filter(function (p) { return p[1] !== '' && p[1] != null && !(Array.isArray(p[1]) && !p[1].length); }); return rows.length ? '<dl class="db-dl">' + rows.map(function (p) { return '<div><dt>' + esc(p[0]) + '</dt><dd>' + esc(Array.isArray(p[1]) ? p[1].join(', ') : p[1]) + '</dd></div>'; }).join('') + '</dl>' : '<p class="hint" style="margin:0">Nothing filled in yet. Press Edit.</p>'; }
     function detail(r) {
@@ -181,7 +188,7 @@
       if (r.category === 'operator') { var oc2 = r.contract || {}; return dl([['Based in', r.base], ['Countries they operate in', countriesOf(r)], ['What they offer', r.offers || []], ['Languages', r.languages || []], ['Cars', r.fleet], ['Guides', r.guide_src], ['Currency', cur], ['Guide rate per day', money1(r, 'guide')], ['Car rate per day (up to 6 people)', money1(r, 'car')], ['Contract', ({ none: 'No contract yet', sent: 'Sent, waiting for signature', signed: 'Signed' })[oc2.status || 'none']], ['Signed on', dstr(oc2.signed)], ['Ends on', dstr(oc2.expires)], ['Notes', r.notes]].concat(contactPairs(r))); }
       if (r.category === 'guide') { var c = r.contract || {}; return dl([['Based in', r.base], ['Countries they cover', countriesOf(r)], ['What they offer', r.offers || []], ['Languages', r.languages || []], ['Currency', (r.rate || {}).cur || 'USD'], ['Daily rate (drives the car himself)', money1(r, 'day')], ['Daily external rate (another driver needed)', money1(r, 'ext')], ['Car rate per day (up to 6 people)', money1(r, 'car')], ['Contract', ({ none: 'No contract yet', sent: 'Sent, waiting for signature', signed: 'Signed' })[c.status || 'none']], ['Signed on', dstr(c.signed)], ['Ends on', dstr(c.expires)], ['Notes', r.notes]].concat(contactPairs(r))) + (usedBy(r) ? '<p class="hint" style="margin:10px 0 0">Used in ' + usedBy(r) + (usedBy(r) === 1 ? ' cost' : ' costs') + ' on the Payments page.</p>' : ''); }
       if (r.category === 'hotel') return dl([['Country', r.country], ['Location', r.location], ['Style', r.tier], ['Meals', r.meal], ['Price is', r.basis || 'per room per night'], ['Low season', low], ['High season', high], ['Where you read it', r.source], ['Date checked', dstr(r.checked)], ['Notes', r.notes]].concat(contactPairs(r)));
-      return dl([['Country', r.country], ['Type', r.type], ['Price is', r.basis || 'per person'], ['Low season', low], ['High season', high], ['Where you read it', r.source], ['Date checked', dstr(r.checked)], ['Notes', r.notes]].concat(contactPairs(r)));
+      return dl([['Country', r.country], ['Kind', r.kind], ['Fee type', r.type], ['Price is', r.basis || 'per person'], ['Low season', low], ['High season', high], ['Where you read it', r.source], ['Date checked', dstr(r.checked)], ['Notes', r.notes]].concat(contactPairs(r)));
     }
     function rateFields(r, x) {
       var xx = r.rate || {};
@@ -194,7 +201,8 @@
       if (r.category === 'guide' || r.category === 'operator') {
         var op = r.category === 'operator', c = r.contract || {}, st = c.status || 'none';
         function opt(v, l) { return '<option value="' + v + '"' + (st === v ? ' selected' : '') + '>' + l + '</option>'; }
-        return '<div class="form-grid">' + inp(x, 'name', op ? 'Company name' : 'Name', r.name) + '<div class="field"><label for="' + x + 'base">Based in</label><select id="' + x + 'base" data-k="base">' + baseOpts(r.base) + '</select></div></div>' +
+        var np = nameParts(r), basef = '<div class="field"><label for="' + x + 'base">Based in</label><select id="' + x + 'base" data-k="base">' + baseOpts(r.base) + '</select></div>';
+        return (op ? '<div class="form-grid">' + inp(x, 'name', 'Company name', r.name) + basef + '</div>' : '<div class="form-grid">' + inp(x, 'first', 'First name', np[0]) + inp(x, 'last', 'Last name', np[1]) + '</div><div class="form-grid">' + basef + '</div>') +
           msel(op ? 'Countries they operate in' : 'Countries they cover', 'data-cc', [{ items: PLACES.map(function (p) { return p[0]; }) }], countriesOf(r)) +
           msel('What they offer', 'data-of', [{ items: OFFERS }], r.offers || []) +
           msel('Languages', 'data-lg', [{ label: 'International languages', items: LANG_INTL }, { label: 'Local languages', items: LANG_LOCAL }], r.languages || []) +
@@ -215,7 +223,7 @@
       var notes = contactFields(x, r) + '<div class="field"><label for="' + x + 't">Notes</label><textarea id="' + x + 't" data-k="notes" rows="2">' + esc(r.notes) + '</textarea></div>';
       if (r.category === 'hotel') return '<div class="form-grid">' + inp(x, 'name', 'Hotel or lodge', r.name) + ctry + '</div><div class="form-grid">' + inp(x, 'location', 'Location', r.location, ' placeholder="Bwindi, Ngorongoro, Nairobi"') + sel(x, 'tier', 'Style', TIERS, r.tier, 'Choose') + '</div>' +
         '<div class="form-grid">' + sel(x, 'meal', 'Meals included', MEALS, r.meal, 'Choose') + sel(x, 'basis', 'The price is', HBASIS, r.basis || 'per room per night') + '</div>' + rateFields(r, x) + '<div class="form-grid">' + src + '</div>' + notes;
-      return '<div class="form-grid">' + inp(x, 'name', 'Fee', r.name, ' placeholder="Gorilla permit, Bwindi"') + ctry + '</div><div class="form-grid">' + sel(x, 'type', 'Type', FTYPES, r.type, 'Choose') + sel(x, 'basis', 'The price is', FBASIS, r.basis || 'per person') + '</div>' + rateFields(r, x) + '<div class="form-grid">' + src + '</div>' + notes;
+      return '<div class="form-grid">' + inp(x, 'name', 'National park or conservancy', r.name, ' placeholder="Bwindi Impenetrable National Park"') + ctry + '</div><div class="form-grid">' + sel(x, 'kind', 'Kind', ['National park', 'Conservancy'], r.kind, 'Choose') + sel(x, 'type', 'Fee type', FTYPES, r.type, 'Choose') + '</div><div class="form-grid">' + sel(x, 'basis', 'The price is', FBASIS, r.basis || 'per person') + '</div>' + rateFields(r, x) + '<div class="form-grid">' + src + '</div>' + notes;
     }
     function item(kind, r) {
       var k = key(kind, r.id), open = !!openItem[k], ed = !!editing[k], pid = 'p-' + r.id.replace(/[^a-z0-9]/gi, '');
@@ -340,7 +348,7 @@
       var add = e.target.closest('[data-add]');
       if (add) {
         var kind = add.closest('.db-sec').getAttribute('data-kind'), id = uid(kind === 'guide' ? 'g' : 'i'), r;
-        if (kind === 'guide') { r = { id: id, category: 'guide', name: '', base: '', countries: [], offers: [], languages: [], rate: { cur: 'USD', day: '', ext: '', car: '' }, notes: '', contract: { status: 'none', signed: '', expires: '' } }; FIN.guides[id] = r; }
+        if (kind === 'guide') { r = { id: id, category: 'guide', name: '', first: '', last: '', base: '', countries: [], offers: [], languages: [], rate: { cur: 'USD', day: '', ext: '', car: '' }, notes: '', contract: { status: 'none', signed: '', expires: '' } }; FIN.guides[id] = r; }
         else if (kind === 'operator') { r = { id: id, category: 'operator', name: '', base: '', countries: [], offers: [], languages: [], fleet: '', guide_src: '', rate: { cur: 'USD', guide: '', car: '' }, contact: { name: '', role: '', whatsapp: '', phone: '', email: '' }, notes: '', contract: { status: 'none', signed: '', expires: '' } }; FIN.items[id] = r; }
         else { r = { id: id, category: kind, name: '', country: '', rate: { cur: 'USD', low: '', high: '' }, source: '', checked: '', notes: '' }; FIN.items[id] = r; }
         markDirty(kind, id); openSec[kind] = true; openItem[key(kind, id)] = true; editing[key(kind, id)] = true; render();
@@ -372,6 +380,10 @@
         refreshHead(it, r); markDirty(kind, r.id); return;
       }
       var k = e.target.getAttribute('data-k'); if (!k) return;
+      if ((k === 'first' || k === 'last') && r.category === 'guide') {
+        var np2 = nameParts(r); if (r.first == null) r.first = np2[0]; if (r.last == null) r.last = np2[1];
+        r[k] = e.target.value; r.name = [r.first, r.last].filter(Boolean).join(' '); refreshHead(it, r); markDirty(kind, r.id); return;
+      }
       if (k.indexOf('ct_') === 0) { r.contact = r.contact || {}; r.contact[k.slice(3)] = e.target.value; markDirty(kind, r.id); return; }
       if (k === 'status' || k === 'signed' || k === 'expires') {
         r.contract = r.contract || {}; r.contract[k] = e.target.value;
