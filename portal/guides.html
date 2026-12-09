@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261209n">
+  <link rel="stylesheet" href="portal.css?v=20261209o">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -71,6 +71,9 @@
       ['South Africa', 'ZAR', ['Johannesburg', 'Cape Town', 'Durban', 'Pretoria', 'Mbombela (Nelspruit)', 'Gqeberha']]
     ];
     var OFFERS = ['Wildlife safari', 'Photography safari', 'Agro-tourism safari', 'Adventure safari', 'Gorilla trekking', 'Chimpanzee trekking', 'Beach and coast', 'Cultural visits', 'Hiking and mountains'];
+    var LANG_INTL = ['English', 'French', 'Spanish', 'Italian', 'German', 'Portuguese'];
+    var LANG_LOCAL = [['Swahili', 'Kenya, Tanzania, Uganda'], ['Kinyarwanda', 'Rwanda'], ['Kirundi', 'Burundi'], ['Luganda', 'Uganda'], ['Runyankole', 'Uganda'], ['Maa (Maasai)', 'Kenya, Tanzania'], ['Kikuyu', 'Kenya'], ['Emakhuwa', 'Mozambique'], ['Xichangana', 'Mozambique'], ['Amharic', 'Ethiopia'], ['Oromo', 'Ethiopia'], ['Setswana', 'Botswana'], ['Oshiwambo', 'Namibia'], ['Afrikaans', 'South Africa, Namibia'], ['isiZulu', 'South Africa']];
+    var LANGS = LANG_INTL.concat(LANG_LOCAL.map(function (l) { return l[0]; }));
     var TIERS = ['Budget', 'Mid-range', 'Luxury', 'Ultra-luxury'];
     var MEALS = ['Room only', 'Bed and breakfast', 'Half board', 'Full board', 'All inclusive'];
     var HBASIS = ['per room per night', 'per person per night'];
@@ -113,11 +116,17 @@
     function sel(x, k, label, list, v, blank) { return '<div class="field"><label for="' + x + k + '">' + label + '</label><select id="' + x + k + '" data-k="' + k + '">' + (blank ? '<option value="">' + blank + '</option>' : '') + list.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></div>'; }
     function inp(x, k, label, v, extra) { return '<div class="field"><label for="' + x + k + '">' + label + '</label><input id="' + x + k + '" data-k="' + k + '" autocomplete="off" value="' + esc(v) + '"' + (extra || '') + '></div>'; }
     function msLabel(on) { return !on.length ? 'Choose' : on.length <= 3 ? on.join(', ') : on.length + ' selected'; }
-    function msel(label, attr, list, on) {
-      return '<div class="field ms"><span class="ms-l">' + label + '</span><button type="button" class="ms-btn" data-ms aria-expanded="false"><span data-ms-t>' + esc(msLabel(on)) + '</span><i class="db-chev" aria-hidden="true"></i></button>' +
-        '<div class="ms-pop" hidden>' + chks(attr, list, on) + '</div></div>';
+    /* groups: [{ label, items: ['Name' | ['Name', 'hint']] }] ; opens as a pop-up list with tick squares */
+    function msel(label, attr, groups, on) {
+      var body = groups.map(function (g) {
+        return (g.label ? '<div class="ms-g">' + esc(g.label) + '</div>' : '') + g.items.map(function (it) {
+          var n = Array.isArray(it) ? it[0] : it, hint = Array.isArray(it) ? it[1] : '';
+          return '<label class="ms-o"><input type="checkbox" ' + attr + '="' + esc(n) + '"' + (on.indexOf(n) >= 0 ? ' checked' : '') + '><span class="ms-sq" aria-hidden="true"></span><span class="ms-t">' + esc(n) + (hint ? '<small>' + esc(hint) + '</small>' : '') + '</span></label>';
+        }).join('');
+      }).join('');
+      return '<div class="field ms"><span class="ms-l">' + label + '</span><button type="button" class="ms-btn" data-ms aria-haspopup="true" aria-expanded="false"><span data-ms-t>' + esc(msLabel(on)) + '</span><i class="db-chev" aria-hidden="true"></i></button>' +
+        '<div class="ms-pop" hidden>' + body + '</div></div>';
     }
-    function chks(attr, list, on) { return list.map(function (o) { return '<label class="chk"><input type="checkbox" ' + attr + '="' + esc(o) + '"' + (on.indexOf(o) >= 0 ? ' checked' : '') + '><span>' + esc(o) + '</span></label>'; }).join(''); }
     function baseOpts(v) {
       var known = false, out = '<option value="">Choose a city</option>' + PLACES.map(function (p) {
         return '<optgroup label="' + esc(p[0]) + '">' + p[2].map(function (city) { var val = city + ', ' + p[0]; if (val === v) known = true; return '<option value="' + esc(val) + '"' + (val === v ? ' selected' : '') + '>' + esc(city) + '</option>'; }).join('') + '</optgroup>';
@@ -141,7 +150,7 @@
     function detail(r) {
       var x = r.rate || {}, lo = num(x.low), hi = num(x.high), cur = x.cur || 'USD';
       var low = lo === '' ? '' : cur + ' ' + lo, high = hi === '' ? '' : cur + ' ' + hi;
-      if (r.category === 'guide') { var c = r.contract || {}; return dl([['Based in', r.base], ['Countries they cover', countriesOf(r)], ['What they offer', r.offers || []], ['Currency', (r.rate || {}).cur || 'USD'], ['Daily rate (drives the car himself)', money1(r, 'day')], ['Daily external rate (another driver needed)', money1(r, 'ext')], ['Car rate per day (up to 6 people)', money1(r, 'car')], ['Contract', ({ none: 'No contract yet', sent: 'Sent, waiting for signature', signed: 'Signed' })[c.status || 'none']], ['Signed on', dstr(c.signed)], ['Ends on', dstr(c.expires)], ['Notes', r.notes]]) + (usedBy(r) ? '<p class="hint" style="margin:10px 0 0">Used in ' + usedBy(r) + (usedBy(r) === 1 ? ' cost' : ' costs') + ' on the Payments page.</p>' : ''); }
+      if (r.category === 'guide') { var c = r.contract || {}; return dl([['Based in', r.base], ['Countries they cover', countriesOf(r)], ['What they offer', r.offers || []], ['Languages', r.languages || []], ['Currency', (r.rate || {}).cur || 'USD'], ['Daily rate (drives the car himself)', money1(r, 'day')], ['Daily external rate (another driver needed)', money1(r, 'ext')], ['Car rate per day (up to 6 people)', money1(r, 'car')], ['Contract', ({ none: 'No contract yet', sent: 'Sent, waiting for signature', signed: 'Signed' })[c.status || 'none']], ['Signed on', dstr(c.signed)], ['Ends on', dstr(c.expires)], ['Notes', r.notes]]) + (usedBy(r) ? '<p class="hint" style="margin:10px 0 0">Used in ' + usedBy(r) + (usedBy(r) === 1 ? ' cost' : ' costs') + ' on the Payments page.</p>' : ''); }
       if (r.category === 'hotel') return dl([['Country', r.country], ['Location', r.location], ['Style', r.tier], ['Meals', r.meal], ['Price is', r.basis || 'per room per night'], ['Low season', low], ['High season', high], ['Where you read it', r.source], ['Date checked', dstr(r.checked)], ['Notes', r.notes]]);
       return dl([['Country', r.country], ['Type', r.type], ['Price is', r.basis || 'per person'], ['Low season', low], ['High season', high], ['Where you read it', r.source], ['Date checked', dstr(r.checked)], ['Notes', r.notes]]);
     }
@@ -157,8 +166,9 @@
         var c = r.contract || {}, st = c.status || 'none';
         function opt(v, l) { return '<option value="' + v + '"' + (st === v ? ' selected' : '') + '>' + l + '</option>'; }
         return '<div class="form-grid">' + inp(x, 'name', 'Name', r.name) + '<div class="field"><label for="' + x + 'base">Based in</label><select id="' + x + 'base" data-k="base">' + baseOpts(r.base) + '</select></div></div>' +
-          msel('Countries they cover', 'data-cc', PLACES.map(function (p) { return p[0]; }), countriesOf(r)) +
-          msel('What they offer', 'data-of', OFFERS, r.offers || []) +
+          msel('Countries they cover', 'data-cc', [{ items: PLACES.map(function (p) { return p[0]; }) }], countriesOf(r)) +
+          msel('What they offer', 'data-of', [{ items: OFFERS }], r.offers || []) +
+          msel('Languages', 'data-lg', [{ label: 'International languages', items: LANG_INTL }, { label: 'Local languages', items: LANG_LOCAL }], r.languages || []) +
           '<div class="form-grid"><div class="field"><label for="' + x + 'cur">Currency they charge in</label><select id="' + x + 'cur" data-k="rate_cur">' + ['USD', 'EUR'].concat(((r.rate || {}).cur && ['USD', 'EUR'].indexOf((r.rate || {}).cur) < 0) ? [(r.rate || {}).cur] : []).map(function (c) { return '<option' + (c === ((r.rate || {}).cur || 'USD') ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>' +
           '</div><div class="form-grid three">' +
           '<div class="field"><label for="' + x + 'day">Daily rate (drives the car himself)</label><input id="' + x + 'day" data-k="rate_day" type="number" min="0" step="any" inputmode="decimal" value="' + esc((r.rate || {}).day) + '"></div>' +
@@ -167,7 +177,7 @@
           '<div class="form-grid three"><div class="field"><label for="' + x + 's">Contract</label><select id="' + x + 's" data-k="status">' + opt('none', 'No contract yet') + opt('sent', 'Sent, waiting for signature') + opt('signed', 'Signed') + '</select></div>' +
           '<div class="field"><label for="' + x + 'g">Signed on</label><input id="' + x + 'g" data-k="signed" type="date" value="' + esc(c.signed) + '"' + (st === 'signed' ? '' : ' disabled') + '></div>' +
           '<div class="field"><label for="' + x + 'e">Ends on</label><input id="' + x + 'e" data-k="expires" type="date" value="' + esc(c.expires) + '"' + (st === 'signed' ? '' : ' disabled') + '></div></div>' +
-          '<div class="field"><label for="' + x + 't">Notes</label><textarea id="' + x + 't" data-k="notes" rows="2" placeholder="Languages, rates agreed, what the contract covers">' + esc(r.notes) + '</textarea></div>';
+          '<div class="field"><label for="' + x + 't">Notes</label><textarea id="' + x + 't" data-k="notes" rows="2" placeholder="Rates agreed, what the contract covers">' + esc(r.notes) + '</textarea></div>';
       }
       var ctry = sel(x, 'country', 'Country', PLACES.map(function (p) { return p[0]; }), r.country, 'Choose a country');
       var src = inp(x, 'source', 'Where you read the price', r.source, ' placeholder="Website, email, quote"') + '<div class="field"><label for="' + x + 'ch">Date checked</label><input id="' + x + 'ch" data-k="checked" type="date" value="' + esc(r.checked) + '"></div>';
@@ -212,7 +222,7 @@
       var add = e.target.closest('[data-add]');
       if (add) {
         var kind = add.closest('.db-sec').getAttribute('data-kind'), id = uid(kind === 'guide' ? 'g' : 'i'), r;
-        if (kind === 'guide') { r = { id: id, category: 'guide', name: '', base: '', countries: [], offers: [], rate: { cur: 'USD', day: '', ext: '', car: '' }, notes: '', contract: { status: 'none', signed: '', expires: '' } }; FIN.guides[id] = r; }
+        if (kind === 'guide') { r = { id: id, category: 'guide', name: '', base: '', countries: [], offers: [], languages: [], rate: { cur: 'USD', day: '', ext: '', car: '' }, notes: '', contract: { status: 'none', signed: '', expires: '' } }; FIN.guides[id] = r; }
         else { r = { id: id, category: kind, name: '', country: '', rate: { cur: 'USD', low: '', high: '' }, source: '', checked: '', notes: '' }; FIN.items[id] = r; }
         markDirty(kind, id); openSec[kind] = true; openItem[key(kind, id)] = true; editing[key(kind, id)] = true; render();
         var el = $('db').querySelector('[data-id="' + id + '"] input'); if (el) { el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return;
@@ -232,9 +242,9 @@
     $('db').addEventListener('input', function (e) {
       var it = e.target.closest('.db-item'); if (!it) return;
       var kind = it.getAttribute('data-kind'), r = rec(kind, it.getAttribute('data-id')); if (!r) return;
-      if (e.target.hasAttribute('data-cc') || e.target.hasAttribute('data-of')) {
-        var isC = e.target.hasAttribute('data-cc'), name = isC ? 'countries' : 'offers', ref = isC ? PLACES.map(function (p) { return p[0]; }) : OFFERS, v = e.target.getAttribute(isC ? 'data-cc' : 'data-of');
-        var on = (isC ? countriesOf(r) : (r.offers || [])).slice(), i = on.indexOf(v);
+      if (e.target.hasAttribute('data-cc') || e.target.hasAttribute('data-of') || e.target.hasAttribute('data-lg')) {
+        var isC = e.target.hasAttribute('data-cc'), isL = e.target.hasAttribute('data-lg'), name = isC ? 'countries' : isL ? 'languages' : 'offers', ref = isC ? PLACES.map(function (p) { return p[0]; }) : isL ? LANGS : OFFERS, v = e.target.getAttribute(isC ? 'data-cc' : isL ? 'data-lg' : 'data-of');
+        var on = (isC ? countriesOf(r) : (r[name] || [])).slice(), i = on.indexOf(v);
         if (e.target.checked && i < 0) on.push(v); if (!e.target.checked && i >= 0) on.splice(i, 1);
         r[name] = ref.filter(function (n) { return on.indexOf(n) >= 0; }); if (isC) delete r.country;
         var lbl = e.target.closest('.ms').querySelector('[data-ms-t]'); if (lbl) lbl.textContent = msLabel(r[name]);
