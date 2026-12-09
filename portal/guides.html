@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261209f">
+  <link rel="stylesheet" href="portal.css?v=20261209g">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -33,7 +33,7 @@
     <div class="wrap">
 
       <section id="guides">
-        <div class="sec-head"><h1 style="font-size:clamp(34px,4.4vw,54px)">Database</h1><p class="lede">The costs behind your trip prices. Start with your guides: their contract and their daily rate in low and high season. Hotels, vehicles and park fees come next. The price range for clients is worked out from here.</p></div>
+        <div class="sec-head"><h1 style="font-size:clamp(34px,4.4vw,54px)">Database</h1><p class="lede">The costs behind your trip prices. Start with your guides: where they are based, the countries and activities they offer, their contract and their daily rate in low and high season. Hotels, vehicles and park fees come next. The price range for clients is worked out from here.</p></div>
         <div class="card">
           <h2 class="db-h">Guides</h2>
           <p class="hint" style="margin-top:0">Where each contract stands (the page warns you 60 days before one ends) and what each guide charges per day.</p>
@@ -86,6 +86,8 @@
       ['Namibia', 'NAD', ['Windhoek', 'Swakopmund', 'Walvis Bay', 'Rundu']],
       ['South Africa', 'ZAR', ['Johannesburg', 'Cape Town', 'Durban', 'Pretoria', 'Mbombela (Nelspruit)', 'Gqeberha']]
     ];
+    var OFFERS = ['Wildlife safari', 'Photography safari', 'Agro-tourism safari', 'Adventure safari', 'Gorilla trekking', 'Chimpanzee trekking', 'Beach and coast', 'Cultural visits', 'Hiking and mountains'];
+    function offerChecks(g) { var on = Array.isArray(g.offers) ? g.offers : []; return OFFERS.map(function (o) { return '<label class="chk"><input type="checkbox" data-of="' + esc(o) + '"' + (on.indexOf(o) >= 0 ? ' checked' : '') + '><span>' + esc(o) + '</span></label>'; }).join(''); }
     function localCur(c) { for (var i = 0; i < PLACES.length; i++) if (PLACES[i][0] === c) return PLACES[i][1]; return ''; }
     function baseCountry(b) { var m = /,\s*([^,]+)$/.exec(b || ''); return m ? m[1].trim() : ''; }
     function baseOpts(v) {
@@ -118,6 +120,7 @@
           '<div class="field"><label for="' + x + 'n">Name</label><input id="' + x + 'n" data-k="name" autocomplete="off" value="' + esc(g.name) + '"></div>' +
           '<div class="field"><label for="' + x + 'b">Based in</label><select id="' + x + 'b" data-k="base">' + baseOpts(g.base) + '</select></div>' +
         '</div><fieldset class="field cover"><legend>Countries they cover</legend><div class="chk-row">' + countryChecks(g, x) + '</div></fieldset>' +
+        '<fieldset class="field cover"><legend>What they offer</legend><div class="chk-row">' + offerChecks(g) + '</div></fieldset>' +
         '<div class="form-grid three">' +
           '<div class="field"><label for="' + x + 'u">Currency of the rates</label><select id="' + x + 'u" data-k="rate_cur">' + currencyOpts(g) + '</select></div>' +
           '<div class="field"><label for="' + x + 'lo">Low season / day</label><input id="' + x + 'lo" data-k="rate_low" type="number" min="0" step="any" inputmode="decimal" value="' + esc((g.rate || {}).low) + '"></div>' +
@@ -139,6 +142,11 @@
     function refreshCur(row, g) { var s = row.querySelector('[data-k=rate_cur]'); s.innerHTML = currencyOpts(g); g.rate = g.rate || { cur: 'USD', low: '', high: '' }; g.rate.cur = s.value; row.querySelector('[data-rate]').textContent = rateText(g); }
     $('g-list').addEventListener('input', function (e) {
       var row = e.target.closest('.guide-edit'); if (!row) return;
+      if (e.target.hasAttribute('data-of')) {
+        var g1 = FIN.guides[row.getAttribute('data-id')], of = (Array.isArray(g1.offers) ? g1.offers : []).slice(), o = e.target.getAttribute('data-of'), j = of.indexOf(o);
+        if (e.target.checked && j < 0) of.push(o); if (!e.target.checked && j >= 0) of.splice(j, 1);
+        g1.offers = OFFERS.filter(function (n) { return of.indexOf(n) >= 0; }); markDirty(g1.id); return;
+      }
       if (e.target.hasAttribute('data-cc')) {
         var g0 = FIN.guides[row.getAttribute('data-id')], on = covered(g0).slice(), c = e.target.getAttribute('data-cc'), i = on.indexOf(c);
         if (e.target.checked && i < 0) on.push(c); if (!e.target.checked && i >= 0) on.splice(i, 1);
@@ -160,7 +168,7 @@
       markDirty(g.id);
     });
     $('g-add').addEventListener('click', function () {
-      var g = { id: uid('g'), name: '', base: '', countries: [], rate: { cur: 'USD', low: '', high: '' }, notes: '', contract: { status: 'none', signed: '', expires: '' } };
+      var g = { id: uid('g'), name: '', base: '', countries: [], offers: [], rate: { cur: 'USD', low: '', high: '' }, notes: '', contract: { status: 'none', signed: '', expires: '' } };
       FIN.guides[g.id] = g; markDirty(g.id); render();
       var el = $('g-list').querySelector('[data-id="' + g.id + '"] input'); if (el) { el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     });
