@@ -686,7 +686,8 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .show-pw { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; color: var(--muted); }
 
 /* ---- admin to-do list (todo.html) ---- */
-.td-add { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 170px) minmax(0, 150px) minmax(0, 170px) auto; gap: 0 16px; align-items: end; }
+.td-add > .field:first-child { grid-column: 1 / -1; }
+.td-add { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 0 16px; align-items: end; }
 .td-add .btn { margin-bottom: 14px; }
 .td-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 6px 0 14px; padding-top: 18px; border-top: 1px solid var(--line); }
 .td-seg { display: inline-flex; border: 2px solid var(--dark); background: #fff; }
