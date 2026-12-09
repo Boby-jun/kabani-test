@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261209q">
+  <link rel="stylesheet" href="portal.css?v=20261209r">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -74,6 +74,8 @@
     var LANG_INTL = ['English', 'French', 'Spanish', 'Italian', 'German', 'Portuguese'];
     var LANG_LOCAL = [['Swahili', 'Kenya, Tanzania, Uganda'], ['Kinyarwanda', 'Rwanda'], ['Kirundi', 'Burundi'], ['Luganda', 'Uganda'], ['Runyankole', 'Uganda'], ['Maa (Maasai)', 'Kenya, Tanzania'], ['Kikuyu', 'Kenya'], ['Emakhuwa', 'Mozambique'], ['Xichangana', 'Mozambique'], ['Amharic', 'Ethiopia'], ['Oromo', 'Ethiopia'], ['Setswana', 'Botswana'], ['Oshiwambo', 'Namibia'], ['Afrikaans', 'South Africa, Namibia'], ['isiZulu', 'South Africa']];
     var LANGS = LANG_INTL.concat(LANG_LOCAL.map(function (l) { return l[0]; }));
+    /* country dialling codes: [name, '+code']; the countries Rafael works with (PLACES) are listed first in the picker */
+    var DIAL = 'Afghanistan|93;Albania|355;Algeria|213;American Samoa|1684;Andorra|376;Angola|244;Anguilla|1264;Antigua and Barbuda|1268;Argentina|54;Armenia|374;Aruba|297;Australia|61;Austria|43;Azerbaijan|994;Bahamas|1242;Bahrain|973;Bangladesh|880;Barbados|1246;Belarus|375;Belgium|32;Belize|501;Benin|229;Bermuda|1441;Bhutan|975;Bolivia|591;Bosnia and Herzegovina|387;Botswana|267;Brazil|55;British Virgin Islands|1284;Brunei|673;Bulgaria|359;Burkina Faso|226;Burundi|257;Cambodia|855;Cameroon|237;Canada|1;Cape Verde|238;Cayman Islands|1345;Central African Republic|236;Chad|235;Chile|56;China|86;Colombia|57;Comoros|269;Congo (Brazzaville)|242;Congo (DR)|243;Cook Islands|682;Costa Rica|506;Côte d\'Ivoire|225;Croatia|385;Cuba|53;Curaçao|599;Cyprus|357;Czechia|420;Denmark|45;Djibouti|253;Dominica|1767;Dominican Republic|1809;Ecuador|593;Egypt|20;El Salvador|503;Equatorial Guinea|240;Eritrea|291;Estonia|372;Eswatini|268;Ethiopia|251;Falkland Islands|500;Faroe Islands|298;Fiji|679;Finland|358;France|33;French Guiana|594;French Polynesia|689;Gabon|241;Gambia|220;Georgia|995;Germany|49;Ghana|233;Gibraltar|350;Greece|30;Greenland|299;Grenada|1473;Guadeloupe|590;Guam|1671;Guatemala|502;Guernsey|44;Guinea|224;Guinea-Bissau|245;Guyana|592;Haiti|509;Honduras|504;Hong Kong|852;Hungary|36;Iceland|354;India|91;Indonesia|62;Iran|98;Iraq|964;Ireland|353;Isle of Man|44;Israel|972;Italy|39;Jamaica|1876;Japan|81;Jersey|44;Jordan|962;Kazakhstan|7;Kenya|254;Kiribati|686;Kosovo|383;Kuwait|965;Kyrgyzstan|996;Laos|856;Latvia|371;Lebanon|961;Lesotho|266;Liberia|231;Libya|218;Liechtenstein|423;Lithuania|370;Luxembourg|352;Macao|853;Madagascar|261;Malawi|265;Malaysia|60;Maldives|960;Mali|223;Malta|356;Marshall Islands|692;Martinique|596;Mauritania|222;Mauritius|230;Mayotte|262;Mexico|52;Micronesia|691;Moldova|373;Monaco|377;Mongolia|976;Montenegro|382;Montserrat|1664;Morocco|212;Mozambique|258;Myanmar|95;Namibia|264;Nauru|674;Nepal|977;Netherlands|31;New Caledonia|687;New Zealand|64;Nicaragua|505;Niger|227;Nigeria|234;Niue|683;North Korea|850;North Macedonia|389;Northern Mariana Islands|1670;Norway|47;Oman|968;Pakistan|92;Palau|680;Palestine|970;Panama|507;Papua New Guinea|675;Paraguay|595;Peru|51;Philippines|63;Poland|48;Portugal|351;Puerto Rico|1787;Qatar|974;Réunion|262;Romania|40;Russia|7;Rwanda|250;Saint Helena|290;Saint Kitts and Nevis|1869;Saint Lucia|1758;Saint Pierre and Miquelon|508;Saint Vincent and the Grenadines|1784;Samoa|685;San Marino|378;São Tomé and Príncipe|239;Saudi Arabia|966;Senegal|221;Serbia|381;Seychelles|248;Sierra Leone|232;Singapore|65;Sint Maarten|1721;Slovakia|421;Slovenia|386;Solomon Islands|677;Somalia|252;South Africa|27;South Korea|82;South Sudan|211;Spain|34;Sri Lanka|94;Sudan|249;Suriname|597;Sweden|46;Switzerland|41;Syria|963;Taiwan|886;Tajikistan|992;Tanzania|255;Thailand|66;Timor-Leste|670;Togo|228;Tokelau|690;Tonga|676;Trinidad and Tobago|1868;Tunisia|216;Türkiye|90;Turkmenistan|993;Turks and Caicos Islands|1649;Tuvalu|688;Uganda|256;Ukraine|380;United Arab Emirates|971;United Kingdom|44;United States|1;Uruguay|598;US Virgin Islands|1340;Uzbekistan|998;Vanuatu|678;Vatican City|379;Venezuela|58;Vietnam|84;Wallis and Futuna|681;Yemen|967;Zambia|260;Zimbabwe|263'.split(';').map(function (s) { var a = s.split('|'); return [a[0], '+' + a[1]]; });
     var TIERS = ['Budget', 'Mid-range', 'Luxury', 'Ultra-luxury'];
     var MEALS = ['Room only', 'Bed and breakfast', 'Half board', 'Full board', 'All inclusive'];
     var HBASIS = ['per room per night', 'per person per night'];
@@ -107,11 +109,25 @@
     function usedBy(g) { return Object.keys(FIN.costs).filter(function (k) { return FIN.costs[k].supplierId === g.id; }).length; }
     function num(v) { return v === '' || v == null ? '' : +v; }
     function hasV(v) { return v !== '' && v != null; }
-    function contactPairs(r) { var c = r.contact || {}; return [['Point of contact', [c.name, c.role].filter(Boolean).join(' · ')], ['WhatsApp', c.whatsapp], ['Phone', c.phone], ['Email', c.email]]; }
+    function norm(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+    function waText(c) { c = c || {}; return c.whatsapp ? ((c.cc ? c.cc + ' ' : '') + c.whatsapp) : ''; }
+    function contactPairs(r) { var c = r.contact || {}; return [['Point of contact', [c.name, c.role].filter(Boolean).join(' · ')], ['WhatsApp', waText(c)], ['Email', c.email]]; }
+    function dialOpt(n, c, on) { return '<button type="button" class="dial-o' + (on ? ' on' : '') + '" role="option" aria-selected="' + on + '" data-dial-opt data-name="' + esc(n) + '" data-code="' + esc(c) + '" data-s="' + esc(norm(n)) + '"><span>' + esc(n) + '</span><b>' + esc(c) + '</b></button>'; }
+    function dialPicker(r) {
+      var c = r.contact || {}, work = PLACES.map(function (p) { return p[0]; });
+      var top = DIAL.filter(function (d) { return work.indexOf(d[0]) >= 0; }).sort(function (a, b) { return work.indexOf(a[0]) - work.indexOf(b[0]); });
+      var rest = DIAL.filter(function (d) { return work.indexOf(d[0]) < 0; });
+      var on = function (d) { return c.cc === d[1] && (!c.ccn || c.ccn === d[0]); };
+      return '<div class="dial"><button type="button" class="dial-btn" data-dial-btn aria-haspopup="listbox" aria-expanded="false" aria-label="Country code"><span data-dial-t>' + esc(c.cc || 'Code') + '</span><i class="db-chev" aria-hidden="true"></i></button>' +
+        '<div class="dial-pop" hidden><div class="dial-s"><input type="search" data-dial-q placeholder="Search a country or code, like Kenya or +41" autocomplete="off" aria-label="Search a country or a code"></div>' +
+        '<div class="dial-list" role="listbox"><div class="ms-g dial-g">Countries you work with</div>' + top.map(function (d) { return dialOpt(d[0], d[1], on(d)); }).join('') +
+        '<div class="ms-g dial-g">All other countries</div>' + rest.map(function (d) { return dialOpt(d[0], d[1], on(d)); }).join('') + '<p class="dial-none" hidden>No country matches.</p></div></div></div>';
+    }
     function contactFields(x, r) {
       var c = r.contact || {};
       return '<p class="ms-l" style="margin:10px 0 8px">Point of contact</p><div class="form-grid">' + inp(x, 'ct_name', 'Contact name', c.name) + inp(x, 'ct_role', 'Role in the company', c.role) + '</div>' +
-        '<div class="form-grid three">' + inp(x, 'ct_whatsapp', 'WhatsApp', c.whatsapp, ' type="tel" inputmode="tel" placeholder="+254 …"') + inp(x, 'ct_phone', 'Phone', c.phone, ' type="tel" inputmode="tel"') + inp(x, 'ct_email', 'Email', c.email, ' type="email" inputmode="email" autocapitalize="none"') + '</div>';
+        '<div class="form-grid"><div class="field"><label for="' + x + 'ct_whatsapp">WhatsApp</label><div class="wa-row">' + dialPicker(r) + '<input id="' + x + 'ct_whatsapp" data-k="ct_whatsapp" type="tel" inputmode="tel" autocomplete="off" placeholder="712 345 678" value="' + esc(c.whatsapp) + '"></div></div>' +
+        inp(x, 'ct_email', 'Email', c.email, ' type="email" inputmode="email" autocapitalize="none"') + '</div>';
     }
     function curUE(x, r) { var v = (r.rate || {}).cur || 'USD', l = ['USD', 'EUR']; if (v && l.indexOf(v) < 0) l.push(v); return '<div class="field"><label for="' + x + 'cur">Currency they charge in</label><select id="' + x + 'cur" data-k="rate_cur">' + l.map(function (c) { return '<option' + (c === v ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>'; }
     function numF(x, k, label, v) { return '<div class="field"><label for="' + x + k + '">' + label + '</label><input id="' + x + k + '" data-k="rate_' + k + '" type="number" min="0" step="any" inputmode="decimal" value="' + esc(v) + '"></div>'; }
@@ -227,8 +243,36 @@
     /* ---------- events ---------- */
     function closeMs(except) { [].forEach.call(document.querySelectorAll('.ms-btn[aria-expanded="true"]'), function (b) { if (b !== except) { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.hidden = true; } }); }
     document.addEventListener('click', function (e) { if (!e.target.closest('.ms')) closeMs(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.querySelector('.ms-btn[aria-expanded="true"]'); if (o) { closeMs(); o.focus(); } } });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target.hasAttribute && e.target.hasAttribute('data-dial-q')) { e.preventDefault(); var f1 = [].find.call(e.target.closest('.dial-pop').querySelectorAll('.dial-o'), function (o) { return !o.hidden; }); if (f1) f1.click(); return; }
+      var od = document.querySelector('.dial-btn[aria-expanded="true"]'); if (e.key === 'Escape' && od) { closeDial(); od.focus(); return; }
+      if (e.key === 'Escape') { var o = document.querySelector('.ms-btn[aria-expanded="true"]'); if (o) { closeMs(); o.focus(); } } });
+    function closeDial(except) { [].forEach.call(document.querySelectorAll('.dial-btn[aria-expanded="true"]'), function (b) { if (b !== except) { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.hidden = true; } }); }
+    function dialFilter(pop, raw) {
+      var q = norm(raw).trim(), num = /^[+\d]/.test(q), dq = q.replace(/\D/g, ''), shown = 0;
+      [].forEach.call(pop.querySelectorAll('.dial-o'), function (o) {
+        var ok = !q || (num ? (!dq || o.getAttribute('data-code').replace(/\D/g, '').indexOf(dq) === 0) : o.getAttribute('data-s').indexOf(q) >= 0);
+        o.hidden = !ok; if (ok) shown++;
+      });
+      [].forEach.call(pop.querySelectorAll('.dial-g'), function (g) { g.hidden = !!q; });
+      pop.querySelector('.dial-none').hidden = shown > 0;
+    }
+    document.addEventListener('click', function (e) { if (!e.target.closest('.dial')) closeDial(); });
     $('db').addEventListener('click', function (e) {
+      var db = e.target.closest('[data-dial-btn]');
+      if (db) {
+        var dopen = db.getAttribute('aria-expanded') === 'true'; closeDial(db); closeMs(); db.setAttribute('aria-expanded', String(!dopen)); db.nextElementSibling.hidden = dopen;
+        if (!dopen) { var q0 = db.nextElementSibling.querySelector('[data-dial-q]'); q0.value = ''; dialFilter(db.nextElementSibling, ''); q0.focus(); }
+        return;
+      }
+      var dop = e.target.closest('[data-dial-opt]');
+      if (dop) {
+        var dit = dop.closest('.db-item'), dr = rec(dit.getAttribute('data-kind'), dit.getAttribute('data-id')); if (!dr) return;
+        dr.contact = dr.contact || {}; dr.contact.cc = dop.getAttribute('data-code'); dr.contact.ccn = dop.getAttribute('data-name');
+        var dbtn = dop.closest('.dial').querySelector('[data-dial-btn]'); dbtn.querySelector('[data-dial-t]').textContent = dr.contact.cc;
+        [].forEach.call(dop.closest('.dial-list').querySelectorAll('.dial-o'), function (o) { var s = o === dop; o.classList.toggle('on', s); o.setAttribute('aria-selected', String(s)); });
+        closeDial(); markDirty(dit.getAttribute('data-kind'), dr.id); dit.querySelector('[data-k=ct_whatsapp]').focus(); return;
+      }
       var msb = e.target.closest('[data-ms]');
       if (msb) { var open = msb.getAttribute('aria-expanded') === 'true'; closeMs(msb); msb.setAttribute('aria-expanded', String(!open)); msb.nextElementSibling.hidden = open; return; }
       var secBtn = e.target.closest('[data-sec]');
@@ -256,6 +300,7 @@
     });
     $('db').addEventListener('input', function (e) {
       var it = e.target.closest('.db-item'); if (!it) return;
+      if (e.target.hasAttribute('data-dial-q')) { dialFilter(e.target.closest('.dial-pop'), e.target.value); return; }
       var kind = it.getAttribute('data-kind'), r = rec(kind, it.getAttribute('data-id')); if (!r) return;
       if (e.target.hasAttribute('data-cc') || e.target.hasAttribute('data-of') || e.target.hasAttribute('data-lg')) {
         var isC = e.target.hasAttribute('data-cc'), isL = e.target.hasAttribute('data-lg'), name = isC ? 'countries' : isL ? 'languages' : 'offers', ref = isC ? PLACES.map(function (p) { return p[0]; }) : isL ? LANGS : OFFERS, v = e.target.getAttribute(isC ? 'data-cc' : isL ? 'data-lg' : 'data-of');
