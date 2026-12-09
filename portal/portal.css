@@ -800,3 +800,29 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .chk span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 2px solid var(--dark); background: #fff; font-size: 14px; font-weight: 600; }
 .chk input:checked + span { background: var(--navy-dark); color: #fff; }
 .chk input:focus-visible + span { outline: 3px solid var(--tan); outline-offset: 2px; }
+
+/* ---- Database: cards with lists that open (9 Dec 2026) ---- */
+.db-sec { margin-bottom: 20px; padding: 0; }
+.db-sec-h { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 14px 24px; background: none; border: 0; font: inherit; text-align: left; cursor: pointer; color: var(--dark); }
+.db-title { font-size: 22px; font-weight: 600; flex: 1; }
+.db-count { font-size: 14px; color: var(--muted); }
+.db-sec-b { padding: 4px 24px 22px; border-top: 1px solid var(--line); }
+.db-chev { flex: none; width: 10px; height: 10px; border-right: 2.5px solid var(--dark); border-bottom: 2.5px solid var(--dark); transform: rotate(-45deg); transition: transform .18s cubic-bezier(.23,1,.32,1); margin: 0 4px; }
+[aria-expanded="true"] > .db-chev { transform: rotate(45deg); }
+.db-item { border-top: 1px solid var(--line); }
+.db-item:first-child { border-top: 0; }
+.db-row { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; }
+.db-toggle { flex: 1 1 260px; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; background: none; border: 0; font: inherit; text-align: left; cursor: pointer; color: var(--dark); min-width: 0; }
+.db-name { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.db-name b { font-size: 17px; }
+.db-name small { font-size: 13px; color: var(--muted); }
+.db-sum { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--tan-text, #7A4A1D); font-weight: 600; white-space: nowrap; }
+.db-chip { display: inline-flex; }
+.db-panel { padding: 4px 0 18px 26px; }
+.db-dl { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
+.db-dl dt { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tan-text, #7A4A1D); }
+.db-dl dd { margin: 2px 0 0; font-size: 15px; }
+.db-panel .field textarea { min-height: 76px; }
+@media (hover: hover) and (pointer: fine) { .db-sec-h:hover .db-title, .db-toggle:hover .db-name b { text-decoration: underline; text-underline-offset: 3px; } }
+@media (max-width: 640px) { .db-sec-h { padding: 12px 16px; } .db-sec-b { padding: 4px 16px 18px; } .db-panel { padding-left: 0; } .db-dl { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .db-chev { transition: none; } }

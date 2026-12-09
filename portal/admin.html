@@ -426,7 +426,7 @@
     /* manual backup: every admin table in one file. Contains client data, so it is for Rafael only. */
     $('bk-open').addEventListener('click', function () {
       if (!confirm('This file holds all client data in plain text. Save it somewhere private, such as your password manager, and never send it by email. Download it now?')) return;
-      var tables = ['admins', 'trips', 'trip_progress', 'guides', 'trip_costs', 'receipt_log', 'admin_todos'];
+      var tables = ['admins', 'trips', 'trip_progress', 'guides', 'trip_costs', 'receipt_log', 'admin_todos', 'cost_items'];
       Promise.all(tables.map(function (t) { return sb.from(t).select('*').then(function (r) { return { t: t, r: r }; }); })).then(function (rs) {
         var out = { taken_at: new Date().toISOString(), tables: {} }, bad = [];
         rs.forEach(function (x) { if (x.r.error) bad.push(x.t); else out.tables[x.t] = x.r.data || []; });

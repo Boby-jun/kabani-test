@@ -1,7 +1,7 @@
 /* Money and contracts (admin only). Costs and guides live in their own tables, never inside a trip,
    because a client can read their own trip row. Rates come from the European Central Bank through
    frankfurter.dev: only a currency code and a date are sent, no names, no amounts. */
-var FIN = { guides: {}, costs: {}, ready: false, error: '' };
+var FIN = { guides: {}, costs: {}, items: {}, ready: false, error: '', itemsError: '' };
 var FX = { latest: {}, hist: {}, date: {} };      /* CHF per 1 unit of a currency */
 var FX_URL = 'https://api.frankfurter.dev/v1/';
 var CURRENCIES = ['CHF', 'EUR', 'USD', 'GBP', 'KES', 'UGX', 'TZS', 'RWF', 'ZAR'];
@@ -16,7 +16,16 @@ function financeLoad() {
     FIN.ready = true;
   }).catch(function (e) { console.error(e); FIN.error = 'The money tables are not set up in the database yet.'; });
 }
-function saveGuide(g) { var c = clone(g); delete c.id; return sb.from('guides').upsert({ id: g.id, data: c }).then(function (r) { if (r.error) console.error(r.error); return !r.error; }); }
+/* hotels and park fees (table cost_items); loaded only by the Database page */
+function itemsLoad() {
+  return sb.from('cost_items').select('id,category,data').then(function (r) {
+    if (r.error) { console.error(r.error); FIN.itemsError = 'Hotels and park fees are not set up in the database yet.'; return; }
+    FIN.items = {}; r.data.forEach(function (x) { x.data.id = x.id; x.data.category = x.category; FIN.items[x.id] = x.data; });
+  });
+}
+function saveItem(it) { var d = clone(it); delete d.id; delete d.category; return sb.from('cost_items').upsert({ id: it.id, category: it.category, data: d }).then(function (r) { if (r.error) console.error(r.error); return !r.error; }); }
+function deleteItem(id) { return sb.from('cost_items').delete().eq('id', id).then(function (r) { return !r.error; }); }
+function saveGuide(g) { var c = clone(g); delete c.id; delete c.category; return sb.from('guides').upsert({ id: g.id, data: c }).then(function (r) { if (r.error) console.error(r.error); return !r.error; }); }
 function deleteGuide(id) { return sb.from('guides').delete().eq('id', id).then(function (r) { return !r.error; }); }
 function saveCost(c) { costSync(c); var d = clone(c); delete d.id; delete d.tripId; return sb.from('trip_costs').upsert({ id: c.id, trip_id: c.tripId, data: d }).then(function (r) { if (r.error) console.error(r.error); return !r.error; }); }
 function deleteCost(id) { return sb.from('trip_costs').delete().eq('id', id).then(function (r) { return !r.error; }); }

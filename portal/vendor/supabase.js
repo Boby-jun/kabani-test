@@ -53,6 +53,11 @@
           { id: 'p-2', amount: 2500, due: iso(30), paid: false, paidOn: '', rate: '', rateManual: false }] } },
         { id: 'c-2', trip_id: 'maya-demo', data: { supplier: 'Sample Lodges', supplierId: '', label: 'Lodges', currency: 'CHF', amount: 3000, due: iso(-10), paid: true, paidOn: iso(-10), rate: '', rateManual: false } }
       ],
+      cost_items: [
+        { id: 'i-1', category: 'hotel', data: { name: 'Sample Forest Lodge', country: 'Uganda', location: 'Bwindi', tier: 'Mid-range', meal: 'Full board', basis: 'per room per night', rate: { cur: 'USD', low: 280, high: 380 }, source: 'Sample website', checked: iso(-20), notes: '' } },
+        { id: 'i-2', category: 'hotel', data: { name: 'Sample Mara Camp', country: 'Kenya', location: 'Maasai Mara', tier: 'Luxury', meal: 'All inclusive', basis: 'per person per night', rate: { cur: 'USD', low: 450, high: 780 }, source: 'Sample quote', checked: iso(-5), notes: '' } },
+        { id: 'i-3', category: 'parkfee', data: { name: 'Gorilla permit, Bwindi', country: 'Uganda', type: 'Gorilla permit', basis: 'per person', rate: { cur: 'USD', low: 700, high: 700 }, source: 'Park authority website', checked: iso(-30), notes: '' } }
+      ],
       receipt_log: [],
       admin_todos: [
         td('demo-1', 'Send the lawyer the privacy notice', 'Sample to-do. Red means top priority.', 'mine', 1, 1, 'contract'),
@@ -66,6 +71,7 @@
     if (db) return db;
     try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { db = null; }
     if (!db || !db.trips) { db = seed(); save(); }
+    else { var fresh = null; Object.keys(fresh = seed()).forEach(function (k) { if (!db[k]) { db[k] = fresh[k]; save(); } }); }
     return db;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
