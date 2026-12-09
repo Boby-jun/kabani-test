@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261209b">
+  <link rel="stylesheet" href="portal.css?v=20261209c">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -38,7 +38,6 @@
         <div class="card td-card">
           <form class="td-add" id="td-add" autocomplete="off">
             <div class="field"><label for="td-new">Add a to-do</label><input id="td-new" maxlength="200" placeholder="What needs doing?" required></div>
-            <div class="field"><label for="td-grp">List</label><select id="td-grp"></select></div>
             <div class="field"><label for="td-top">Topic</label><select id="td-top"></select></div>
             <div class="field"><label for="td-pri">Colour</label><select id="td-pri"></select></div>
             <button class="btn green" type="submit" data-icon="plus">Add</button>
@@ -51,7 +50,6 @@
             </div>
             <div class="td-seg" role="group" aria-label="Order by">
               <button type="button" data-s="color" aria-pressed="true">By colour</button>
-              <button type="button" data-s="list" aria-pressed="false">By list</button>
               <button type="button" data-s="topic" aria-pressed="false">By topic</button>
             </div>
             <span class="todo-count" id="td-count" aria-live="polite"></span>
@@ -78,12 +76,6 @@
     bindSignOut();
     var $ = function (id) { return document.getElementById(id); };
     $('who').textContent = DB.email;
-    var GROUPS = [
-      { id: 'mine', name: 'To do now', hint: 'Needs you: do these first.' },
-      { id: 'yes', name: 'Waiting for your yes', hint: 'Ready on the test site. Say publish it.' },
-      { id: 'build', name: 'Next to build', hint: 'Coming up on the site and portal, test site first.' },
-      { id: 'later', name: 'Later', hint: 'Ideas and parked work.' }
-    ];
     var PRIS = [
       { id: 1, name: 'Red: top priority', short: 'Red', hint: 'Needed so clients can come in and use their portal safely, and so the legal side is covered.' },
       { id: 2, name: 'Yellow: soon', short: 'Yellow', hint: 'Keeps the website robust, or makes it more competitive. Do these next.' },
@@ -97,22 +89,19 @@
       { id: 'info', name: 'Information', hint: 'Good to know. Nothing to do except read or decide.' }
     ];
     var items = {}, filter = 'open', sortBy = 'color', editing = null, loaded = false;
-    try { var sv = localStorage.getItem('kabani_todo_sort2'); sortBy = sv === 'list' || sv === 'topic' ? sv : 'color'; } catch (e) {}
+    try { var sv = localStorage.getItem('kabani_todo_sort2'); sortBy = sv === 'topic' ? 'topic' : 'color'; } catch (e) {}
     $('td-pri').innerHTML = PRIS.map(function (p) { return '<option value="' + p.id + '"' + (p.id === 2 ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('');
     function pri(i) { var p = +i.priority; return p >= 3 ? 3 : p >= 1 ? p : 2; }
     function priName(n) { return PRIS[n - 1].name; }
     function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
     function adate(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
-    function tid(i) { return TOPICS.some(function (t) { return t.id === i.topic; }) ? i.topic : ''; }
+    function tid(i) { var v = i.topic || (i.group === 'build' ? 'build' : ''); return TOPICS.some(function (t) { return t.id === v; }) ? v : ''; }
     function tname(id) { for (var k = 0; k < TOPICS.length; k++) if (TOPICS[k].id === id) return TOPICS[k].name; return 'No topic'; }
     function topicOpts(sel) { return '<option value="">No topic</option>' + TOPICS.map(function (t) { return '<option value="' + t.id + '"' + (t.id === sel ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join(''); }
     $('td-top').innerHTML = topicOpts('');
-    $('td-grp').innerHTML = GROUPS.map(function (g) { return '<option value="' + g.id + '">' + esc(g.name) + '</option>'; }).join('');
     paintIcons();
 
-    function gname(id) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].id === id) return GROUPS[i].name; return id; }
     function uid(p) { return p + '-' + Math.random().toString(36).slice(2, 9); }
-    function gid(i) { return GROUPS.some(function (g) { return g.id === i.group; }) ? i.group : 'later'; }
     function save(it) {
       var d = clone(it); delete d.id;
       return sb.from('admin_todos').upsert({ id: it.id, data: d }).then(function (r) { if (r.error) console.error(r.error); return !r.error; });
@@ -128,18 +117,16 @@
           '<div class="field"><label for="' + x + 't">To-do</label><input id="' + x + 't" data-k="title" maxlength="200" value="' + esc(it.title) + '" required></div>' +
           '<div class="field"><label for="' + x + 'n">Note</label><textarea id="' + x + 'n" data-k="note" rows="2">' + esc(it.note) + '</textarea></div>' +
           '<div class="form-grid"><div class="field"><label for="' + x + 'l">Link (optional)</label><input id="' + x + 'l" data-k="link" type="url" placeholder="https://" value="' + esc(it.link) + '">' + (safeLink(it.link) ? '<a class="td-url" href="' + esc(safeLink(it.link)) + '" target="_blank" rel="noopener">' + esc(it.link) + '</a>' : '') + '</div>' +
-          '<div class="field"><label for="' + x + 'g">List</label><select id="' + x + 'g" data-k="group">' + GROUPS.map(function (g) { return '<option value="' + g.id + '"' + (g.id === gid(it) ? ' selected' : '') + '>' + esc(g.name) + '</option>'; }).join('') + '</select></div></div>' +
+          '<div class="field"><label for="' + x + 'o">Topic</label><select id="' + x + 'o" data-k="topic">' + topicOpts(tid(it)) + '</select></div></div>' +
           '<div class="form-grid"><div class="field"><label for="' + x + 'a">Added on</label><input id="' + x + 'a" data-k="added" type="date" value="' + esc(it.added) + '"></div></div>' +
-          '<div class="form-grid"><div class="field"><label for="' + x + 'o">Topic</label><select id="' + x + 'o" data-k="topic">' + topicOpts(tid(it)) + '</select></div>' +
-          '<div class="field"><label for="' + x + 'p">Colour</label><select id="' + x + 'p" data-k="priority">' + PRIS.map(function (p) { return '<option value="' + p.id + '"' + (p.id === pri(it) ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select></div></div>' +
+          '<div class="field"><label for="' + x + 'p">Colour</label><select id="' + x + 'p" data-k="priority">' + PRIS.map(function (p) { return '<option value="' + p.id + '"' + (p.id === pri(it) ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select></div>' +
           '<div class="row"><button class="btn green small" type="submit">Save</button><button class="btn ghost small" type="button" data-cancel>Cancel</button><button class="btn ghost small td-del" type="button" data-del>Delete</button></div></form>';
       }
       var lk = safeLink(it.link);
       return '<div class="td-row' + (it.done ? ' done' : '') + '" data-id="' + esc(it.id) + '">' +
         '<button type="button" class="td-box" role="checkbox" aria-checked="' + (it.done ? 'true' : 'false') + '" aria-label="' + esc(it.title) + '" data-tick>' + icon('check') + '</button>' +
         '<div class="td-main"><b>' + esc(it.title) + '</b>' +
-        (tid(it) && sortBy !== 'topic' ? '<span class="td-topic">' + esc(tname(tid(it))) + '</span>' : '') +
-        '<span class="td-tag' + (sortBy === 'list' || sortBy === 'topic' ? ' p' + pri(it) : '') + '">' + esc(sortBy === 'list' || sortBy === 'topic' ? priName(pri(it)) : gname(gid(it))) + '</span>' +
+        (sortBy === 'topic' || tid(it) ? '<span class="td-tag' + (sortBy === 'topic' ? ' p' + pri(it) : '') + '">' + esc(sortBy === 'topic' ? priName(pri(it)) : tname(tid(it))) + '</span>' : '') +
         (it.note ? '<small>' + esc(it.note) + '</small>' : '') +
         (lk ? '<small><a class="td-url" href="' + esc(lk) + '" target="_blank" rel="noopener">' + esc(lk) + '</a></small>' : '') +
         (it.added ? '<small>Added ' + esc(adate(it.added)) + '</small>' : '') +
@@ -173,14 +160,6 @@
           var o = mine.filter(function (i) { return !i.done; }).length;
           out += '<div class="group"><h4><span>' + esc(t.name) + '</span><span class="todo-count">' + o + ' open</span></h4><p class="td-hint">' + esc(t.hint) + '</p>' + shown.map(rowHtml).join('') + '</div>';
         });
-      } else {
-        GROUPS.forEach(function (g) {
-          var mine = all.filter(function (i) { return gid(i) === g.id; }).sort(function (a, b) { return (a.done - b.done) || (pri(a) - pri(b)) || ((a.pos || 0) - (b.pos || 0)); });
-          var shown = mine.filter(visible);
-          if (!shown.length) return;
-          var o = mine.filter(function (i) { return !i.done; }).length;
-          out += '<div class="group"><h4><span>' + esc(g.name) + '</span><span class="todo-count">' + o + ' open</span></h4><p class="td-hint">' + esc(g.hint) + '</p>' + shown.map(rowHtml).join('') + '</div>';
-        });
       }
       $('td-list').innerHTML = out || '<p class="empty-note">' + (filter === 'done' ? 'Nothing ticked yet.' : filter === 'open' ? 'Everything is done. Well done.' : 'No to-dos yet. Add the first one above.') + '</p>';
       if (editing) { var f = $('td-list').querySelector('.td-edit input'); if (f && !f.dataset.focused) { f.dataset.focused = '1'; f.focus(); } }
@@ -189,7 +168,7 @@
     $('td-add').addEventListener('submit', function (e) {
       e.preventDefault();
       var t = $('td-new').value.trim(); if (!t) return;
-      var it = { id: uid('t'), title: t, note: '', link: '', group: $('td-grp').value, topic: $('td-top').value, priority: +$('td-pri').value, added: today(), done: false, pos: nextPos() };
+      var it = { id: uid('t'), title: t, note: '', link: '', topic: $('td-top').value, priority: +$('td-pri').value, added: today(), done: false, pos: nextPos() };
       items[it.id] = it; $('td-new').value = ''; $('td-top').value = ''; render();
       save(it).then(function (ok) { if (!ok) { delete items[it.id]; render(); toast('Could not save. Check your connection and try again.'); } });
     });
