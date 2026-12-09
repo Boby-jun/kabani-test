@@ -878,3 +878,18 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .cs-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px; background: #fff; border: 2px solid var(--dark); font: inherit; font-size: 16px; text-align: left; cursor: pointer; color: var(--dark); }
 .cs-btn .db-chev { transform: rotate(45deg); }
 .cs-btn[aria-expanded="true"] .db-chev { transform: rotate(-135deg); }
+
+/* options in the pop-ups are plain sentence case, not label capitals (9 Dec 2026) */
+.ms-pop .ms-o { text-transform: none; letter-spacing: normal; font-size: 15px; font-weight: 400; color: var(--dark); }
+.ms-pop .ms-t { font-size: 15px; }
+/* "Based in": country rows with a chevron that opens the cities */
+.cs-grp[hidden] { display: none; }
+.cs-c { display: flex; align-items: stretch; }
+.cs-c .cs-o { flex: 1; min-width: 0; }
+.cs-x { flex: none; width: 48px; display: flex; align-items: center; justify-content: center; background: none; border: 0; border-left: 1px solid var(--line); cursor: pointer; }
+.cs-x .db-chev { transform: rotate(45deg); margin: 0; }
+.cs-x[aria-expanded="true"] .db-chev { transform: rotate(-135deg); }
+.cs-sub { border-left: 3px solid var(--tan-pale); margin-left: 16px; }
+.cs-sub[hidden] { display: none; }
+.cs-city { padding-left: 14px; font-size: 14.5px; }
+@media (hover: hover) and (pointer: fine) { .cs-x:hover { background: var(--tan-pale, #F1E6D6); } }

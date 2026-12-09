@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261209w">
+  <link rel="stylesheet" href="portal.css?v=20261209x">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -88,7 +88,7 @@
       parkfee: { title: 'National parks & conservancies', one: 'park or conservancy', add: 'Add a national park or conservancy', blank: 'New park or conservancy', hint: 'One entry per fee, for example the gorilla permit at Bwindi and the park entry at Bwindi. Fees change often: always write where you read the price and the date you checked it.' }
     };
     function localCur(c) { for (var i = 0; i < PLACES.length; i++) if (PLACES[i][0] === c) return PLACES[i][1]; return ''; }
-    function baseCountry(b) { var m = /,\s*([^,]+)$/.exec(b || ''); return m ? m[1].trim() : ''; }
+    function baseCountry(b) { var m = /,\s*([^,]+)$/.exec(b || ''); if (m) return m[1].trim(); for (var i = 0; i < PLACES.length; i++) if (PLACES[i][0] === b) return b; return ''; }
     function curListFor(countries, cur) {
       var list = ['CHF', 'USD', 'EUR', 'GBP']; countries.forEach(function (c) { var l = localCur(c); if (c && l && list.indexOf(l) < 0) list.push(l); });
       if (cur && list.indexOf(cur) < 0) list.push(cur); return list;
@@ -162,8 +162,9 @@
         '<div class="ms-pop" hidden>' + body + '</div></div>';
     }
     function baseOpts(v) {
-      var known = false, out = '<option value="">Choose a city</option>' + PLACES.map(function (p) {
-        return '<optgroup label="' + esc(p[0]) + '">' + p[2].map(function (city) { var val = city + ', ' + p[0]; if (val === v) known = true; return '<option value="' + esc(val) + '"' + (val === v ? ' selected' : '') + '>' + esc(city) + '</option>'; }).join('') + '</optgroup>';
+      var known = false, out = '<option value="">Choose a country or a city</option>' + PLACES.map(function (p) {
+        if (p[0] === v) known = true;
+        return '<optgroup label="' + esc(p[0]) + '"><option value="' + esc(p[0]) + '"' + (p[0] === v ? ' selected' : '') + '>' + esc(p[0]) + '</option>' + p[2].map(function (city) { var val = city + ', ' + p[0]; if (val === v) known = true; return '<option value="' + esc(val) + '"' + (val === v ? ' selected' : '') + '>' + esc(city) + '</option>'; }).join('') + '</optgroup>';
       }).join('');
       if (v && !known) out += '<option value="' + esc(v) + '" selected>' + esc(v) + '</option>';
       return out;
@@ -201,7 +202,7 @@
       if (r.category === 'guide' || r.category === 'operator') {
         var op = r.category === 'operator', c = r.contract || {}, st = c.status || 'none';
         function opt(v, l) { return '<option value="' + v + '"' + (st === v ? ' selected' : '') + '>' + l + '</option>'; }
-        var np = nameParts(r), basef = '<div class="field"><label for="' + x + 'base">Based in</label><select id="' + x + 'base" data-k="base">' + baseOpts(r.base) + '</select></div>';
+        var np = nameParts(r), basef = '<div class="field"><label for="' + x + 'base">Based in</label><select id="' + x + 'base" data-k="base" data-tree="1">' + baseOpts(r.base) + '</select></div>';
         return (op ? '<div class="form-grid">' + inp(x, 'name', 'Company name', r.name) + basef + '</div>' : '<div class="form-grid">' + inp(x, 'first', 'First name', np[0]) + inp(x, 'last', 'Last name', np[1]) + '</div><div class="form-grid">' + basef + '</div>') +
           msel(op ? 'Countries they operate in' : 'Countries they cover', 'data-cc', [{ items: PLACES.map(function (p) { return p[0]; }) }], countriesOf(r)) +
           msel('What they offer', 'data-of', [{ items: OFFERS }], r.offers || []) +
@@ -254,7 +255,7 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && e.target.hasAttribute && e.target.hasAttribute('data-dial-q')) { e.preventDefault(); var f1 = [].find.call(e.target.closest('.dial-pop').querySelectorAll('.dial-o'), function (o) { return !o.hidden; }); if (f1) f1.click(); return; }
       var anyPop = e.target.closest && e.target.closest('.cs-pop, .dial-pop');
-      if (anyPop && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); var seq = [].filter.call(anyPop.querySelectorAll('[data-cs-q], [data-dial-q], .dial-o'), function (el) { return !el.hidden; }), ix = seq.indexOf(e.target); ix = e.key === 'ArrowDown' ? Math.min(ix + 1, seq.length - 1) : Math.max(ix - 1, 0); if (seq[ix]) seq[ix].focus(); return; }
+      if (anyPop && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); var seq = [].filter.call(anyPop.querySelectorAll('[data-cs-q], [data-dial-q], .dial-o'), function (el) { return el.offsetParent !== null; }), ix = seq.indexOf(e.target); ix = e.key === 'ArrowDown' ? Math.min(ix + 1, seq.length - 1) : Math.max(ix - 1, 0); if (seq[ix]) seq[ix].focus(); return; }
       if (e.key === 'Enter' && e.target.hasAttribute && e.target.hasAttribute('data-cs-q')) { e.preventDefault(); var f2 = [].find.call(e.target.closest('.cs-pop').querySelectorAll('.cs-o'), function (o) { return !o.hidden; }); if (f2) f2.click(); return; }
       var oc = document.querySelector('.cs-btn[aria-expanded="true"]'); if (e.key === 'Escape' && oc) { closeCs(); oc.focus(); return; }
       var od = document.querySelector('.dial-btn[aria-expanded="true"]'); if (e.key === 'Escape' && od) { closeDial(); od.focus(); return; }
@@ -285,23 +286,43 @@
         else if (c.tagName === 'OPTION') items.push({ o: c });
       });
       var real = items.filter(function (i) { return i.o && i.o.value !== ''; }), cur = sel.options[sel.selectedIndex];
-      var ph = sel.options[0] && sel.options[0].value === '' ? sel.options[0].text : 'Choose', label = cur && cur.value !== '' ? cur.text : ph, bid = (sel.id || 'cs' + Math.random().toString(36).slice(2, 7)) + '-cs';
+      var tree = sel.hasAttribute('data-tree');
+      var ph = sel.options[0] && sel.options[0].value === '' ? sel.options[0].text : 'Choose', label = cur && cur.value !== '' ? (tree ? cur.value : cur.text) : ph, bid = (sel.id || 'cs' + Math.random().toString(36).slice(2, 7)) + '-cs';
       var wrap = document.createElement('div'); wrap._sel = sel; wrap.className = 'cs';
       wrap.innerHTML = '<button type="button" id="' + bid + '" class="cs-btn" data-cs-btn aria-haspopup="listbox" aria-expanded="false"><span data-cs-t' + (cur && cur.value !== '' ? '' : ' class="cs-ph"') + '>' + esc(label) + '</span><i class="db-chev" aria-hidden="true"></i></button>' +
-        '<div class="ms-pop cs-pop" hidden>' + (real.length >= 10 ? '<div class="dial-s"><input type="search" data-cs-q placeholder="Search" autocomplete="off" aria-label="Search the list"></div>' : '') +
-        '<div class="cs-list" role="listbox">' + items.map(function (i) {
+        '<div class="ms-pop cs-pop" hidden>' + ((real.length >= 10 || tree) ? '<div class="dial-s"><input type="search" data-cs-q placeholder="Search" autocomplete="off" aria-label="Search the list"></div>' : '') +
+        '<div class="cs-list" role="listbox">' + (tree ? treeHtml(sel) : items.map(function (i) {
           if (i.g != null) return '<div class="ms-g cs-g">' + esc(i.g) + '</div>';
           if (i.o.value === '') return '';
           var on = i.o.value === sel.value;
           return '<button type="button" class="dial-o cs-o' + (on ? ' on' : '') + '" role="option" aria-selected="' + on + '" data-cs-opt data-v="' + esc(i.o.value) + '" data-s="' + esc(norm(i.o.text)) + '"><span>' + esc(i.o.text) + '</span></button>';
-        }).join('') + '<p class="dial-none" hidden>Nothing matches.</p></div></div>';
+        }).join('')) + '<p class="dial-none" hidden>Nothing matches.</p></div></div>';
       sel.parentNode.insertBefore(wrap, sel.nextSibling); sel.classList.add('cs-native'); sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true'); sel._cs = wrap;
       var lab = sel.id && document.querySelector('label[for="' + sel.id + '"]'); if (lab) lab.setAttribute('for', bid);
+    }
+    /* "Based in": countries with their cities folded underneath. The country row picks just the country; the chevron opens its cities. */
+    function treeHtml(sel) {
+      var cur = sel.value;
+      return [].map.call(sel.querySelectorAll('optgroup'), function (g) {
+        var country = g.label, opts = [].slice.call(g.children), cities = opts.slice(1), open = cur !== country && cur.slice(-(country.length + 2)) === ', ' + country;
+        return '<div class="cs-grp" data-country="' + esc(norm(country)) + '"><div class="cs-c"><button type="button" class="dial-o cs-o' + (cur === country ? ' on' : '') + '" role="option" aria-selected="' + (cur === country) + '" data-cs-opt data-v="' + esc(country) + '" data-s="' + esc(norm(country)) + '"><span>' + esc(country) + '</span></button>' +
+          '<button type="button" class="cs-x" data-cs-exp aria-expanded="' + open + '" aria-label="Cities in ' + esc(country) + '"><i class="db-chev" aria-hidden="true"></i></button></div>' +
+          '<div class="cs-sub"' + (open ? '' : ' hidden') + '>' + cities.map(function (o) { var on = o.value === cur; return '<button type="button" class="dial-o cs-o cs-city' + (on ? ' on' : '') + '" role="option" aria-selected="' + on + '" data-cs-opt data-v="' + esc(o.value) + '" data-s="' + esc(norm(o.text)) + '"><span>' + esc(o.text) + '</span></button>'; }).join('') + '</div></div>';
+      }).join('');
     }
     function enhanceAll(root) { [].forEach.call(root.querySelectorAll('select:not(.cs-native)'), enhance); }
     function closeCs(except) { [].forEach.call(document.querySelectorAll('.cs-btn[aria-expanded="true"]'), function (b) { if (b !== except) { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.hidden = true; } }); }
     function csFilter(pop, raw) {
       var q = norm(raw).trim(), shown = 0;
+      if (pop.querySelector('.cs-grp')) {
+        [].forEach.call(pop.querySelectorAll('.cs-grp'), function (g) {
+          var cm = g.getAttribute('data-country').indexOf(q) >= 0, any = false;
+          [].forEach.call(g.querySelectorAll('.cs-city'), function (c) { var ok = !q || cm || c.getAttribute('data-s').indexOf(q) >= 0; c.hidden = !ok; if (ok) any = true; });
+          var show = !q || cm || any; g.hidden = !show; if (show) shown++;
+          if (q && show) { g.querySelector('.cs-sub').hidden = false; g.querySelector('[data-cs-exp]').setAttribute('aria-expanded', 'true'); }
+        });
+        pop.querySelector('.dial-none').hidden = shown > 0; return;
+      }
       [].forEach.call(pop.querySelectorAll('.cs-o'), function (o) { var ok = !q || o.getAttribute('data-s').indexOf(q) >= 0; o.hidden = !ok; if (ok) shown++; });
       [].forEach.call(pop.querySelectorAll('.cs-g'), function (g) { g.hidden = !!q; });
       pop.querySelector('.dial-none').hidden = shown > 0;
@@ -320,10 +341,12 @@
         }
         return;
       }
+      var cex = e.target.closest('[data-cs-exp]');
+      if (cex) { var csub = cex.closest('.cs-grp').querySelector('.cs-sub'), cwas = cex.getAttribute('aria-expanded') === 'true'; cex.setAttribute('aria-expanded', String(!cwas)); csub.hidden = cwas; return; }
       var cso = e.target.closest('[data-cs-opt]');
       if (cso) {
         var cw = cso.closest('.cs'), cs = cw._sel; cs.value = cso.getAttribute('data-v'); cs.dispatchEvent(new Event('input', { bubbles: true }));
-        var cb = cw.querySelector('[data-cs-btn]'), ct = cb.querySelector('[data-cs-t]'); ct.textContent = cs.options[cs.selectedIndex].text; ct.classList.remove('cs-ph');
+        var cb = cw.querySelector('[data-cs-btn]'), ct = cb.querySelector('[data-cs-t]'); ct.textContent = cw.querySelector('.cs-grp') ? cs.value : cs.options[cs.selectedIndex].text; ct.classList.remove('cs-ph');
         [].forEach.call(cw.querySelectorAll('.cs-o'), function (o) { var s2 = o === cso; o.classList.toggle('on', s2); o.setAttribute('aria-selected', String(s2)); });
         closeCs(); cb.focus(); return;
       }
