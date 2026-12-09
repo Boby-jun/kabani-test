@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261209e">
+  <link rel="stylesheet" href="portal.css?v=20261209f">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -37,7 +37,6 @@
         <div class="card">
           <h2 class="db-h">Guides</h2>
           <p class="hint" style="margin-top:0">Where each contract stands (the page warns you 60 days before one ends) and what each guide charges per day.</p>
-          <datalist id="g-countries"><option>Uganda</option><option>Kenya</option><option>Tanzania</option><option>Rwanda</option><option>Mozambique</option><option>Zimbabwe</option><option>Botswana</option><option>Namibia</option><option>South Africa</option></datalist>
           <div id="g-list"></div>
           <div class="row" style="margin-top:20px"><button class="btn green" type="button" id="g-add" data-icon="plus">Add a guide</button></div>
           <p class="hint">Keep only what you need: a name, a region and the contract dates. Passport numbers, bank details and health information do not belong here.</p>
@@ -75,7 +74,40 @@
       var s = contractSignal(g), cls = s.level === 'late' ? 'late' : s.level === 'soon' ? 'soon' : s.level === 'ok' ? 'ok' : s.level === 'wait' ? 'wait' : '';
       return '<span class="chip ' + cls + '">' + (s.level === 'late' || s.level === 'soon' ? '<i class="dot"></i>' : s.level === 'ok' ? icon('check') : '') + esc(s.text) + '</span>';
     }
-    function currencyOpts(v) { var list = CURRENCIES.slice(); if (v && list.indexOf(v) < 0) list.push(v); return list.map(function (c) { return '<option' + (c === v ? ' selected' : '') + '>' + c + '</option>'; }).join(''); }
+    var PLACES = [
+      ['Kenya', 'KES', ['Nairobi', 'Mombasa', 'Naivasha', 'Nakuru', 'Nanyuki', 'Narok', 'Kisumu', 'Eldoret', 'Malindi']],
+      ['Tanzania', 'TZS', ['Arusha', 'Dar es Salaam', 'Moshi', 'Karatu', 'Zanzibar (Stone Town)', 'Dodoma', 'Mwanza']],
+      ['Uganda', 'UGX', ['Kampala', 'Entebbe', 'Jinja', 'Fort Portal', 'Kabale', 'Kasese', 'Mbarara', 'Gulu']],
+      ['Rwanda', 'RWF', ['Kigali', 'Musanze', 'Rubavu', 'Huye']],
+      ['Burundi', 'BIF', ['Bujumbura', 'Gitega']],
+      ['Mozambique', 'MZN', ['Maputo', 'Beira', 'Nampula', 'Pemba', 'Vilankulo']],
+      ['Ethiopia', 'ETB', ['Addis Ababa', 'Bahir Dar', 'Gondar', 'Hawassa', 'Jimma', 'Dire Dawa']],
+      ['Botswana', 'BWP', ['Maun', 'Kasane', 'Gaborone', 'Francistown']],
+      ['Namibia', 'NAD', ['Windhoek', 'Swakopmund', 'Walvis Bay', 'Rundu']],
+      ['South Africa', 'ZAR', ['Johannesburg', 'Cape Town', 'Durban', 'Pretoria', 'Mbombela (Nelspruit)', 'Gqeberha']]
+    ];
+    function localCur(c) { for (var i = 0; i < PLACES.length; i++) if (PLACES[i][0] === c) return PLACES[i][1]; return ''; }
+    function baseCountry(b) { var m = /,\s*([^,]+)$/.exec(b || ''); return m ? m[1].trim() : ''; }
+    function baseOpts(v) {
+      var known = false, out = '<option value="">Choose a city</option>' + PLACES.map(function (p) {
+        return '<optgroup label="' + esc(p[0]) + '">' + p[2].map(function (city) { var val = city + ', ' + p[0]; if (val === v) known = true; return '<option value="' + esc(val) + '"' + (val === v ? ' selected' : '') + '>' + esc(city) + '</option>'; }).join('') + '</optgroup>';
+      }).join('');
+      if (v && !known) out += '<option value="' + esc(v) + '" selected>' + esc(v) + '</option>';
+      return out;
+    }
+    function covered(g) { return Array.isArray(g.countries) ? g.countries : (g.country ? [g.country] : []); }
+    function countryChecks(g, x) {
+      var on = covered(g);
+      return PLACES.map(function (p, i) { return '<label class="chk"><input type="checkbox" data-cc="' + esc(p[0]) + '"' + (on.indexOf(p[0]) >= 0 ? ' checked' : '') + '><span>' + esc(p[0]) + '</span></label>'; }).join('');
+    }
+    function curList(g) {
+      var list = ['CHF', 'USD', 'EUR', 'GBP'], cs = covered(g).slice(); var bc = baseCountry(g.base); if (bc && cs.indexOf(bc) < 0) cs.unshift(bc);
+      cs.forEach(function (c) { var l = localCur(c); if (l && list.indexOf(l) < 0) list.push(l); });
+      var cur = (g.rate || {}).cur; if (cur && list.indexOf(cur) < 0) list.push(cur);
+      return list;
+    }
+    function currencyOpts(g) { var v = (g.rate || {}).cur || 'USD'; return curList(g).map(function (c) { return '<option' + (c === v ? ' selected' : '') + '>' + c + '</option>'; }).join(''); }
+    function currencyOptsOld(v) { var list = CURRENCIES.slice(); if (v && list.indexOf(v) < 0) list.push(v); return list.map(function (c) { return '<option' + (c === v ? ' selected' : '') + '>' + c + '</option>'; }).join(''); }
     function rateText(g) { var r = g.rate || {}; if (r.low === '' || r.low == null) { if (r.high === '' || r.high == null) return ''; } var lo = r.low === '' || r.low == null ? '' : +r.low, hi = r.high === '' || r.high == null ? '' : +r.high; return (r.cur || 'USD') + ' ' + (lo !== '' && hi !== '' && lo !== hi ? lo + '–' + hi : (lo !== '' ? lo : hi)) + ' / day'; }
     function card(g) {
       var x = 'g' + g.id, c = g.contract || {}, st = c.status || 'none';
@@ -84,10 +116,10 @@
       return '<div class="guide-edit" data-id="' + esc(g.id) + '"><div class="guide-head"><b data-name>' + esc(g.name || 'New guide') + '</b><span data-chip>' + chip(g) + '</span><span class="muted" data-rate>' + esc(rateText(g)) + '</span><button type="button" class="btn ghost small" data-rm>Remove</button></div>' +
         '<div class="form-grid">' +
           '<div class="field"><label for="' + x + 'n">Name</label><input id="' + x + 'n" data-k="name" autocomplete="off" value="' + esc(g.name) + '"></div>' +
-          '<div class="field"><label for="' + x + 'b">Based in</label><input id="' + x + 'b" data-k="base" autocomplete="off" value="' + esc(g.base) + '" placeholder="Nairobi, Kigali, Arusha"></div>' +
-        '</div><div class="form-grid four">' +
-          '<div class="field"><label for="' + x + 'c">Country</label><input id="' + x + 'c" data-k="country" list="g-countries" autocomplete="off" value="' + esc(g.country) + '" placeholder="Uganda"></div>' +
-          '<div class="field"><label for="' + x + 'u">Rate currency</label><select id="' + x + 'u" data-k="rate_cur">' + currencyOpts((g.rate || {}).cur || 'USD') + '</select></div>' +
+          '<div class="field"><label for="' + x + 'b">Based in</label><select id="' + x + 'b" data-k="base">' + baseOpts(g.base) + '</select></div>' +
+        '</div><fieldset class="field cover"><legend>Countries they cover</legend><div class="chk-row">' + countryChecks(g, x) + '</div></fieldset>' +
+        '<div class="form-grid three">' +
+          '<div class="field"><label for="' + x + 'u">Currency of the rates</label><select id="' + x + 'u" data-k="rate_cur">' + currencyOpts(g) + '</select></div>' +
           '<div class="field"><label for="' + x + 'lo">Low season / day</label><input id="' + x + 'lo" data-k="rate_low" type="number" min="0" step="any" inputmode="decimal" value="' + esc((g.rate || {}).low) + '"></div>' +
           '<div class="field"><label for="' + x + 'hi">High season / day</label><input id="' + x + 'hi" data-k="rate_high" type="number" min="0" step="any" inputmode="decimal" value="' + esc((g.rate || {}).high) + '"></div>' +
         '</div><div class="form-grid three">' +
@@ -104,13 +136,23 @@
       paintIcons($('g-list'));
       [].forEach.call($('g-list').querySelectorAll('textarea'), function (t) { t.style.height = 'auto'; t.style.height = Math.max(70, t.scrollHeight + 2) + 'px'; });
     }
+    function refreshCur(row, g) { var s = row.querySelector('[data-k=rate_cur]'); s.innerHTML = currencyOpts(g); g.rate = g.rate || { cur: 'USD', low: '', high: '' }; g.rate.cur = s.value; row.querySelector('[data-rate]').textContent = rateText(g); }
     $('g-list').addEventListener('input', function (e) {
-      var row = e.target.closest('.guide-edit'), k = e.target.getAttribute('data-k'); if (!row || !k) return;
+      var row = e.target.closest('.guide-edit'); if (!row) return;
+      if (e.target.hasAttribute('data-cc')) {
+        var g0 = FIN.guides[row.getAttribute('data-id')], on = covered(g0).slice(), c = e.target.getAttribute('data-cc'), i = on.indexOf(c);
+        if (e.target.checked && i < 0) on.push(c); if (!e.target.checked && i >= 0) on.splice(i, 1);
+        g0.countries = PLACES.map(function (p) { return p[0]; }).filter(function (n) { return on.indexOf(n) >= 0; }); delete g0.country;
+        refreshCur(row, g0); markDirty(g0.id); return;
+      }
+      var k = e.target.getAttribute('data-k'); if (!k) return;
       var g = FIN.guides[row.getAttribute('data-id')]; g.contract = g.contract || {};
       if (k === 'status' || k === 'signed' || k === 'expires') {
         g.contract[k] = e.target.value;
         if (k === 'status') { var on = e.target.value === 'signed'; row.querySelector('[data-k=signed]').disabled = !on; row.querySelector('[data-k=expires]').disabled = !on; if (!on) { g.contract.signed = ''; g.contract.expires = ''; row.querySelector('[data-k=signed]').value = ''; row.querySelector('[data-k=expires]').value = ''; } }
         row.querySelector('[data-chip]').innerHTML = chip(g);
+      } else if (k === 'base') {
+        g.base = e.target.value; refreshCur(row, g);
       } else if (k.indexOf('rate_') === 0) {
         g.rate = g.rate || { cur: 'USD', low: '', high: '' }; var rk = k.slice(5); g.rate[rk] = rk === 'cur' ? e.target.value : (e.target.value === '' ? '' : +e.target.value);
         row.querySelector('[data-rate]').textContent = rateText(g);
@@ -118,7 +160,7 @@
       markDirty(g.id);
     });
     $('g-add').addEventListener('click', function () {
-      var g = { id: uid('g'), name: '', base: '', country: '', rate: { cur: 'USD', low: '', high: '' }, notes: '', contract: { status: 'none', signed: '', expires: '' } };
+      var g = { id: uid('g'), name: '', base: '', countries: [], rate: { cur: 'USD', low: '', high: '' }, notes: '', contract: { status: 'none', signed: '', expires: '' } };
       FIN.guides[g.id] = g; markDirty(g.id); render();
       var el = $('g-list').querySelector('[data-id="' + g.id + '"] input'); if (el) { el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     });
