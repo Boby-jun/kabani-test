@@ -19,7 +19,7 @@ function financeLoad() {
 /* hotels and park fees (table cost_items); loaded only by the Database page */
 function itemsLoad() {
   return sb.from('cost_items').select('id,category,data').then(function (r) {
-    if (r.error) { console.error(r.error); FIN.itemsError = 'Hotels and park fees are not set up in the database yet.'; return; }
+    if (r.error) { console.error(r.error); FIN.itemsError = 'Operators, hotels and park fees are not set up in the database yet.'; return; }
     FIN.items = {}; r.data.forEach(function (x) { x.data.id = x.id; x.data.category = x.category; FIN.items[x.id] = x.data; });
   });
 }

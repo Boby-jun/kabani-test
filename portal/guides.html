@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261209p">
+  <link rel="stylesheet" href="portal.css?v=20261209q">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -81,6 +81,7 @@
     var FBASIS = ['per person per day', 'per person', 'per vehicle per day', 'per vehicle', 'per group'];
     var KINDS = {
       guide: { title: 'Guides', one: 'guide', add: 'Add a guide', blank: 'New guide', hint: 'Keep only what you need: a name, where they are based, what they offer, their rates and the contract dates. Passport numbers, bank details and health information do not belong here.' },
+      operator: { title: 'Operators', one: 'operator', add: 'Add an operator', blank: 'New operator', hint: 'A tour company you work with. Note who your contact is, whether they use their own cars and guides or outsource them, and what they charge per day.' },
       hotel: { title: 'Hotels', one: 'hotel', add: 'Add a hotel', blank: 'New hotel', hint: 'Write the price you were quoted for each season, and where you read it. Hotels change their prices every year.' },
       parkfee: { title: 'Park fees', one: 'park fee', add: 'Add a park fee', blank: 'New park fee', hint: 'Fees change often. Always write where you read the price and the date you checked it.' }
     };
@@ -105,8 +106,18 @@
     function anyDirty() { return Object.keys(dirty).length + Object.keys(removed).length > 0; }
     function usedBy(g) { return Object.keys(FIN.costs).filter(function (k) { return FIN.costs[k].supplierId === g.id; }).length; }
     function num(v) { return v === '' || v == null ? '' : +v; }
+    function hasV(v) { return v !== '' && v != null; }
+    function contactPairs(r) { var c = r.contact || {}; return [['Point of contact', [c.name, c.role].filter(Boolean).join(' · ')], ['WhatsApp', c.whatsapp], ['Phone', c.phone], ['Email', c.email]]; }
+    function contactFields(x, r) {
+      var c = r.contact || {};
+      return '<p class="ms-l" style="margin:10px 0 8px">Point of contact</p><div class="form-grid">' + inp(x, 'ct_name', 'Contact name', c.name) + inp(x, 'ct_role', 'Role in the company', c.role) + '</div>' +
+        '<div class="form-grid three">' + inp(x, 'ct_whatsapp', 'WhatsApp', c.whatsapp, ' type="tel" inputmode="tel" placeholder="+254 …"') + inp(x, 'ct_phone', 'Phone', c.phone, ' type="tel" inputmode="tel"') + inp(x, 'ct_email', 'Email', c.email, ' type="email" inputmode="email" autocapitalize="none"') + '</div>';
+    }
+    function curUE(x, r) { var v = (r.rate || {}).cur || 'USD', l = ['USD', 'EUR']; if (v && l.indexOf(v) < 0) l.push(v); return '<div class="field"><label for="' + x + 'cur">Currency they charge in</label><select id="' + x + 'cur" data-k="rate_cur">' + l.map(function (c) { return '<option' + (c === v ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>'; }
+    function numF(x, k, label, v) { return '<div class="field"><label for="' + x + k + '">' + label + '</label><input id="' + x + k + '" data-k="rate_' + k + '" type="number" min="0" step="any" inputmode="decimal" value="' + esc(v) + '"></div>'; }
     function rateText(r, unit) {
-      var x = r.rate || {}; if (r.category === 'guide') { var has = function (v) { return v !== '' && v != null; }; if (!has(x.day) && !has(x.ext) && !has(x.car)) return ''; return (x.cur || 'USD') + ' ' + (has(x.day) ? x.day + ' / day' : '') + (has(x.ext) ? (has(x.day) ? ' · ' : '') + 'external ' + x.ext : '') + (has(x.car) ? ' · car ' + x.car : ''); }
+      var x = r.rate || {}; if (r.category === 'operator') { var o = []; if (hasV(x.guide)) o.push('guide ' + x.guide + ' / day'); if (hasV(x.car)) o.push('car ' + x.car + ' / day'); return o.length ? (x.cur || 'USD') + ' ' + o.join(' · ') : ''; }
+      if (r.category === 'guide') { var has = function (v) { return v !== '' && v != null; }; if (!has(x.day) && !has(x.ext) && !has(x.car)) return ''; return (x.cur || 'USD') + ' ' + (has(x.day) ? x.day + ' / day' : '') + (has(x.ext) ? (has(x.day) ? ' · ' : '') + 'external ' + x.ext : '') + (has(x.car) ? ' · car ' + x.car : ''); }
       var lo = num(x.low), hi = num(x.high); if (lo === '' && hi === '') return '';
       return (x.cur || 'USD') + ' ' + (lo !== '' && hi !== '' && lo !== hi ? lo + '–' + hi : (lo !== '' ? lo : hi)) + ' ' + unit;
     }
@@ -143,6 +154,7 @@
     /* ---------- one line, read view, edit form ---------- */
     function subline(r) {
       if (r.category === 'guide') { var city = String(r.base || '').split(',')[0].trim(), cs = countriesOf(r); return [city ? 'Based in ' + city : '', cs.length ? 'covers ' + cs.join(', ') : ''].filter(Boolean).join(' · '); }
+      if (r.category === 'operator') { var oc = String(r.base || '').split(',')[0].trim(), ocs = countriesOf(r); return [oc ? 'Based in ' + oc : '', ocs.length ? 'operates in ' + ocs.join(', ') : ''].filter(Boolean).join(' · '); }
       if (r.category === 'hotel') return [r.location, r.country, r.tier].filter(Boolean).join(' · ');
       return [r.country, r.type].filter(Boolean).join(' · ');
     }
@@ -150,9 +162,10 @@
     function detail(r) {
       var x = r.rate || {}, lo = num(x.low), hi = num(x.high), cur = x.cur || 'USD';
       var low = lo === '' ? '' : cur + ' ' + lo, high = hi === '' ? '' : cur + ' ' + hi;
-      if (r.category === 'guide') { var c = r.contract || {}; return dl([['Based in', r.base], ['Countries they cover', countriesOf(r)], ['What they offer', r.offers || []], ['Languages', r.languages || []], ['Currency', (r.rate || {}).cur || 'USD'], ['Daily rate (drives the car himself)', money1(r, 'day')], ['Daily external rate (another driver needed)', money1(r, 'ext')], ['Car rate per day (up to 6 people)', money1(r, 'car')], ['Contract', ({ none: 'No contract yet', sent: 'Sent, waiting for signature', signed: 'Signed' })[c.status || 'none']], ['Signed on', dstr(c.signed)], ['Ends on', dstr(c.expires)], ['Notes', r.notes]]) + (usedBy(r) ? '<p class="hint" style="margin:10px 0 0">Used in ' + usedBy(r) + (usedBy(r) === 1 ? ' cost' : ' costs') + ' on the Payments page.</p>' : ''); }
-      if (r.category === 'hotel') return dl([['Country', r.country], ['Location', r.location], ['Style', r.tier], ['Meals', r.meal], ['Price is', r.basis || 'per room per night'], ['Low season', low], ['High season', high], ['Where you read it', r.source], ['Date checked', dstr(r.checked)], ['Notes', r.notes]]);
-      return dl([['Country', r.country], ['Type', r.type], ['Price is', r.basis || 'per person'], ['Low season', low], ['High season', high], ['Where you read it', r.source], ['Date checked', dstr(r.checked)], ['Notes', r.notes]]);
+      if (r.category === 'operator') { var oc2 = r.contract || {}; return dl([['Based in', r.base], ['Countries they operate in', countriesOf(r)], ['What they offer', r.offers || []], ['Languages', r.languages || []], ['Cars', r.fleet], ['Guides', r.guide_src], ['Currency', cur], ['Guide rate per day', money1(r, 'guide')], ['Car rate per day (up to 6 people)', money1(r, 'car')], ['Contract', ({ none: 'No contract yet', sent: 'Sent, waiting for signature', signed: 'Signed' })[oc2.status || 'none']], ['Signed on', dstr(oc2.signed)], ['Ends on', dstr(oc2.expires)], ['Notes', r.notes]].concat(contactPairs(r))); }
+      if (r.category === 'guide') { var c = r.contract || {}; return dl([['Based in', r.base], ['Countries they cover', countriesOf(r)], ['What they offer', r.offers || []], ['Languages', r.languages || []], ['Currency', (r.rate || {}).cur || 'USD'], ['Daily rate (drives the car himself)', money1(r, 'day')], ['Daily external rate (another driver needed)', money1(r, 'ext')], ['Car rate per day (up to 6 people)', money1(r, 'car')], ['Contract', ({ none: 'No contract yet', sent: 'Sent, waiting for signature', signed: 'Signed' })[c.status || 'none']], ['Signed on', dstr(c.signed)], ['Ends on', dstr(c.expires)], ['Notes', r.notes]].concat(contactPairs(r))) + (usedBy(r) ? '<p class="hint" style="margin:10px 0 0">Used in ' + usedBy(r) + (usedBy(r) === 1 ? ' cost' : ' costs') + ' on the Payments page.</p>' : ''); }
+      if (r.category === 'hotel') return dl([['Country', r.country], ['Location', r.location], ['Style', r.tier], ['Meals', r.meal], ['Price is', r.basis || 'per room per night'], ['Low season', low], ['High season', high], ['Where you read it', r.source], ['Date checked', dstr(r.checked)], ['Notes', r.notes]].concat(contactPairs(r)));
+      return dl([['Country', r.country], ['Type', r.type], ['Price is', r.basis || 'per person'], ['Low season', low], ['High season', high], ['Where you read it', r.source], ['Date checked', dstr(r.checked)], ['Notes', r.notes]].concat(contactPairs(r)));
     }
     function rateFields(r, x) {
       var xx = r.rate || {};
@@ -162,26 +175,28 @@
     }
     function form(r) {
       var x = 'f' + r.id.replace(/[^a-z0-9]/gi, '');
-      if (r.category === 'guide') {
-        var c = r.contract || {}, st = c.status || 'none';
+      if (r.category === 'guide' || r.category === 'operator') {
+        var op = r.category === 'operator', c = r.contract || {}, st = c.status || 'none';
         function opt(v, l) { return '<option value="' + v + '"' + (st === v ? ' selected' : '') + '>' + l + '</option>'; }
-        return '<div class="form-grid">' + inp(x, 'name', 'Name', r.name) + '<div class="field"><label for="' + x + 'base">Based in</label><select id="' + x + 'base" data-k="base">' + baseOpts(r.base) + '</select></div></div>' +
-          msel('Countries they cover', 'data-cc', [{ items: PLACES.map(function (p) { return p[0]; }) }], countriesOf(r)) +
+        return '<div class="form-grid">' + inp(x, 'name', op ? 'Company name' : 'Name', r.name) + '<div class="field"><label for="' + x + 'base">Based in</label><select id="' + x + 'base" data-k="base">' + baseOpts(r.base) + '</select></div></div>' +
+          msel(op ? 'Countries they operate in' : 'Countries they cover', 'data-cc', [{ items: PLACES.map(function (p) { return p[0]; }) }], countriesOf(r)) +
           msel('What they offer', 'data-of', [{ items: OFFERS }], r.offers || []) +
           msel('Languages', 'data-lg', [{ label: 'International languages', items: LANG_INTL }, { label: 'Local languages', items: LANG_LOCAL }], r.languages || []) +
+          (op ? '<div class="form-grid">' + sel(x, 'fleet', 'Cars', ['Own fleet of cars', 'Outsourced cars'], r.fleet, 'Choose') + sel(x, 'guide_src', 'Guides', ['Own guides', 'Outsourced guides'], r.guide_src, 'Choose') + '</div>' : '') +
+          (op ? '<div class="form-grid">' + curUE(x, r) + '</div><div class="form-grid three">' + numF(x, 'guide', 'Guide rate per day', (r.rate || {}).guide) + numF(x, 'car', 'Car rate per day (up to 6 people)', (r.rate || {}).car) + '</div>' : 
           '<div class="form-grid"><div class="field"><label for="' + x + 'cur">Currency they charge in</label><select id="' + x + 'cur" data-k="rate_cur">' + ['USD', 'EUR'].concat(((r.rate || {}).cur && ['USD', 'EUR'].indexOf((r.rate || {}).cur) < 0) ? [(r.rate || {}).cur] : []).map(function (c) { return '<option' + (c === ((r.rate || {}).cur || 'USD') ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>' +
           '</div><div class="form-grid three">' +
           '<div class="field"><label for="' + x + 'day">Daily rate (drives the car himself)</label><input id="' + x + 'day" data-k="rate_day" type="number" min="0" step="any" inputmode="decimal" value="' + esc((r.rate || {}).day) + '"></div>' +
           '<div class="field"><label for="' + x + 'ext">Daily external rate (another driver needed)</label><input id="' + x + 'ext" data-k="rate_ext" type="number" min="0" step="any" inputmode="decimal" value="' + esc((r.rate || {}).ext) + '"></div>' +
-          '<div class="field"><label for="' + x + 'car">Car rate per day (up to 6 people)</label><input id="' + x + 'car" data-k="rate_car" type="number" min="0" step="any" inputmode="decimal" value="' + esc((r.rate || {}).car) + '"></div></div>' +
+          '<div class="field"><label for="' + x + 'car">Car rate per day (up to 6 people)</label><input id="' + x + 'car" data-k="rate_car" type="number" min="0" step="any" inputmode="decimal" value="' + esc((r.rate || {}).car) + '"></div></div>') +
           '<div class="form-grid three"><div class="field"><label for="' + x + 's">Contract</label><select id="' + x + 's" data-k="status">' + opt('none', 'No contract yet') + opt('sent', 'Sent, waiting for signature') + opt('signed', 'Signed') + '</select></div>' +
           '<div class="field"><label for="' + x + 'g">Signed on</label><input id="' + x + 'g" data-k="signed" type="date" value="' + esc(c.signed) + '"' + (st === 'signed' ? '' : ' disabled') + '></div>' +
           '<div class="field"><label for="' + x + 'e">Ends on</label><input id="' + x + 'e" data-k="expires" type="date" value="' + esc(c.expires) + '"' + (st === 'signed' ? '' : ' disabled') + '></div></div>' +
-          '<div class="field"><label for="' + x + 't">Notes</label><textarea id="' + x + 't" data-k="notes" rows="2" placeholder="Rates agreed, what the contract covers">' + esc(r.notes) + '</textarea></div>';
+          contactFields(x, r) + '<div class="field"><label for="' + x + 't">Notes</label><textarea id="' + x + 't" data-k="notes" rows="2" placeholder="Rates agreed, what the contract covers">' + esc(r.notes) + '</textarea></div>';
       }
       var ctry = sel(x, 'country', 'Country', PLACES.map(function (p) { return p[0]; }), r.country, 'Choose a country');
       var src = inp(x, 'source', 'Where you read the price', r.source, ' placeholder="Website, email, quote"') + '<div class="field"><label for="' + x + 'ch">Date checked</label><input id="' + x + 'ch" data-k="checked" type="date" value="' + esc(r.checked) + '"></div>';
-      var notes = '<div class="field"><label for="' + x + 't">Notes</label><textarea id="' + x + 't" data-k="notes" rows="2">' + esc(r.notes) + '</textarea></div>';
+      var notes = contactFields(x, r) + '<div class="field"><label for="' + x + 't">Notes</label><textarea id="' + x + 't" data-k="notes" rows="2">' + esc(r.notes) + '</textarea></div>';
       if (r.category === 'hotel') return '<div class="form-grid">' + inp(x, 'name', 'Hotel or lodge', r.name) + ctry + '</div><div class="form-grid">' + inp(x, 'location', 'Location', r.location, ' placeholder="Bwindi, Ngorongoro, Nairobi"') + sel(x, 'tier', 'Style', TIERS, r.tier, 'Choose') + '</div>' +
         '<div class="form-grid">' + sel(x, 'meal', 'Meals included', MEALS, r.meal, 'Choose') + sel(x, 'basis', 'The price is', HBASIS, r.basis || 'per room per night') + '</div>' + rateFields(r, x) + '<div class="form-grid">' + src + '</div>' + notes;
       return '<div class="form-grid">' + inp(x, 'name', 'Fee', r.name, ' placeholder="Gorilla permit, Bwindi"') + ctry + '</div><div class="form-grid">' + sel(x, 'type', 'Type', FTYPES, r.type, 'Choose') + sel(x, 'basis', 'The price is', FBASIS, r.basis || 'per person') + '</div>' + rateFields(r, x) + '<div class="form-grid">' + src + '</div>' + notes;
@@ -189,7 +204,7 @@
     function item(kind, r) {
       var k = key(kind, r.id), open = !!openItem[k], ed = !!editing[k], pid = 'p-' + r.id.replace(/[^a-z0-9]/gi, '');
       return '<div class="db-item' + (open ? ' open' : '') + '" data-kind="' + kind + '" data-id="' + esc(r.id) + '">' +
-        '<div class="db-row"><button type="button" class="db-toggle" data-toggle aria-expanded="' + open + '" aria-controls="' + pid + '"><span class="db-chev" aria-hidden="true"></span><span class="db-name"><b>' + esc(r.name || KINDS[kind].blank) + '</b><small>' + esc(subline(r)) + '</small><span class="db-sum">' + esc(rateText(r, unitOf(r))) + '</span></span></button>' + (kind === 'guide' ? '<span class="db-chip">' + contractChip(r) + '</span>' : '') +
+        '<div class="db-row"><button type="button" class="db-toggle" data-toggle aria-expanded="' + open + '" aria-controls="' + pid + '"><span class="db-chev" aria-hidden="true"></span><span class="db-name"><b>' + esc(r.name || KINDS[kind].blank) + '</b><small>' + esc(subline(r)) + '</small><span class="db-sum">' + esc(rateText(r, unitOf(r))) + '</span></span></button>' + ((kind === 'guide' || kind === 'operator') ? '<span class="db-chip">' + contractChip(r) + '</span>' : '') +
         (ed ? '' : '<button type="button" class="btn ghost small" data-edit aria-label="Edit ' + esc(r.name || KINDS[kind].blank) + '">Edit</button>') + '</div>' +
         '<div class="db-panel" id="' + pid + '"' + (open ? '' : ' hidden') + '>' + (ed ? form(r) + '<div class="row" style="margin-top:6px"><button type="button" class="btn green small" data-done>Done</button><button type="button" class="btn ghost small" data-rm>Remove</button></div>' : detail(r)) + '</div></div>';
     }
@@ -202,11 +217,11 @@
     }
     function render() {
       if (FIN.error) { $('db').innerHTML = '<p class="empty-note">' + esc(FIN.error) + '</p>'; return; }
-      var y = window.scrollY; $('db').innerHTML = ['guide', 'hotel', 'parkfee'].map(section).join(''); paintIcons($('db'));
+      var y = window.scrollY; $('db').innerHTML = ['guide', 'operator', 'hotel', 'parkfee'].map(section).join(''); paintIcons($('db'));
       [].forEach.call($('db').querySelectorAll('textarea'), function (t) { t.style.height = 'auto'; t.style.height = Math.max(70, t.scrollHeight + 2) + 'px'; });
       window.scrollTo(0, y);
     }
-    function refreshCur(el, r) { var s = el.querySelector('[data-k=rate_cur]'); if (!s) return; s.innerHTML = curOpts(r); r.rate = r.rate || { cur: 'USD', low: '', high: '' }; r.rate.cur = s.value; }
+    function refreshCur(el, r) { if (r.category === 'guide' || r.category === 'operator') return; var s = el.querySelector('[data-k=rate_cur]'); if (!s) return; s.innerHTML = curOpts(r); r.rate = r.rate || { cur: 'USD', low: '', high: '' }; r.rate.cur = s.value; }
     function refreshHead(el, r) { var b = el.querySelector('.db-name b'), s = el.querySelector('.db-name small'), m = el.querySelector('.db-sum'); b.textContent = r.name || KINDS[r.category].blank; s.textContent = subline(r); m.textContent = rateText(r, unitOf(r)); var chip = el.querySelector('.db-chip'); if (chip) chip.innerHTML = contractChip(r); }
 
     /* ---------- events ---------- */
@@ -222,6 +237,7 @@
       if (add) {
         var kind = add.closest('.db-sec').getAttribute('data-kind'), id = uid(kind === 'guide' ? 'g' : 'i'), r;
         if (kind === 'guide') { r = { id: id, category: 'guide', name: '', base: '', countries: [], offers: [], languages: [], rate: { cur: 'USD', day: '', ext: '', car: '' }, notes: '', contract: { status: 'none', signed: '', expires: '' } }; FIN.guides[id] = r; }
+        else if (kind === 'operator') { r = { id: id, category: 'operator', name: '', base: '', countries: [], offers: [], languages: [], fleet: '', guide_src: '', rate: { cur: 'USD', guide: '', car: '' }, contact: { name: '', role: '', whatsapp: '', phone: '', email: '' }, notes: '', contract: { status: 'none', signed: '', expires: '' } }; FIN.items[id] = r; }
         else { r = { id: id, category: kind, name: '', country: '', rate: { cur: 'USD', low: '', high: '' }, source: '', checked: '', notes: '' }; FIN.items[id] = r; }
         markDirty(kind, id); openSec[kind] = true; openItem[key(kind, id)] = true; editing[key(kind, id)] = true; render();
         var el = $('db').querySelector('[data-id="' + id + '"] input'); if (el) { el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return;
@@ -250,6 +266,7 @@
         refreshHead(it, r); markDirty(kind, r.id); return;
       }
       var k = e.target.getAttribute('data-k'); if (!k) return;
+      if (k.indexOf('ct_') === 0) { r.contact = r.contact || {}; r.contact[k.slice(3)] = e.target.value; markDirty(kind, r.id); return; }
       if (k === 'status' || k === 'signed' || k === 'expires') {
         r.contract = r.contract || {}; r.contract[k] = e.target.value;
         if (k === 'status') { var on2 = e.target.value === 'signed'; it.querySelector('[data-k=signed]').disabled = !on2; it.querySelector('[data-k=expires]').disabled = !on2; if (!on2) { r.contract.signed = ''; r.contract.expires = ''; it.querySelector('[data-k=signed]').value = ''; it.querySelector('[data-k=expires]').value = ''; } }

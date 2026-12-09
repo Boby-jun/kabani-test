@@ -56,6 +56,7 @@
       cost_items: [
         { id: 'i-1', category: 'hotel', data: { name: 'Sample Forest Lodge', country: 'Uganda', location: 'Bwindi', tier: 'Mid-range', meal: 'Full board', basis: 'per room per night', rate: { cur: 'USD', low: 280, high: 380 }, source: 'Sample website', checked: iso(-20), notes: '' } },
         { id: 'i-2', category: 'hotel', data: { name: 'Sample Mara Camp', country: 'Kenya', location: 'Maasai Mara', tier: 'Luxury', meal: 'All inclusive', basis: 'per person per night', rate: { cur: 'USD', low: 450, high: 780 }, source: 'Sample quote', checked: iso(-5), notes: '' } },
+        { id: 'i-4', category: 'operator', data: { name: 'Sample Safari Co.', base: 'Nairobi, Kenya', countries: ['Kenya', 'Tanzania'], offers: ['Wildlife safari', 'Photography safari'], languages: ['English', 'French', 'Swahili'], fleet: 'Own fleet of cars', guide_src: 'Outsourced guides', rate: { cur: 'USD', guide: 95, car: 140 }, contact: { name: 'Sample Contact', role: 'Reservations manager', whatsapp: '+000 000 000 001', phone: '+000 000 000 002', email: 'contact@example.com' }, notes: '', contract: { status: 'none', signed: '', expires: '' } } },
         { id: 'i-3', category: 'parkfee', data: { name: 'Gorilla permit, Bwindi', country: 'Uganda', type: 'Gorilla permit', basis: 'per person', rate: { cur: 'USD', low: 700, high: 700 }, source: 'Park authority website', checked: iso(-30), notes: '' } }
       ],
       receipt_log: [],
