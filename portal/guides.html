@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261209m">
+  <link rel="stylesheet" href="portal.css?v=20261209n">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -103,7 +103,7 @@
     function usedBy(g) { return Object.keys(FIN.costs).filter(function (k) { return FIN.costs[k].supplierId === g.id; }).length; }
     function num(v) { return v === '' || v == null ? '' : +v; }
     function rateText(r, unit) {
-      var x = r.rate || {}; if (r.category === 'guide') var has = function (v) { return v !== '' && v != null; }; if (!has(x.day) && !has(x.ext) && !has(x.car)) return ''; return (x.cur || 'USD') + ' ' + (has(x.day) ? x.day + ' / day' : '') + (has(x.ext) ? (has(x.day) ? ' · ' : '') + 'external ' + x.ext : '') + (has(x.car) ? ' · car ' + x.car : '');
+      var x = r.rate || {}; if (r.category === 'guide') { var has = function (v) { return v !== '' && v != null; }; if (!has(x.day) && !has(x.ext) && !has(x.car)) return ''; return (x.cur || 'USD') + ' ' + (has(x.day) ? x.day + ' / day' : '') + (has(x.ext) ? (has(x.day) ? ' · ' : '') + 'external ' + x.ext : '') + (has(x.car) ? ' · car ' + x.car : ''); }
       var lo = num(x.low), hi = num(x.high); if (lo === '' && hi === '') return '';
       return (x.cur || 'USD') + ' ' + (lo !== '' && hi !== '' && lo !== hi ? lo + '–' + hi : (lo !== '' ? lo : hi)) + ' ' + unit;
     }
