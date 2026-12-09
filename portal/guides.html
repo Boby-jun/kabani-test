@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261209i">
+  <link rel="stylesheet" href="portal.css?v=20261209k">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -103,13 +103,19 @@
     function usedBy(g) { return Object.keys(FIN.costs).filter(function (k) { return FIN.costs[k].supplierId === g.id; }).length; }
     function num(v) { return v === '' || v == null ? '' : +v; }
     function rateText(r, unit) {
-      var x = r.rate || {}, lo = num(x.low), hi = num(x.high); if (lo === '' && hi === '') return '';
+      var x = r.rate || {}; if (r.category === 'guide') return x.day === '' || x.day == null ? '' : 'USD ' + x.day + ' / day';
+      var lo = num(x.low), hi = num(x.high); if (lo === '' && hi === '') return '';
       return (x.cur || 'USD') + ' ' + (lo !== '' && hi !== '' && lo !== hi ? lo + '–' + hi : (lo !== '' ? lo : hi)) + ' ' + unit;
     }
     function unitOf(r) { return r.category === 'guide' ? '/ day' : (r.basis || (r.category === 'hotel' ? 'per room per night' : 'per person')); }
     function dstr(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
     function sel(x, k, label, list, v, blank) { return '<div class="field"><label for="' + x + k + '">' + label + '</label><select id="' + x + k + '" data-k="' + k + '">' + (blank ? '<option value="">' + blank + '</option>' : '') + list.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></div>'; }
     function inp(x, k, label, v, extra) { return '<div class="field"><label for="' + x + k + '">' + label + '</label><input id="' + x + k + '" data-k="' + k + '" autocomplete="off" value="' + esc(v) + '"' + (extra || '') + '></div>'; }
+    function msLabel(on) { return !on.length ? 'Choose' : on.length <= 3 ? on.join(', ') : on.length + ' selected'; }
+    function msel(label, attr, list, on) {
+      return '<div class="field ms"><span class="ms-l">' + label + '</span><button type="button" class="ms-btn" data-ms aria-expanded="false"><span data-ms-t>' + esc(msLabel(on)) + '</span><i class="db-chev" aria-hidden="true"></i></button>' +
+        '<div class="ms-pop" hidden>' + chks(attr, list, on) + '</div></div>';
+    }
     function chks(attr, list, on) { return list.map(function (o) { return '<label class="chk"><input type="checkbox" ' + attr + '="' + esc(o) + '"' + (on.indexOf(o) >= 0 ? ' checked' : '') + '><span>' + esc(o) + '</span></label>'; }).join(''); }
     function baseOpts(v) {
       var known = false, out = '<option value="">Choose a city</option>' + PLACES.map(function (p) {
@@ -134,7 +140,7 @@
     function detail(r) {
       var x = r.rate || {}, lo = num(x.low), hi = num(x.high), cur = x.cur || 'USD';
       var low = lo === '' ? '' : cur + ' ' + lo, high = hi === '' ? '' : cur + ' ' + hi;
-      if (r.category === 'guide') { var c = r.contract || {}; return dl([['Based in', r.base], ['Countries they cover', countriesOf(r)], ['What they offer', r.offers || []], ['Low season, per day', low], ['High season, per day', high], ['Contract', ({ none: 'No contract yet', sent: 'Sent, waiting for signature', signed: 'Signed' })[c.status || 'none']], ['Signed on', dstr(c.signed)], ['Ends on', dstr(c.expires)], ['Notes', r.notes]]) + (usedBy(r) ? '<p class="hint" style="margin:10px 0 0">Used in ' + usedBy(r) + (usedBy(r) === 1 ? ' cost' : ' costs') + ' on the Payments page.</p>' : ''); }
+      if (r.category === 'guide') { var c = r.contract || {}; return dl([['Based in', r.base], ['Countries they cover', countriesOf(r)], ['What they offer', r.offers || []], ['Daily rate', (r.rate || {}).day === '' || (r.rate || {}).day == null ? '' : 'USD ' + (r.rate || {}).day], ['Contract', ({ none: 'No contract yet', sent: 'Sent, waiting for signature', signed: 'Signed' })[c.status || 'none']], ['Signed on', dstr(c.signed)], ['Ends on', dstr(c.expires)], ['Notes', r.notes]]) + (usedBy(r) ? '<p class="hint" style="margin:10px 0 0">Used in ' + usedBy(r) + (usedBy(r) === 1 ? ' cost' : ' costs') + ' on the Payments page.</p>' : ''); }
       if (r.category === 'hotel') return dl([['Country', r.country], ['Location', r.location], ['Style', r.tier], ['Meals', r.meal], ['Price is', r.basis || 'per room per night'], ['Low season', low], ['High season', high], ['Where you read it', r.source], ['Date checked', dstr(r.checked)], ['Notes', r.notes]]);
       return dl([['Country', r.country], ['Type', r.type], ['Price is', r.basis || 'per person'], ['Low season', low], ['High season', high], ['Where you read it', r.source], ['Date checked', dstr(r.checked)], ['Notes', r.notes]]);
     }
@@ -150,8 +156,9 @@
         var c = r.contract || {}, st = c.status || 'none';
         function opt(v, l) { return '<option value="' + v + '"' + (st === v ? ' selected' : '') + '>' + l + '</option>'; }
         return '<div class="form-grid">' + inp(x, 'name', 'Name', r.name) + '<div class="field"><label for="' + x + 'base">Based in</label><select id="' + x + 'base" data-k="base">' + baseOpts(r.base) + '</select></div></div>' +
-          '<fieldset class="field cover"><legend>Countries they cover</legend><div class="chk-row">' + chks('data-cc', PLACES.map(function (p) { return p[0]; }), countriesOf(r)) + '</div></fieldset>' +
-          '<fieldset class="field cover"><legend>What they offer</legend><div class="chk-row">' + chks('data-of', OFFERS, r.offers || []) + '</div></fieldset>' + rateFields(r, x) +
+          msel('Countries they cover', 'data-cc', PLACES.map(function (p) { return p[0]; }), countriesOf(r)) +
+          msel('What they offer', 'data-of', OFFERS, r.offers || []) +
+          '<div class="form-grid"><div class="field"><label for="' + x + 'day">Daily rate (USD)</label><input id="' + x + 'day" data-k="rate_day" type="number" min="0" step="any" inputmode="decimal" value="' + esc((r.rate || {}).day) + '"></div></div>' +
           '<div class="form-grid three"><div class="field"><label for="' + x + 's">Contract</label><select id="' + x + 's" data-k="status">' + opt('none', 'No contract yet') + opt('sent', 'Sent, waiting for signature') + opt('signed', 'Signed') + '</select></div>' +
           '<div class="field"><label for="' + x + 'g">Signed on</label><input id="' + x + 'g" data-k="signed" type="date" value="' + esc(c.signed) + '"' + (st === 'signed' ? '' : ' disabled') + '></div>' +
           '<div class="field"><label for="' + x + 'e">Ends on</label><input id="' + x + 'e" data-k="expires" type="date" value="' + esc(c.expires) + '"' + (st === 'signed' ? '' : ' disabled') + '></div></div>' +
@@ -189,13 +196,18 @@
     function refreshHead(el, r) { var b = el.querySelector('.db-name b'), s = el.querySelector('.db-name small'), m = el.querySelector('.db-sum'); b.textContent = r.name || KINDS[r.category].blank; s.textContent = subline(r); m.textContent = rateText(r, unitOf(r)); var chip = el.querySelector('.db-chip'); if (chip) chip.innerHTML = contractChip(r); }
 
     /* ---------- events ---------- */
+    function closeMs(except) { [].forEach.call(document.querySelectorAll('.ms-btn[aria-expanded="true"]'), function (b) { if (b !== except) { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.hidden = true; } }); }
+    document.addEventListener('click', function (e) { if (!e.target.closest('.ms')) closeMs(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = document.querySelector('.ms-btn[aria-expanded="true"]'); if (o) { closeMs(); o.focus(); } } });
     $('db').addEventListener('click', function (e) {
+      var msb = e.target.closest('[data-ms]');
+      if (msb) { var open = msb.getAttribute('aria-expanded') === 'true'; closeMs(msb); msb.setAttribute('aria-expanded', String(!open)); msb.nextElementSibling.hidden = open; return; }
       var secBtn = e.target.closest('[data-sec]');
       if (secBtn) { var kd = secBtn.closest('.db-sec').getAttribute('data-kind'); openSec[kd] = !openSec[kd]; render(); return; }
       var add = e.target.closest('[data-add]');
       if (add) {
         var kind = add.closest('.db-sec').getAttribute('data-kind'), id = uid(kind === 'guide' ? 'g' : 'i'), r;
-        if (kind === 'guide') { r = { id: id, category: 'guide', name: '', base: '', countries: [], offers: [], rate: { cur: 'USD', low: '', high: '' }, notes: '', contract: { status: 'none', signed: '', expires: '' } }; FIN.guides[id] = r; }
+        if (kind === 'guide') { r = { id: id, category: 'guide', name: '', base: '', countries: [], offers: [], rate: { cur: 'USD', day: '' }, notes: '', contract: { status: 'none', signed: '', expires: '' } }; FIN.guides[id] = r; }
         else { r = { id: id, category: kind, name: '', country: '', rate: { cur: 'USD', low: '', high: '' }, source: '', checked: '', notes: '' }; FIN.items[id] = r; }
         markDirty(kind, id); openSec[kind] = true; openItem[key(kind, id)] = true; editing[key(kind, id)] = true; render();
         var el = $('db').querySelector('[data-id="' + id + '"] input'); if (el) { el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return;
@@ -219,7 +231,8 @@
         var isC = e.target.hasAttribute('data-cc'), name = isC ? 'countries' : 'offers', ref = isC ? PLACES.map(function (p) { return p[0]; }) : OFFERS, v = e.target.getAttribute(isC ? 'data-cc' : 'data-of');
         var on = (isC ? countriesOf(r) : (r.offers || [])).slice(), i = on.indexOf(v);
         if (e.target.checked && i < 0) on.push(v); if (!e.target.checked && i >= 0) on.splice(i, 1);
-        r[name] = ref.filter(function (n) { return on.indexOf(n) >= 0; }); if (isC) { delete r.country; refreshCur(it, r); }
+        r[name] = ref.filter(function (n) { return on.indexOf(n) >= 0; }); if (isC) delete r.country;
+        var lbl = e.target.closest('.ms').querySelector('[data-ms-t]'); if (lbl) lbl.textContent = msLabel(r[name]);
         refreshHead(it, r); markDirty(kind, r.id); return;
       }
       var k = e.target.getAttribute('data-k'); if (!k) return;
