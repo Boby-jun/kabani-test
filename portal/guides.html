@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261209d">
+  <link rel="stylesheet" href="portal.css?v=20261209e">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -88,8 +88,8 @@
         '</div><div class="form-grid four">' +
           '<div class="field"><label for="' + x + 'c">Country</label><input id="' + x + 'c" data-k="country" list="g-countries" autocomplete="off" value="' + esc(g.country) + '" placeholder="Uganda"></div>' +
           '<div class="field"><label for="' + x + 'u">Rate currency</label><select id="' + x + 'u" data-k="rate_cur">' + currencyOpts((g.rate || {}).cur || 'USD') + '</select></div>' +
-          '<div class="field"><label for="' + x + 'lo">Low season, per day</label><input id="' + x + 'lo" data-k="rate_low" type="number" min="0" step="any" inputmode="decimal" value="' + esc((g.rate || {}).low) + '"></div>' +
-          '<div class="field"><label for="' + x + 'hi">High season, per day</label><input id="' + x + 'hi" data-k="rate_high" type="number" min="0" step="any" inputmode="decimal" value="' + esc((g.rate || {}).high) + '"></div>' +
+          '<div class="field"><label for="' + x + 'lo">Low season / day</label><input id="' + x + 'lo" data-k="rate_low" type="number" min="0" step="any" inputmode="decimal" value="' + esc((g.rate || {}).low) + '"></div>' +
+          '<div class="field"><label for="' + x + 'hi">High season / day</label><input id="' + x + 'hi" data-k="rate_high" type="number" min="0" step="any" inputmode="decimal" value="' + esc((g.rate || {}).high) + '"></div>' +
         '</div><div class="form-grid three">' +
           '<div class="field"><label for="' + x + 's">Contract</label><select id="' + x + 's" data-k="status">' + opt('none', 'No contract yet') + opt('sent', 'Sent, waiting for signature') + opt('signed', 'Signed') + '</select></div>' +
           '<div class="field"><label for="' + x + 'g">Signed on</label><input id="' + x + 'g" data-k="signed" type="date" value="' + esc(c.signed) + '"' + (st === 'signed' ? '' : ' disabled') + '></div>' +
