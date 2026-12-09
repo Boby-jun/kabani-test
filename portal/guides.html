@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261209r">
+  <link rel="stylesheet" href="portal.css?v=20261209s">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -119,7 +119,7 @@
       var rest = DIAL.filter(function (d) { return work.indexOf(d[0]) < 0; });
       var on = function (d) { return c.cc === d[1] && (!c.ccn || c.ccn === d[0]); };
       return '<div class="dial"><button type="button" class="dial-btn" data-dial-btn aria-haspopup="listbox" aria-expanded="false" aria-label="Country code"><span data-dial-t>' + esc(c.cc || 'Code') + '</span><i class="db-chev" aria-hidden="true"></i></button>' +
-        '<div class="dial-pop" hidden><div class="dial-s"><input type="search" data-dial-q placeholder="Search a country or code, like Kenya or +41" autocomplete="off" aria-label="Search a country or a code"></div>' +
+        '<div class="dial-pop" hidden><div class="dial-s"><input type="search" data-dial-q placeholder="Country or code, e.g. +41" autocomplete="off" aria-label="Search a country or a code"></div>' +
         '<div class="dial-list" role="listbox"><div class="ms-g dial-g">Countries you work with</div>' + top.map(function (d) { return dialOpt(d[0], d[1], on(d)); }).join('') +
         '<div class="ms-g dial-g">All other countries</div>' + rest.map(function (d) { return dialOpt(d[0], d[1], on(d)); }).join('') + '<p class="dial-none" hidden>No country matches.</p></div></div></div>';
     }
