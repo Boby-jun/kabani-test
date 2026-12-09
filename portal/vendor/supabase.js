@@ -41,7 +41,7 @@
     ];
     trips[0].id = 'indre-demo'; trips[1].id = 'maya-demo'; trips[2].id = 'lukas-demo';
     var rows = trips.map(function (t) { return { id: t.id, client_email: t.email, data: t, updated_at: new Date().toISOString() }; });
-    var td = function (id, title, note, group, priority, pos) { return { id: id, data: { title: title, note: note, link: '', group: group, pos: pos, priority: priority, done: false, added: iso(-1) } }; };
+    var td = function (id, title, note, group, priority, pos, topic) { return { id: id, data: { title: title, note: note, link: '', group: group, topic: topic || '', pos: pos, priority: priority, done: false, added: iso(-1) } }; };
     return {
       admins: [{ email: 'demo@example.com' }],
       trips: rows,
@@ -55,10 +55,10 @@
       ],
       receipt_log: [],
       admin_todos: [
-        td('demo-1', 'Send the lawyer the privacy notice', 'Sample to-do. Red means top priority.', 'mine', 1, 1),
-        td('demo-2', 'Look at the new Payments page', 'Sample to-do.', 'mine', 2, 2),
-        td('demo-3', 'Write the Kenya destination page', 'Sample to-do.', 'build', 3, 3),
-        td('demo-4', 'Chat between client and admin', 'Sample to-do. Later.', 'later', 4, 4)
+        td('demo-1', 'Send the lawyer the privacy notice', 'Sample to-do. Red means top priority.', 'mine', 1, 1, 'contract'),
+        td('demo-2', 'Look at the new Payments page', 'Sample to-do.', 'mine', 2, 2, 'info'),
+        td('demo-3', 'Write the Kenya destination page', 'Sample to-do.', 'build', 3, 3, 'build'),
+        td('demo-4', 'Chat between client and admin', 'Sample to-do. Later.', 'later', 4, 4, 'meeting')
       ]
     };
   }

@@ -686,7 +686,7 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .show-pw { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; color: var(--muted); }
 
 /* ---- admin to-do list (todo.html) ---- */
-.td-add { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 190px) minmax(0, 190px) auto; gap: 0 16px; align-items: end; }
+.td-add { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 170px) minmax(0, 150px) minmax(0, 170px) auto; gap: 0 16px; align-items: end; }
 .td-add .btn { margin-bottom: 14px; }
 .td-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 6px 0 14px; padding-top: 18px; border-top: 1px solid var(--line); }
 .td-seg { display: inline-flex; border: 2px solid var(--dark); background: #fff; }
@@ -723,6 +723,8 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .td-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; border: 1px solid var(--dark); }
 .td-dot.p1 { background: var(--alert); } .td-dot.p2 { background: var(--ochre); } .td-dot.p3 { background: var(--green); }
 .td-row.done .td-tag { opacity: .6; }
+.td-topic { display: inline-block; margin: 4px 8px 0 0; padding: 3px 9px; border: 1px solid var(--dark); background: #fff; color: var(--dark); border-radius: 2px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.td-row.done .td-topic { opacity: .6; }
 
 .td-rule { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
 .td-rule summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; color: var(--tan-text); text-decoration: underline; text-underline-offset: 3px; }
