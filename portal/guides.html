@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261209s">
+  <link rel="stylesheet" href="portal.css?v=20261209t">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -247,6 +247,12 @@
       if (e.key === 'Enter' && e.target.hasAttribute && e.target.hasAttribute('data-dial-q')) { e.preventDefault(); var f1 = [].find.call(e.target.closest('.dial-pop').querySelectorAll('.dial-o'), function (o) { return !o.hidden; }); if (f1) f1.click(); return; }
       var od = document.querySelector('.dial-btn[aria-expanded="true"]'); if (e.key === 'Escape' && od) { closeDial(); od.focus(); return; }
       if (e.key === 'Escape') { var o = document.querySelector('.ms-btn[aria-expanded="true"]'); if (o) { closeMs(); o.focus(); } } });
+    /* After a pop-up opens, scroll the page just enough to show all of it (never so far that its button leaves the screen) */
+    function reveal(pop, btn) {
+      var bar = $('savebar'), pad = bar && !bar.hidden ? bar.offsetHeight : 0, r = pop.getBoundingClientRect(), b = btn.getBoundingClientRect();
+      var need = r.bottom - (window.innerHeight - pad - 16), room = b.top - 16, dy = Math.min(need, Math.max(room, 0));
+      if (dy > 1) window.scrollBy({ top: dy, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
     function closeDial(except) { [].forEach.call(document.querySelectorAll('.dial-btn[aria-expanded="true"]'), function (b) { if (b !== except) { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.hidden = true; } }); }
     function dialFilter(pop, raw) {
       var q = norm(raw).trim(), num = /^[+\d]/.test(q), dq = q.replace(/\D/g, ''), shown = 0;
@@ -262,7 +268,7 @@
       var db = e.target.closest('[data-dial-btn]');
       if (db) {
         var dopen = db.getAttribute('aria-expanded') === 'true'; closeDial(db); closeMs(); db.setAttribute('aria-expanded', String(!dopen)); db.nextElementSibling.hidden = dopen;
-        if (!dopen) { var q0 = db.nextElementSibling.querySelector('[data-dial-q]'); q0.value = ''; dialFilter(db.nextElementSibling, ''); q0.focus(); }
+        if (!dopen) { var q0 = db.nextElementSibling.querySelector('[data-dial-q]'); q0.value = ''; dialFilter(db.nextElementSibling, ''); q0.focus({ preventScroll: true }); reveal(db.nextElementSibling, db); }
         return;
       }
       var dop = e.target.closest('[data-dial-opt]');
@@ -274,7 +280,7 @@
         closeDial(); markDirty(dit.getAttribute('data-kind'), dr.id); dit.querySelector('[data-k=ct_whatsapp]').focus(); return;
       }
       var msb = e.target.closest('[data-ms]');
-      if (msb) { var open = msb.getAttribute('aria-expanded') === 'true'; closeMs(msb); msb.setAttribute('aria-expanded', String(!open)); msb.nextElementSibling.hidden = open; return; }
+      if (msb) { var open = msb.getAttribute('aria-expanded') === 'true'; closeMs(msb); msb.setAttribute('aria-expanded', String(!open)); msb.nextElementSibling.hidden = open; if (!open) reveal(msb.nextElementSibling, msb); return; }
       var secBtn = e.target.closest('[data-sec]');
       if (secBtn) { var kd = secBtn.closest('.db-sec').getAttribute('data-kind'); openSec[kd] = !openSec[kd]; render(); return; }
       var add = e.target.closest('[data-add]');
