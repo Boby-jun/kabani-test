@@ -46,7 +46,7 @@
       admins: [{ email: 'demo@example.com' }],
       trips: rows,
       trip_progress: [],
-      guides: [{ id: 'g-1', data: { name: 'Kofi Mensah' } }, { id: 'g-2', data: { name: 'Amina Wekesa' } }],
+      guides: [{ id: 'g-1', data: { name: 'Kofi Mensah', base: 'Kampala', country: 'Uganda', rate: { cur: 'USD', low: 150, high: 180 }, contract: { status: 'none', signed: '', expires: '' }, notes: '' } }, { id: 'g-2', data: { name: 'Amina Wekesa', base: 'Nairobi', country: 'Kenya', rate: { cur: 'USD', low: 140, high: 170 }, contract: { status: 'none', signed: '', expires: '' }, notes: '' } }],
       trip_costs: [
         { id: 'c-1', trip_id: 'indre-demo', data: { supplier: 'Kofi Mensah', supplierId: 'g-1', label: 'Guide fee', currency: 'EUR', amount: 5000, pays: [
           { id: 'p-1', amount: 2500, due: iso(-100), paid: true, paidOn: iso(-100), rate: 0.93, rateManual: true },

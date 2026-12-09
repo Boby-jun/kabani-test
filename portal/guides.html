@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Guides — Kabani Safaris</title>
+  <title>Database — Kabani Safaris</title>
   <link rel="icon" href="favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261130d">
+  <link rel="stylesheet" href="portal.css?v=20261209d">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -22,7 +22,7 @@
     <nav class="sidebar-nav" id="nav">
       <a href="admin.html">All trips</a>
       <a href="payments.html">Payments</a>
-      <a href="guides.html" class="active" aria-current="page">Guides</a>
+      <a href="guides.html" class="active" aria-current="page">Database</a>
       <a href="todo.html">To-do</a>
     </nav>
     <a class="sidebar-web" href="https://boby-jun.github.io/kabani-test/" data-icon="arrow-left">Back to website</a>
@@ -33,8 +33,11 @@
     <div class="wrap">
 
       <section id="guides">
-        <div class="sec-head"><h1 style="font-size:clamp(34px,4.4vw,54px)">Guides</h1><p class="lede">The guides and suppliers you work with, and where each contract stands. The page warns you 60 days before a contract ends.</p></div>
+        <div class="sec-head"><h1 style="font-size:clamp(34px,4.4vw,54px)">Database</h1><p class="lede">The costs behind your trip prices. Start with your guides: their contract and their daily rate in low and high season. Hotels, vehicles and park fees come next. The price range for clients is worked out from here.</p></div>
         <div class="card">
+          <h2 class="db-h">Guides</h2>
+          <p class="hint" style="margin-top:0">Where each contract stands (the page warns you 60 days before one ends) and what each guide charges per day.</p>
+          <datalist id="g-countries"><option>Uganda</option><option>Kenya</option><option>Tanzania</option><option>Rwanda</option><option>Mozambique</option><option>Zimbabwe</option><option>Botswana</option><option>Namibia</option><option>South Africa</option></datalist>
           <div id="g-list"></div>
           <div class="row" style="margin-top:20px"><button class="btn green" type="button" id="g-add" data-icon="plus">Add a guide</button></div>
           <p class="hint">Keep only what you need: a name, a region and the contract dates. Passport numbers, bank details and health information do not belong here.</p>
@@ -72,14 +75,21 @@
       var s = contractSignal(g), cls = s.level === 'late' ? 'late' : s.level === 'soon' ? 'soon' : s.level === 'ok' ? 'ok' : s.level === 'wait' ? 'wait' : '';
       return '<span class="chip ' + cls + '">' + (s.level === 'late' || s.level === 'soon' ? '<i class="dot"></i>' : s.level === 'ok' ? icon('check') : '') + esc(s.text) + '</span>';
     }
+    function currencyOpts(v) { var list = CURRENCIES.slice(); if (v && list.indexOf(v) < 0) list.push(v); return list.map(function (c) { return '<option' + (c === v ? ' selected' : '') + '>' + c + '</option>'; }).join(''); }
+    function rateText(g) { var r = g.rate || {}; if (r.low === '' || r.low == null) { if (r.high === '' || r.high == null) return ''; } var lo = r.low === '' || r.low == null ? '' : +r.low, hi = r.high === '' || r.high == null ? '' : +r.high; return (r.cur || 'USD') + ' ' + (lo !== '' && hi !== '' && lo !== hi ? lo + '–' + hi : (lo !== '' ? lo : hi)) + ' / day'; }
     function card(g) {
       var x = 'g' + g.id, c = g.contract || {}, st = c.status || 'none';
       function opt(v, l) { return '<option value="' + v + '"' + (st === v ? ' selected' : '') + '>' + l + '</option>'; }
       var used = usedBy(g);
-      return '<div class="guide-edit" data-id="' + esc(g.id) + '"><div class="guide-head"><b data-name>' + esc(g.name || 'New guide') + '</b><span data-chip>' + chip(g) + '</span><button type="button" class="btn ghost small" data-rm>Remove</button></div>' +
+      return '<div class="guide-edit" data-id="' + esc(g.id) + '"><div class="guide-head"><b data-name>' + esc(g.name || 'New guide') + '</b><span data-chip>' + chip(g) + '</span><span class="muted" data-rate>' + esc(rateText(g)) + '</span><button type="button" class="btn ghost small" data-rm>Remove</button></div>' +
         '<div class="form-grid">' +
           '<div class="field"><label for="' + x + 'n">Name</label><input id="' + x + 'n" data-k="name" autocomplete="off" value="' + esc(g.name) + '"></div>' +
           '<div class="field"><label for="' + x + 'b">Based in</label><input id="' + x + 'b" data-k="base" autocomplete="off" value="' + esc(g.base) + '" placeholder="Nairobi, Kigali, Arusha"></div>' +
+        '</div><div class="form-grid four">' +
+          '<div class="field"><label for="' + x + 'c">Country</label><input id="' + x + 'c" data-k="country" list="g-countries" autocomplete="off" value="' + esc(g.country) + '" placeholder="Uganda"></div>' +
+          '<div class="field"><label for="' + x + 'u">Rate currency</label><select id="' + x + 'u" data-k="rate_cur">' + currencyOpts((g.rate || {}).cur || 'USD') + '</select></div>' +
+          '<div class="field"><label for="' + x + 'lo">Low season, per day</label><input id="' + x + 'lo" data-k="rate_low" type="number" min="0" step="any" inputmode="decimal" value="' + esc((g.rate || {}).low) + '"></div>' +
+          '<div class="field"><label for="' + x + 'hi">High season, per day</label><input id="' + x + 'hi" data-k="rate_high" type="number" min="0" step="any" inputmode="decimal" value="' + esc((g.rate || {}).high) + '"></div>' +
         '</div><div class="form-grid three">' +
           '<div class="field"><label for="' + x + 's">Contract</label><select id="' + x + 's" data-k="status">' + opt('none', 'No contract yet') + opt('sent', 'Sent, waiting for signature') + opt('signed', 'Signed') + '</select></div>' +
           '<div class="field"><label for="' + x + 'g">Signed on</label><input id="' + x + 'g" data-k="signed" type="date" value="' + esc(c.signed) + '"' + (st === 'signed' ? '' : ' disabled') + '></div>' +
@@ -101,11 +111,14 @@
         g.contract[k] = e.target.value;
         if (k === 'status') { var on = e.target.value === 'signed'; row.querySelector('[data-k=signed]').disabled = !on; row.querySelector('[data-k=expires]').disabled = !on; if (!on) { g.contract.signed = ''; g.contract.expires = ''; row.querySelector('[data-k=signed]').value = ''; row.querySelector('[data-k=expires]').value = ''; } }
         row.querySelector('[data-chip]').innerHTML = chip(g);
+      } else if (k.indexOf('rate_') === 0) {
+        g.rate = g.rate || { cur: 'USD', low: '', high: '' }; var rk = k.slice(5); g.rate[rk] = rk === 'cur' ? e.target.value : (e.target.value === '' ? '' : +e.target.value);
+        row.querySelector('[data-rate]').textContent = rateText(g);
       } else { g[k] = e.target.value; if (k === 'name') row.querySelector('[data-name]').textContent = g.name || 'New guide'; }
       markDirty(g.id);
     });
     $('g-add').addEventListener('click', function () {
-      var g = { id: uid('g'), name: '', base: '', notes: '', contract: { status: 'none', signed: '', expires: '' } };
+      var g = { id: uid('g'), name: '', base: '', country: '', rate: { cur: 'USD', low: '', high: '' }, notes: '', contract: { status: 'none', signed: '', expires: '' } };
       FIN.guides[g.id] = g; markDirty(g.id); render();
       var el = $('g-list').querySelector('[data-id="' + g.id + '"] input'); if (el) { el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     });
