@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261209k">
+  <link rel="stylesheet" href="portal.css?v=20261209l">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -103,7 +103,7 @@
     function usedBy(g) { return Object.keys(FIN.costs).filter(function (k) { return FIN.costs[k].supplierId === g.id; }).length; }
     function num(v) { return v === '' || v == null ? '' : +v; }
     function rateText(r, unit) {
-      var x = r.rate || {}; if (r.category === 'guide') return x.day === '' || x.day == null ? '' : 'USD ' + x.day + ' / day';
+      var x = r.rate || {}; if (r.category === 'guide') return x.day === '' || x.day == null ? '' : (x.cur || 'USD') + ' ' + x.day + ' / day';
       var lo = num(x.low), hi = num(x.high); if (lo === '' && hi === '') return '';
       return (x.cur || 'USD') + ' ' + (lo !== '' && hi !== '' && lo !== hi ? lo + '–' + hi : (lo !== '' ? lo : hi)) + ' ' + unit;
     }
@@ -140,7 +140,7 @@
     function detail(r) {
       var x = r.rate || {}, lo = num(x.low), hi = num(x.high), cur = x.cur || 'USD';
       var low = lo === '' ? '' : cur + ' ' + lo, high = hi === '' ? '' : cur + ' ' + hi;
-      if (r.category === 'guide') { var c = r.contract || {}; return dl([['Based in', r.base], ['Countries they cover', countriesOf(r)], ['What they offer', r.offers || []], ['Daily rate', (r.rate || {}).day === '' || (r.rate || {}).day == null ? '' : 'USD ' + (r.rate || {}).day], ['Contract', ({ none: 'No contract yet', sent: 'Sent, waiting for signature', signed: 'Signed' })[c.status || 'none']], ['Signed on', dstr(c.signed)], ['Ends on', dstr(c.expires)], ['Notes', r.notes]]) + (usedBy(r) ? '<p class="hint" style="margin:10px 0 0">Used in ' + usedBy(r) + (usedBy(r) === 1 ? ' cost' : ' costs') + ' on the Payments page.</p>' : ''); }
+      if (r.category === 'guide') { var c = r.contract || {}; return dl([['Based in', r.base], ['Countries they cover', countriesOf(r)], ['What they offer', r.offers || []], ['Currency', (r.rate || {}).cur || 'USD'], ['Daily rate', (r.rate || {}).day === '' || (r.rate || {}).day == null ? '' : ((r.rate || {}).cur || 'USD') + ' ' + (r.rate || {}).day], ['Contract', ({ none: 'No contract yet', sent: 'Sent, waiting for signature', signed: 'Signed' })[c.status || 'none']], ['Signed on', dstr(c.signed)], ['Ends on', dstr(c.expires)], ['Notes', r.notes]]) + (usedBy(r) ? '<p class="hint" style="margin:10px 0 0">Used in ' + usedBy(r) + (usedBy(r) === 1 ? ' cost' : ' costs') + ' on the Payments page.</p>' : ''); }
       if (r.category === 'hotel') return dl([['Country', r.country], ['Location', r.location], ['Style', r.tier], ['Meals', r.meal], ['Price is', r.basis || 'per room per night'], ['Low season', low], ['High season', high], ['Where you read it', r.source], ['Date checked', dstr(r.checked)], ['Notes', r.notes]]);
       return dl([['Country', r.country], ['Type', r.type], ['Price is', r.basis || 'per person'], ['Low season', low], ['High season', high], ['Where you read it', r.source], ['Date checked', dstr(r.checked)], ['Notes', r.notes]]);
     }
@@ -158,7 +158,8 @@
         return '<div class="form-grid">' + inp(x, 'name', 'Name', r.name) + '<div class="field"><label for="' + x + 'base">Based in</label><select id="' + x + 'base" data-k="base">' + baseOpts(r.base) + '</select></div></div>' +
           msel('Countries they cover', 'data-cc', PLACES.map(function (p) { return p[0]; }), countriesOf(r)) +
           msel('What they offer', 'data-of', OFFERS, r.offers || []) +
-          '<div class="form-grid"><div class="field"><label for="' + x + 'day">Daily rate (USD)</label><input id="' + x + 'day" data-k="rate_day" type="number" min="0" step="any" inputmode="decimal" value="' + esc((r.rate || {}).day) + '"></div></div>' +
+          '<div class="form-grid"><div class="field"><label for="' + x + 'cur">Currency they charge in</label><select id="' + x + 'cur" data-k="rate_cur">' + ['USD', 'EUR'].concat(((r.rate || {}).cur && ['USD', 'EUR'].indexOf((r.rate || {}).cur) < 0) ? [(r.rate || {}).cur] : []).map(function (c) { return '<option' + (c === ((r.rate || {}).cur || 'USD') ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>' +
+          '<div class="field"><label for="' + x + 'day">Daily rate</label><input id="' + x + 'day" data-k="rate_day" type="number" min="0" step="any" inputmode="decimal" value="' + esc((r.rate || {}).day) + '"></div></div>' +
           '<div class="form-grid three"><div class="field"><label for="' + x + 's">Contract</label><select id="' + x + 's" data-k="status">' + opt('none', 'No contract yet') + opt('sent', 'Sent, waiting for signature') + opt('signed', 'Signed') + '</select></div>' +
           '<div class="field"><label for="' + x + 'g">Signed on</label><input id="' + x + 'g" data-k="signed" type="date" value="' + esc(c.signed) + '"' + (st === 'signed' ? '' : ' disabled') + '></div>' +
           '<div class="field"><label for="' + x + 'e">Ends on</label><input id="' + x + 'e" data-k="expires" type="date" value="' + esc(c.expires) + '"' + (st === 'signed' ? '' : ' disabled') + '></div></div>' +
