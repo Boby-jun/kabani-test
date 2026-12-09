@@ -874,3 +874,7 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .cs-pop { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
 .cs-pop[hidden] { display: none; }
 .cs-list { overflow-y: auto; max-height: min(300px, 45vh); padding: 4px 0; }
+
+.cs-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px; background: #fff; border: 2px solid var(--dark); font: inherit; font-size: 16px; text-align: left; cursor: pointer; color: var(--dark); }
+.cs-btn .db-chev { transform: rotate(45deg); }
+.cs-btn[aria-expanded="true"] .db-chev { transform: rotate(-135deg); }

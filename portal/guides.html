@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261209u">
+  <link rel="stylesheet" href="portal.css?v=20261209v">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -279,7 +279,7 @@
       var real = items.filter(function (i) { return i.o && i.o.value !== ''; }), cur = sel.options[sel.selectedIndex];
       var ph = sel.options[0] && sel.options[0].value === '' ? sel.options[0].text : 'Choose', label = cur && cur.value !== '' ? cur.text : ph, bid = (sel.id || 'cs' + Math.random().toString(36).slice(2, 7)) + '-cs';
       var wrap = document.createElement('div'); wrap._sel = sel; wrap.className = 'cs';
-      wrap.innerHTML = '<button type="button" id="' + bid + '" class="ms-btn cs-btn" data-cs-btn aria-haspopup="listbox" aria-expanded="false"><span data-cs-t' + (cur && cur.value !== '' ? '' : ' class="cs-ph"') + '>' + esc(label) + '</span><i class="db-chev" aria-hidden="true"></i></button>' +
+      wrap.innerHTML = '<button type="button" id="' + bid + '" class="cs-btn" data-cs-btn aria-haspopup="listbox" aria-expanded="false"><span data-cs-t' + (cur && cur.value !== '' ? '' : ' class="cs-ph"') + '>' + esc(label) + '</span><i class="db-chev" aria-hidden="true"></i></button>' +
         '<div class="ms-pop cs-pop" hidden>' + (real.length >= 10 ? '<div class="dial-s"><input type="search" data-cs-q placeholder="Search" autocomplete="off" aria-label="Search the list"></div>' : '') +
         '<div class="cs-list" role="listbox">' + items.map(function (i) {
           if (i.g != null) return '<div class="ms-g cs-g">' + esc(i.g) + '</div>';
