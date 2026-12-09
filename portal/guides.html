@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261209t">
+  <link rel="stylesheet" href="portal.css?v=20261209u">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -233,11 +233,11 @@
     }
     function render() {
       if (FIN.error) { $('db').innerHTML = '<p class="empty-note">' + esc(FIN.error) + '</p>'; return; }
-      var y = window.scrollY; $('db').innerHTML = ['guide', 'operator', 'hotel', 'parkfee'].map(section).join(''); paintIcons($('db'));
+      var y = window.scrollY; $('db').innerHTML = ['guide', 'operator', 'hotel', 'parkfee'].map(section).join(''); paintIcons($('db')); enhanceAll($('db'));
       [].forEach.call($('db').querySelectorAll('textarea'), function (t) { t.style.height = 'auto'; t.style.height = Math.max(70, t.scrollHeight + 2) + 'px'; });
       window.scrollTo(0, y);
     }
-    function refreshCur(el, r) { if (r.category === 'guide' || r.category === 'operator') return; var s = el.querySelector('[data-k=rate_cur]'); if (!s) return; s.innerHTML = curOpts(r); r.rate = r.rate || { cur: 'USD', low: '', high: '' }; r.rate.cur = s.value; }
+    function refreshCur(el, r) { if (r.category === 'guide' || r.category === 'operator') return; var s = el.querySelector('[data-k=rate_cur]'); if (!s) return; s.innerHTML = curOpts(r); r.rate = r.rate || { cur: 'USD', low: '', high: '' }; r.rate.cur = s.value; enhance(s); }
     function refreshHead(el, r) { var b = el.querySelector('.db-name b'), s = el.querySelector('.db-name small'), m = el.querySelector('.db-sum'); b.textContent = r.name || KINDS[r.category].blank; s.textContent = subline(r); m.textContent = rateText(r, unitOf(r)); var chip = el.querySelector('.db-chip'); if (chip) chip.innerHTML = contractChip(r); }
 
     /* ---------- events ---------- */
@@ -245,6 +245,10 @@
     document.addEventListener('click', function (e) { if (!e.target.closest('.ms')) closeMs(); });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && e.target.hasAttribute && e.target.hasAttribute('data-dial-q')) { e.preventDefault(); var f1 = [].find.call(e.target.closest('.dial-pop').querySelectorAll('.dial-o'), function (o) { return !o.hidden; }); if (f1) f1.click(); return; }
+      var anyPop = e.target.closest && e.target.closest('.cs-pop, .dial-pop');
+      if (anyPop && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); var seq = [].filter.call(anyPop.querySelectorAll('[data-cs-q], [data-dial-q], .dial-o'), function (el) { return !el.hidden; }), ix = seq.indexOf(e.target); ix = e.key === 'ArrowDown' ? Math.min(ix + 1, seq.length - 1) : Math.max(ix - 1, 0); if (seq[ix]) seq[ix].focus(); return; }
+      if (e.key === 'Enter' && e.target.hasAttribute && e.target.hasAttribute('data-cs-q')) { e.preventDefault(); var f2 = [].find.call(e.target.closest('.cs-pop').querySelectorAll('.cs-o'), function (o) { return !o.hidden; }); if (f2) f2.click(); return; }
+      var oc = document.querySelector('.cs-btn[aria-expanded="true"]'); if (e.key === 'Escape' && oc) { closeCs(); oc.focus(); return; }
       var od = document.querySelector('.dial-btn[aria-expanded="true"]'); if (e.key === 'Escape' && od) { closeDial(); od.focus(); return; }
       if (e.key === 'Escape') { var o = document.querySelector('.ms-btn[aria-expanded="true"]'); if (o) { closeMs(); o.focus(); } } });
     /* After a pop-up opens, scroll the page just enough to show all of it (never so far that its button leaves the screen) */
@@ -263,8 +267,58 @@
       [].forEach.call(pop.querySelectorAll('.dial-g'), function (g) { g.hidden = !!q; });
       pop.querySelector('.dial-none').hidden = shown > 0;
     }
-    document.addEventListener('click', function (e) { if (!e.target.closest('.dial')) closeDial(); });
+    /* Every standard dropdown becomes the same pop-up as the country code: the real <select> stays hidden underneath
+       (so values and saving work as before) and the pop-up sets it and fires its 'input' event. */
+    function enhance(sel) {
+      if (sel._cs) { sel._cs.remove(); sel._cs = null; }
+      var items = [];
+      [].forEach.call(sel.children, function (c) {
+        if (c.tagName === 'OPTGROUP') { items.push({ g: c.label }); [].forEach.call(c.children, function (o) { items.push({ o: o }); }); }
+        else if (c.tagName === 'OPTION') items.push({ o: c });
+      });
+      var real = items.filter(function (i) { return i.o && i.o.value !== ''; }), cur = sel.options[sel.selectedIndex];
+      var ph = sel.options[0] && sel.options[0].value === '' ? sel.options[0].text : 'Choose', label = cur && cur.value !== '' ? cur.text : ph, bid = (sel.id || 'cs' + Math.random().toString(36).slice(2, 7)) + '-cs';
+      var wrap = document.createElement('div'); wrap._sel = sel; wrap.className = 'cs';
+      wrap.innerHTML = '<button type="button" id="' + bid + '" class="ms-btn cs-btn" data-cs-btn aria-haspopup="listbox" aria-expanded="false"><span data-cs-t' + (cur && cur.value !== '' ? '' : ' class="cs-ph"') + '>' + esc(label) + '</span><i class="db-chev" aria-hidden="true"></i></button>' +
+        '<div class="ms-pop cs-pop" hidden>' + (real.length >= 10 ? '<div class="dial-s"><input type="search" data-cs-q placeholder="Search" autocomplete="off" aria-label="Search the list"></div>' : '') +
+        '<div class="cs-list" role="listbox">' + items.map(function (i) {
+          if (i.g != null) return '<div class="ms-g cs-g">' + esc(i.g) + '</div>';
+          if (i.o.value === '') return '';
+          var on = i.o.value === sel.value;
+          return '<button type="button" class="dial-o cs-o' + (on ? ' on' : '') + '" role="option" aria-selected="' + on + '" data-cs-opt data-v="' + esc(i.o.value) + '" data-s="' + esc(norm(i.o.text)) + '"><span>' + esc(i.o.text) + '</span></button>';
+        }).join('') + '<p class="dial-none" hidden>Nothing matches.</p></div></div>';
+      sel.parentNode.insertBefore(wrap, sel.nextSibling); sel.classList.add('cs-native'); sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true'); sel._cs = wrap;
+      var lab = sel.id && document.querySelector('label[for="' + sel.id + '"]'); if (lab) lab.setAttribute('for', bid);
+    }
+    function enhanceAll(root) { [].forEach.call(root.querySelectorAll('select:not(.cs-native)'), enhance); }
+    function closeCs(except) { [].forEach.call(document.querySelectorAll('.cs-btn[aria-expanded="true"]'), function (b) { if (b !== except) { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.hidden = true; } }); }
+    function csFilter(pop, raw) {
+      var q = norm(raw).trim(), shown = 0;
+      [].forEach.call(pop.querySelectorAll('.cs-o'), function (o) { var ok = !q || o.getAttribute('data-s').indexOf(q) >= 0; o.hidden = !ok; if (ok) shown++; });
+      [].forEach.call(pop.querySelectorAll('.cs-g'), function (g) { g.hidden = !!q; });
+      pop.querySelector('.dial-none').hidden = shown > 0;
+    }
+    document.addEventListener('click', function (e) { if (!e.target.closest('.dial')) closeDial(); if (!e.target.closest('.cs')) closeCs(); });
     $('db').addEventListener('click', function (e) {
+      var csb = e.target.closest('[data-cs-btn]');
+      if (csb) {
+        var copen = csb.getAttribute('aria-expanded') === 'true', cpop = csb.nextElementSibling; closeCs(csb); closeMs(); closeDial();
+        csb.setAttribute('aria-expanded', String(!copen)); cpop.hidden = copen;
+        if (!copen) {
+          var cq = cpop.querySelector('[data-cs-q]'), clist = cpop.querySelector('.cs-list'), con = cpop.querySelector('.cs-o.on') || cpop.querySelector('.cs-o');
+          if (cq) { cq.value = ''; csFilter(cpop, ''); }
+          if (con) clist.scrollTop = Math.max(0, con.offsetTop - clist.clientHeight / 2 + con.offsetHeight / 2);
+          (cq || con || csb).focus({ preventScroll: true }); reveal(cpop, csb);
+        }
+        return;
+      }
+      var cso = e.target.closest('[data-cs-opt]');
+      if (cso) {
+        var cw = cso.closest('.cs'), cs = cw._sel; cs.value = cso.getAttribute('data-v'); cs.dispatchEvent(new Event('input', { bubbles: true }));
+        var cb = cw.querySelector('[data-cs-btn]'), ct = cb.querySelector('[data-cs-t]'); ct.textContent = cs.options[cs.selectedIndex].text; ct.classList.remove('cs-ph');
+        [].forEach.call(cw.querySelectorAll('.cs-o'), function (o) { var s2 = o === cso; o.classList.toggle('on', s2); o.setAttribute('aria-selected', String(s2)); });
+        closeCs(); cb.focus(); return;
+      }
       var db = e.target.closest('[data-dial-btn]');
       if (db) {
         var dopen = db.getAttribute('aria-expanded') === 'true'; closeDial(db); closeMs(); db.setAttribute('aria-expanded', String(!dopen)); db.nextElementSibling.hidden = dopen;
@@ -306,6 +360,7 @@
     });
     $('db').addEventListener('input', function (e) {
       var it = e.target.closest('.db-item'); if (!it) return;
+      if (e.target.hasAttribute('data-cs-q')) { csFilter(e.target.closest('.cs-pop'), e.target.value); return; }
       if (e.target.hasAttribute('data-dial-q')) { dialFilter(e.target.closest('.dial-pop'), e.target.value); return; }
       var kind = it.getAttribute('data-kind'), r = rec(kind, it.getAttribute('data-id')); if (!r) return;
       if (e.target.hasAttribute('data-cc') || e.target.hasAttribute('data-of') || e.target.hasAttribute('data-lg')) {

@@ -866,3 +866,11 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .dial-o.on { background: var(--tan-pale, #F1E6D6); }
 .dial-none { padding: 12px 14px; color: var(--muted); font-size: 14px; }
 @media (hover: hover) and (pointer: fine) { .dial-o:hover { background: var(--tan-pale, #F1E6D6); } }
+
+/* every dropdown is the same pop-up as the country code (9 Dec 2026) */
+.cs { position: relative; }
+.cs-native { position: absolute !important; opacity: 0; pointer-events: none; width: 1px; height: 1px; overflow: hidden; }
+.cs-btn .cs-ph { color: var(--muted); }
+.cs-pop { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.cs-pop[hidden] { display: none; }
+.cs-list { overflow-y: auto; max-height: min(300px, 45vh); padding: 4px 0; }
