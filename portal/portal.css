@@ -845,3 +845,6 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .ms-t { font-size: 15px; display: flex; flex-direction: column; }
 .ms-t small { font-size: 12px; color: var(--muted); }
 @media (hover: hover) and (pointer: fine) { .ms-o:hover { background: var(--tan-pale, #F1E6D6); } }
+
+.db-name .db-sum { white-space: normal; margin-top: 3px; }
+.db-name .db-sum:empty { display: none; }

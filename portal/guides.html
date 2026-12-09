@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261209o">
+  <link rel="stylesheet" href="portal.css?v=20261209p">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -189,8 +189,7 @@
     function item(kind, r) {
       var k = key(kind, r.id), open = !!openItem[k], ed = !!editing[k], pid = 'p-' + r.id.replace(/[^a-z0-9]/gi, '');
       return '<div class="db-item' + (open ? ' open' : '') + '" data-kind="' + kind + '" data-id="' + esc(r.id) + '">' +
-        '<div class="db-row"><button type="button" class="db-toggle" data-toggle aria-expanded="' + open + '" aria-controls="' + pid + '"><span class="db-chev" aria-hidden="true"></span><span class="db-name"><b>' + esc(r.name || KINDS[kind].blank) + '</b><small>' + esc(subline(r)) + '</small></span>' +
-        '<span class="db-sum">' + esc(rateText(r, unitOf(r))) + '</span></button>' + (kind === 'guide' ? '<span class="db-chip">' + contractChip(r) + '</span>' : '') +
+        '<div class="db-row"><button type="button" class="db-toggle" data-toggle aria-expanded="' + open + '" aria-controls="' + pid + '"><span class="db-chev" aria-hidden="true"></span><span class="db-name"><b>' + esc(r.name || KINDS[kind].blank) + '</b><small>' + esc(subline(r)) + '</small><span class="db-sum">' + esc(rateText(r, unitOf(r))) + '</span></span></button>' + (kind === 'guide' ? '<span class="db-chip">' + contractChip(r) + '</span>' : '') +
         (ed ? '' : '<button type="button" class="btn ghost small" data-edit aria-label="Edit ' + esc(r.name || KINDS[kind].blank) + '">Edit</button>') + '</div>' +
         '<div class="db-panel" id="' + pid + '"' + (open ? '' : ' hidden') + '>' + (ed ? form(r) + '<div class="row" style="margin-top:6px"><button type="button" class="btn green small" data-done>Done</button><button type="button" class="btn ghost small" data-rm>Remove</button></div>' : detail(r)) + '</div></div>';
     }
