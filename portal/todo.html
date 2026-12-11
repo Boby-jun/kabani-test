@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261209c">
+  <link rel="stylesheet" href="portal.css?v=20261211a">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -88,7 +88,8 @@
       { id: 'build', name: 'To build', hint: 'Something I build for the site or the portal.' },
       { id: 'info', name: 'Information', hint: 'Good to know. Nothing to do except read or decide.' }
     ];
-    var items = {}, filter = 'open', sortBy = 'color', editing = null, loaded = false;
+    ICONS.bin = '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12.5a1 1 0 0 0 1 .9h7.4a1 1 0 0 0 1-.9L17.5 7M10 11v5.5M14 11v5.5"/>';
+    var items = {}, filter = 'open', sortBy = 'color', editing = null, confirming = null, loaded = false;
     try { var sv = localStorage.getItem('kabani_todo_sort2'); sortBy = sv === 'topic' ? 'topic' : 'color'; } catch (e) {}
     $('td-pri').innerHTML = PRIS.map(function (p) { return '<option value="' + p.id + '"' + (p.id === 2 ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('');
     function pri(i) { var p = +i.priority; return p >= 3 ? 3 : p >= 1 ? p : 2; }
@@ -131,7 +132,9 @@
         (lk ? '<small><a class="td-url" href="' + esc(lk) + '" target="_blank" rel="noopener">' + esc(lk) + '</a></small>' : '') +
         (it.added ? '<small>Added ' + esc(adate(it.added)) + '</small>' : '') +
         (it.done && it.doneAt ? '<small>Done on ' + esc(dstr(it.doneAt)) + '</small>' : '') + '</div>' +
-        '<button type="button" class="td-edit-btn" data-edit aria-label="Edit: ' + esc(it.title) + '">Edit</button></div>';
+        '<div class="td-acts"><button type="button" class="td-edit-btn" data-edit aria-label="Edit: ' + esc(it.title) + '">Edit</button>' +
+        '<button type="button" class="td-bin-btn" data-bin aria-label="Delete: ' + esc(it.title) + '">' + icon('bin') + '</button></div>' +
+        (confirming === it.id ? '<div class="td-ask" role="group" aria-label="Delete this to-do?"><span>Delete this to-do?</span><button type="button" class="btn small td-yes" data-yes>Yes, delete</button><button type="button" class="btn ghost small" data-no>No</button></div>' : '') + '</div>';
     }
     function render() {
       var all = Object.keys(items).map(function (k) { return items[k]; });
@@ -180,11 +183,13 @@
         it.done = !it.done; if (it.done) it.doneAt = new Date().toISOString(); else delete it.doneAt;
         render();
         save(it).then(function (ok) { if (!ok) { it.done = was.done; if (was.doneAt) it.doneAt = was.doneAt; else delete it.doneAt; render(); toast('Could not save that tick. Try again.'); } });
-      } else if (e.target.closest('[data-edit]')) { editing = it.id; render(); }
+      } else if (e.target.closest('[data-edit]')) { editing = it.id; confirming = null; render(); }
+      else if (e.target.closest('[data-bin]')) { confirming = confirming === it.id ? null : it.id; editing = null; render(); var no = document.querySelector('[data-no]'); if (no) no.focus(); }
+      else if (e.target.closest('[data-no]')) { confirming = null; render(); var bb = document.querySelector('[data-id="' + it.id + '"] [data-bin]'); if (bb) bb.focus(); }
       else if (e.target.closest('[data-cancel]')) { editing = null; render(); }
-      else if (e.target.closest('[data-del]')) {
-        if (!confirm('Delete "' + it.title + '"? This cannot be undone.')) return;
-        var copy = clone(it); delete items[it.id]; editing = null; render();
+      else if (e.target.closest('[data-del]')) { editing = null; confirming = it.id; render(); var no2 = document.querySelector('[data-no]'); if (no2) no2.focus(); }
+      else if (e.target.closest('[data-yes]')) {
+        var copy = clone(it); delete items[it.id]; editing = null; confirming = null; render();
         sb.from('admin_todos').delete().eq('id', copy.id).then(function (r) { if (r.error) { items[copy.id] = copy; render(); toast('Could not delete. Try again.'); } });
       }
     });
@@ -197,7 +202,7 @@
       editing = null; render();
       save(it).then(function (ok) { if (!ok) { items[it.id] = prev; render(); toast('Could not save that change. Try again.'); } });
     });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && editing) { editing = null; render(); } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && (editing || confirming)) { editing = null; confirming = null; render(); } });
     [].forEach.call(document.querySelectorAll('.td-seg button[data-f]'), function (b) { b.addEventListener('click', function () { filter = b.getAttribute('data-f'); render(); }); });
     [].forEach.call(document.querySelectorAll('.td-seg button[data-s]'), function (b) { b.addEventListener('click', function () { sortBy = b.getAttribute('data-s'); try { localStorage.setItem('kabani_todo_sort2', sortBy); } catch (e) {} render(); }); });
 
