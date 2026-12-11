@@ -903,4 +903,4 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .td-ask span { font-weight: 600; color: var(--alert-dark); margin-right: auto; }
 .btn.td-yes { background: var(--alert); }
 @media (hover: hover) and (pointer: fine) { .td-bin-btn:hover { color: var(--alert); } .btn.td-yes:hover { background: var(--alert-dark); } }
-@media (max-width: 520px) { .td-ask { margin-left: 0; } .td-ask .btn { flex: 1; } }
+@media (max-width: 520px) { .td-ask { margin-left: 0; } .td-ask span { flex-basis: 100%; } .td-ask .btn { flex: 1; white-space: nowrap; } }
