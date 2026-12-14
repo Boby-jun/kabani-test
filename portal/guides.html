@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261214c">
+  <link rel="stylesheet" href="portal.css?v=20261214d">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -132,7 +132,7 @@
       var c = r.contact || {}, guide = r.category === 'guide', cn = nameParts({ first: c.first, last: c.last, name: c.name });
       var wa = '<div class="field"><label for="' + x + 'ct_whatsapp">WhatsApp</label><div class="wa-row">' + dialPicker(r) + '<input id="' + x + 'ct_whatsapp" data-k="ct_whatsapp" type="tel" inputmode="tel" autocomplete="off" placeholder="712 345 678" value="' + esc(c.whatsapp) + '"></div></div>' +
         inp(x, 'ct_email', 'Email', c.email, ' type="email" inputmode="email" autocapitalize="none"');
-      if (guide) return '<p class="ms-l" style="margin:10px 0 8px">Contact</p><div class="form-grid">' + wa + '</div>';
+      if (guide) return '<div class="form-grid">' + wa + '</div>';
       return '<p class="ms-l" style="margin:10px 0 8px">Point of contact</p><div class="form-grid">' + inp(x, 'ct_first', 'First name', cn[0]) + inp(x, 'ct_last', 'Last name', cn[1]) + '</div>' +
         '<div class="form-grid">' + inp(x, 'ct_role', 'Role in the company', c.role) + '</div><div class="form-grid">' + wa + '</div>';
     }
@@ -213,11 +213,11 @@
             '<div class="field"><label for="' + x + 'e">Ends on</label><input id="' + x + 'e" data-k="expires" type="date" value="' + esc(c.expires) + '"' + (st === 'signed' ? '' : ' disabled') + '></div>');
         return (op ?
           g('', inp(x, 'name', 'Company name', r.name) + basef + cc + of + lg + sel(x, 'fleet', 'Cars', ['Own fleet of cars', 'Outsourced cars'], r.fleet, 'Choose')) +
-          g('r4o', sel(x, 'guide_src', 'Guides', ['Own guides', 'Outsourced guides'], r.guide_src, 'Choose') + curUE(x, r) + numF(x, 'guide', 'Guide rate per day', rr.guide) + numF(x, 'car', 'Car rate per day', rr.car)) +
-          '<p class="dbf-hint">Prices are in the currency they charge in. The car rate is for up to 6 people.</p>' :
+          g('r4o', sel(x, 'guide_src', 'Guides', ['Own guides', 'Outsourced guides'], r.guide_src, 'Choose') + curUE(x, r) + numF(x, 'guide', 'Guide per day', rr.guide) + numF(x, 'car', 'Car per day', rr.car)) +
+          '<p class="dbf-hint">Prices are in the currency they charge in. The car is priced per day for up to 6 people.</p>' :
           g('', inp(x, 'first', 'First name', np[0]) + inp(x, 'last', 'Last name', np[1]) + basef + cc + of + lg) +
-          g('r4', curUE(x, r) + numF(x, 'day', 'Daily rate', rr.day) + numF(x, 'ext', 'Daily external rate', rr.ext) + numF(x, 'car', 'Car rate per day', rr.car)) +
-          '<p class="dbf-hint">Prices are in the currency they charge in. Daily rate: the guide drives the car. Daily external rate: another driver is needed. Car rate: up to 6 people.</p>') +
+          g('r4', curUE(x, r) + numF(x, 'day', 'Daily rate', rr.day) + numF(x, 'ext', 'External rate', rr.ext) + numF(x, 'car', 'Car per day', rr.car)) +
+          '<p class="dbf-hint">Prices are in the currency they charge in. Daily rate: the guide drives the car. External rate: another driver is needed. Car per day: up to 6 people.</p>') +
           contract +
           contactFields(x, r) + '<div class="field"><label for="' + x + 't">Notes</label><textarea id="' + x + 't" data-k="notes" rows="2" placeholder="Rates agreed, what the contract covers">' + esc(r.notes) + '</textarea></div>';
       }
