@@ -913,6 +913,7 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .dbf > .field { margin-bottom: 12px; min-width: 0; }
 .dbf-hint { margin: -2px 0 14px; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .db-panel .ms-l { letter-spacing: 0.14em; }
+.db-panel .field.ms > .ms-l { margin-bottom: 0; }
 .db-panel .ms-btn > span, .db-panel .cs-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .db-panel .ms-pop { right: auto; width: max-content; min-width: 100%; max-width: min(380px, calc(100vw - 48px)); }
 .dbf > .field:nth-child(even) .ms-pop { left: auto; right: 0; }
@@ -925,6 +926,9 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
   .dbf.c3 { grid-template-columns: 1.4fr 1fr 1fr; }
   .dbf.c3 > :first-child { grid-column: auto; }
 }
-@container dbp (min-width: 760px) {
+@container dbp (min-width: 580px) {
   .dbf.r4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container dbp (min-width: 760px) {
+  .dbf.r4o { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
