@@ -910,7 +910,8 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
    stays compact inside the app window and is still one column on a phone. */
 .db-panel { container: dbp / inline-size; }
 .dbf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 20px; align-items: end; }
-.dbf > .field { margin-bottom: 12px; min-width: 0; }
+.dbf > .field { margin-bottom: 12px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.dbf > .field > * { min-width: 0; }
 .dbf-hint { margin: -2px 0 14px; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .db-panel .ms-l { letter-spacing: 0.14em; }
 .db-panel .field.ms > .ms-l { margin-bottom: 0; }
