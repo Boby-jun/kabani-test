@@ -933,3 +933,5 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 @container dbp (min-width: 760px) {
   .dbf.r4o { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+/* the hidden native <select> behind each custom pop-up must stay 1px, or it stretches the page sideways */
+.field select.cs-native { width: 1px; min-height: 1px; height: 1px; padding: 0; border: 0; }
