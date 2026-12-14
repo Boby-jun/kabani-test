@@ -926,7 +926,7 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
   .dbf.c3 { grid-template-columns: 1.4fr 1fr 1fr; }
   .dbf.c3 > :first-child { grid-column: auto; }
 }
-@container dbp (min-width: 580px) {
+@container dbp (min-width: 540px) {
   .dbf.r4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @container dbp (min-width: 760px) {
