@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261209x">
+  <link rel="stylesheet" href="portal.css?v=20261214a">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -136,7 +136,7 @@
       return '<p class="ms-l" style="margin:10px 0 8px">Point of contact</p><div class="form-grid">' + inp(x, 'ct_first', 'First name', cn[0]) + inp(x, 'ct_last', 'Last name', cn[1]) + '</div>' +
         '<div class="form-grid">' + inp(x, 'ct_role', 'Role in the company', c.role) + '</div><div class="form-grid">' + wa + '</div>';
     }
-    function curUE(x, r) { var v = (r.rate || {}).cur || 'USD', l = ['USD', 'EUR']; if (v && l.indexOf(v) < 0) l.push(v); return '<div class="field"><label for="' + x + 'cur">Currency they charge in</label><select id="' + x + 'cur" data-k="rate_cur">' + l.map(function (c) { return '<option' + (c === v ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>'; }
+    function curUE(x, r) { var v = (r.rate || {}).cur || 'USD', l = ['USD', 'EUR']; if (v && l.indexOf(v) < 0) l.push(v); return '<div class="field"><label for="' + x + 'cur">Currency</label><select id="' + x + 'cur" data-k="rate_cur">' + l.map(function (c) { return '<option' + (c === v ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>'; }
     function numF(x, k, label, v) { return '<div class="field"><label for="' + x + k + '">' + label + '</label><input id="' + x + k + '" data-k="rate_' + k + '" type="number" min="0" step="any" inputmode="decimal" value="' + esc(v) + '"></div>'; }
     function rateText(r, unit) {
       var x = r.rate || {}; if (r.category === 'operator') { var o = []; if (hasV(x.guide)) o.push('guide ' + x.guide + ' / day'); if (hasV(x.car)) o.push('car ' + x.car + ' / day'); return o.length ? (x.cur || 'USD') + ' ' + o.join(' · ') : ''; }
@@ -203,20 +203,22 @@
         var op = r.category === 'operator', c = r.contract || {}, st = c.status || 'none';
         function opt(v, l) { return '<option value="' + v + '"' + (st === v ? ' selected' : '') + '>' + l + '</option>'; }
         var np = nameParts(r), basef = '<div class="field"><label for="' + x + 'base">Based in</label><select id="' + x + 'base" data-k="base" data-tree="1">' + baseOpts(r.base) + '</select></div>';
-        return (op ? '<div class="form-grid">' + inp(x, 'name', 'Company name', r.name) + basef + '</div>' : '<div class="form-grid">' + inp(x, 'first', 'First name', np[0]) + inp(x, 'last', 'Last name', np[1]) + '</div><div class="form-grid">' + basef + '</div>') +
-          msel(op ? 'Countries they operate in' : 'Countries they cover', 'data-cc', [{ items: PLACES.map(function (p) { return p[0]; }) }], countriesOf(r)) +
-          msel('What they offer', 'data-of', [{ items: OFFERS }], r.offers || []) +
-          msel('Languages', 'data-lg', [{ label: 'International languages', items: LANG_INTL }, { label: 'Local languages', items: LANG_LOCAL }], r.languages || []) +
-          (op ? '<div class="form-grid">' + sel(x, 'fleet', 'Cars', ['Own fleet of cars', 'Outsourced cars'], r.fleet, 'Choose') + sel(x, 'guide_src', 'Guides', ['Own guides', 'Outsourced guides'], r.guide_src, 'Choose') + '</div>' : '') +
-          (op ? '<div class="form-grid">' + curUE(x, r) + '</div><div class="form-grid three">' + numF(x, 'guide', 'Guide rate per day', (r.rate || {}).guide) + numF(x, 'car', 'Car rate per day (up to 6 people)', (r.rate || {}).car) + '</div>' : 
-          '<div class="form-grid"><div class="field"><label for="' + x + 'cur">Currency they charge in</label><select id="' + x + 'cur" data-k="rate_cur">' + ['USD', 'EUR'].concat(((r.rate || {}).cur && ['USD', 'EUR'].indexOf((r.rate || {}).cur) < 0) ? [(r.rate || {}).cur] : []).map(function (c) { return '<option' + (c === ((r.rate || {}).cur || 'USD') ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>' +
-          '</div><div class="form-grid three">' +
-          '<div class="field"><label for="' + x + 'day">Daily rate (drives the car himself)</label><input id="' + x + 'day" data-k="rate_day" type="number" min="0" step="any" inputmode="decimal" value="' + esc((r.rate || {}).day) + '"></div>' +
-          '<div class="field"><label for="' + x + 'ext">Daily external rate (another driver needed)</label><input id="' + x + 'ext" data-k="rate_ext" type="number" min="0" step="any" inputmode="decimal" value="' + esc((r.rate || {}).ext) + '"></div>' +
-          '<div class="field"><label for="' + x + 'car">Car rate per day (up to 6 people)</label><input id="' + x + 'car" data-k="rate_car" type="number" min="0" step="any" inputmode="decimal" value="' + esc((r.rate || {}).car) + '"></div></div>') +
-          '<div class="form-grid three"><div class="field"><label for="' + x + 's">Contract</label><select id="' + x + 's" data-k="status">' + opt('none', 'No contract yet') + opt('sent', 'Sent, waiting for signature') + opt('signed', 'Signed') + '</select></div>' +
-          '<div class="field"><label for="' + x + 'g">Signed on</label><input id="' + x + 'g" data-k="signed" type="date" value="' + esc(c.signed) + '"' + (st === 'signed' ? '' : ' disabled') + '></div>' +
-          '<div class="field"><label for="' + x + 'e">Ends on</label><input id="' + x + 'e" data-k="expires" type="date" value="' + esc(c.expires) + '"' + (st === 'signed' ? '' : ' disabled') + '></div></div>' +
+        var g = function (cls, inner) { return '<div class="dbf ' + cls + '">' + inner + '</div>'; },
+          cc = msel(op ? 'Countries they operate in' : 'Countries they cover', 'data-cc', [{ items: PLACES.map(function (p) { return p[0]; }) }], countriesOf(r)),
+          of = msel('What they offer', 'data-of', [{ items: OFFERS }], r.offers || []),
+          lg = msel('Languages', 'data-lg', [{ label: 'International languages', items: LANG_INTL }, { label: 'Local languages', items: LANG_LOCAL }], r.languages || []),
+          rr = r.rate || {},
+          contract = g('c3', '<div class="field"><label for="' + x + 's">Contract</label><select id="' + x + 's" data-k="status">' + opt('none', 'No contract yet') + opt('sent', 'Sent, waiting for signature') + opt('signed', 'Signed') + '</select></div>' +
+            '<div class="field"><label for="' + x + 'g">Signed on</label><input id="' + x + 'g" data-k="signed" type="date" value="' + esc(c.signed) + '"' + (st === 'signed' ? '' : ' disabled') + '></div>' +
+            '<div class="field"><label for="' + x + 'e">Ends on</label><input id="' + x + 'e" data-k="expires" type="date" value="' + esc(c.expires) + '"' + (st === 'signed' ? '' : ' disabled') + '></div>');
+        return (op ?
+          g('', inp(x, 'name', 'Company name', r.name) + basef + cc + of + lg + sel(x, 'fleet', 'Cars', ['Own fleet of cars', 'Outsourced cars'], r.fleet, 'Choose')) +
+          g('r4', sel(x, 'guide_src', 'Guides', ['Own guides', 'Outsourced guides'], r.guide_src, 'Choose') + curUE(x, r) + numF(x, 'guide', 'Guide rate per day', rr.guide) + numF(x, 'car', 'Car rate per day', rr.car)) +
+          '<p class="dbf-hint">Prices are in the currency they charge in. The car rate is for up to 6 people.</p>' :
+          g('', inp(x, 'first', 'First name', np[0]) + inp(x, 'last', 'Last name', np[1]) + basef + cc + of + lg) +
+          g('r4', curUE(x, r) + numF(x, 'day', 'Daily rate', rr.day) + numF(x, 'ext', 'Daily external rate', rr.ext) + numF(x, 'car', 'Car rate per day', rr.car)) +
+          '<p class="dbf-hint">Prices are in the currency they charge in. Daily rate: the guide drives the car. Daily external rate: another driver is needed. Car rate: up to 6 people.</p>') +
+          contract +
           contactFields(x, r) + '<div class="field"><label for="' + x + 't">Notes</label><textarea id="' + x + 't" data-k="notes" rows="2" placeholder="Rates agreed, what the contract covers">' + esc(r.notes) + '</textarea></div>';
       }
       var ctry = sel(x, 'country', 'Country', PLACES.map(function (p) { return p[0]; }), r.country, 'Choose a country');

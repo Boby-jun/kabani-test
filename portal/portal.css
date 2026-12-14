@@ -904,3 +904,27 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .btn.td-yes { background: var(--alert); }
 @media (hover: hover) and (pointer: fine) { .td-bin-btn:hover { color: var(--alert); } .btn.td-yes:hover { background: var(--alert-dark); } }
 @media (max-width: 520px) { .td-ask { margin-left: 0; } .td-ask span { flex-basis: 100%; } .td-ask .btn { flex: 1; white-space: nowrap; } }
+
+/* ---- Database cards: compact, side-by-side form (14 Dec 2026) ----
+   The grid follows the width of the card (container query), not the screen, so the form
+   stays compact inside the app window and is still one column on a phone. */
+.db-panel { container: dbp / inline-size; }
+.dbf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 20px; align-items: end; }
+.dbf > .field { margin-bottom: 12px; min-width: 0; }
+.dbf-hint { margin: -2px 0 14px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.db-panel .ms-l { letter-spacing: 0.14em; }
+.db-panel .ms-btn > span, .db-panel .cs-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.db-panel .ms-pop { right: auto; width: max-content; min-width: 100%; max-width: min(380px, calc(100vw - 48px)); }
+.dbf > .field:nth-child(even) .ms-pop { left: auto; right: 0; }
+@container dbp (min-width: 420px) {
+  .dbf, .db-panel .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dbf.c3 > :first-child { grid-column: 1 / -1; }
+}
+@container dbp (min-width: 560px) {
+  .db-panel .form-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dbf.c3 { grid-template-columns: 1.4fr 1fr 1fr; }
+  .dbf.c3 > :first-child { grid-column: auto; }
+}
+@container dbp (min-width: 760px) {
+  .dbf.r4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
