@@ -240,6 +240,19 @@
     .calc-clear[hidden] { display: none; }
     .calc-clear { align-self: flex-start; background: none; border: 0; padding: 6px 0; font: 600 12.5px/1.2 'Space Grotesk', sans-serif; color: var(--tan-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .calc-season { font-size: 13.5px; line-height: 1.55; color: #5C4F42; }
+    .calc-cmp-h { font: 600 11px/1.3 'Space Grotesk', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted-text); margin: 4px 0 0; }
+    .calc-cmp-h small { font-weight: 400; letter-spacing: normal; text-transform: none; font-size: 12px; margin-left: 4px; }
+    .calc-cmp ul { list-style: none; margin: 4px 0 0; padding: 0; }
+    .calc-cmp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; width: 100%; min-height: 56px; padding: 10px 4px; background: none; border: 0; border-bottom: 1.5px dashed var(--cream-dark); text-align: left; font: inherit; color: inherit; cursor: pointer; }
+    .calc-cmp li:last-child .calc-cmp-row { border-bottom: 0; }
+    .calc-cmp-row b { font-size: 15px; font-weight: 600; }
+    .calc-cmp-row small { display: block; font-size: 12.5px; line-height: 1.45; color: #5C4F42; margin-top: 2px; }
+    .calc-cmp-row .p { font-size: 15px; font-weight: 600; color: var(--tan-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .calc-cmp-row:focus-visible { outline: 3px solid var(--ochre); outline-offset: 2px; border-radius: 6px; }
+    @media (hover: hover) and (pointer: fine) { .calc-cmp-row:hover { background: var(--tan-pale); border-radius: 6px; } }
+    .calc-cmp-n { font-size: 12.5px; color: var(--muted-text); }
+    @media (max-width: 560px) { .calc-cmp-row { grid-template-columns: 1fr; } }
     .calc-flights { font-size: 13.5px; line-height: 1.55; }
     .calc-flights a { color: var(--tan-text); font-weight: 600; text-underline-offset: 3px; }
     .calc-skip, .calc-back { align-self: flex-start; background: none; border: 0; padding: 6px 0; font: 600 12.5px/1.2 'Space Grotesk', sans-serif; color: var(--tan-text); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
@@ -359,8 +372,14 @@
         <span class="calc-sample" id="r-sample" hidden>Sample numbers: test only</span>
         <div class="form-head"><h2 id="r-h" tabindex="-1">Your first price range</h2><p id="r-sub"></p></div>
         <div class="calc-joke" id="r-joke" hidden><b>A word from me</b><p id="r-joke-t"></p></div>
-        <div class="calc-range"><strong id="r-pp"></strong><span>per person</span></div>
+        <div class="calc-range"><strong id="r-pp"></strong><span id="r-pp-l">per person</span></div>
         <p class="calc-total" id="r-total"></p>
+        <p class="calc-season" id="r-season" hidden></p>
+        <div class="calc-cmp" id="r-cmp" hidden>
+          <h3 class="calc-cmp-h">The same trip, country by country <small>per person</small></h3>
+          <ul id="r-cmp-l"></ul>
+          <p class="calc-cmp-n">Choose a country to see its full price range.</p>
+        </div>
         <p class="calc-flights" id="r-fl"></p>
         <p class="calc-incl" id="r-incl">Includes your guide and 4x4 vehicle, lodges (two people sharing a room), park fees and most meals. Not included: international flights, visas, travel insurance and tips. This is a first estimate to help you plan, not a quote: I confirm the exact price once we have spoken.</p>
         <div class="calc-cta">
@@ -424,6 +443,14 @@
     var VEHICLE = [300, 360], PARKS = [55, 95], MEALS = [30, 40];        // USD: vehicle+guide per day (6 people), per person per day
     var LODGE = { essential: [85, 130], comfortable: [150, 250], premium: [330, 600] };   // USD per person per night, sharing
     var EXP = { 'Wildlife Safari': 1, 'Adventure Safari': 1.08, 'Agro-Tourism Safari': 0.95, 'Coastline': 1.12, 'Not sure yet': 1 };
+    // Months with a lot of rain ("green season") per country, from NASA POWER long-term monthly climate averages (rain of 3 mm/day or more),
+    // for a representative safari area of each country. A friendly note only: no country is ever hidden or ruled out because of weather.
+    var GREEN = { Kenya: [1,3,4,5,11,12], Tanzania: [1,3,4,11,12], Uganda: [3,4,5,9,10,11,12], Rwanda: [1,2,3,4,5,8,9,10,11,12], Burundi: [1,2,3,4,5,9,10,11,12], Mozambique: [1,2,3,12], Namibia: [1,2], Botswana: [1,2,12], 'South Africa': [1,12], Ethiopia: [4,6,7,8,9] };
+    var OPEN = ['Kenya', 'Tanzania', 'Uganda', 'Rwanda', 'Burundi', 'Mozambique', 'Namibia'];   // countries open for journeys on the website
+    function seasonNote(country, m) {
+      if (!country || !m || !GREEN[country]) return '';
+      return GREEN[country].indexOf(m) >= 0 ? 'Green season: lush landscapes and fewer visitors, with the odd shower.' : 'Dry season: the classic time for clear wildlife viewing.';
+    }
     // Fun comparisons, rough figures (USD). DRAFT: Rafael to approve.
     var ITEMS = [
       { usd: 6,   one: 'cup of Kenyan coffee in a Geneva cafe', many: 'cups of Kenyan coffee in a Geneva cafe', punch: 'A lot of coffee, and a very short safari.' },
@@ -481,28 +508,43 @@
     function go() {
             var cur = val('calc_cur') || 'CHF', budget = $('calc-budget').classList.contains('touched') ? +$('calc-budget').value : null;
       var c = { n: st.n, d: st.d, country: $('calc-country').value, month: +$('calc-month').value || 0, style: val('calc_style') || 'comfortable', exp: vals('calc_exp').length ? vals('calc_exp') : ['Not sure yet'], from: $('calc-from').value.trim() };
-      var rg = range(c), cur$ = function (usd) { return money(usd, cur); };
+      var cmp = !c.country, rows = [], rg, rgJoke;
+      if (cmp) {
+        rows = OPEN.map(function (k) { var x = {}; for (var p in c) x[p] = c[p]; x.country = k; var y = range(x); return { k: k, lo: y.lo, hi: y.hi }; }).sort(function (a, b) { return a.lo - b.lo; });
+        rg = { lo: rows[0].lo, hi: rows.reduce(function (m, x) { return Math.max(m, x.hi); }, 0) }; rgJoke = { lo: rows[0].lo, hi: rows[0].hi };
+      } else { rg = rgJoke = range(c); }
+      var cur$ = function (usd) { return money(usd, cur); };
       var totLo = rg.lo * c.n, totHi = rg.hi * c.n;
       var months = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
       last = { c: c, cur: cur, monthName: months[c.month], ppTxt: cur$(rg.lo) + ' to ' + cur$(rg.hi).replace(cur + ' ', ''), totTxt: cur$(totLo) + ' to ' + cur$(totHi).replace(cur + ' ', ''), budgetTxt: '' };
       $('r-pp').textContent = last.ppTxt;
       $('r-total').textContent = c.n === 1 ? '' : 'For ' + c.n + ' travellers: ' + last.totTxt;
+      $('r-pp-l').textContent = cmp ? 'per person, depending on the country' : 'per person';
       $('r-sub').textContent = [c.country || 'Country open', c.month ? months[c.month] : 'month open', c.d + ' days', c.style].join(' · ') + (c.month && c.country ? (seasonHigh(c.month) ? ' · high season' : ' · low season') : '');
       var j = $('r-joke');
       if (budget !== null && budget > 0) {
         var totalBudget = budget * c.n, budgetUsd = totalBudget / FX[cur];
         last.budgetTxt = cur + '\u00a0' + fmt(budget) + ' per person' + (c.n > 1 ? ' (' + cur + '\u00a0' + fmt(totalBudget) + ' for ' + c.n + ')' : '');
-        $('r-joke-t').textContent = jokeFor(c, rg, budgetUsd).t; j.hidden = false;
+        $('r-joke-t').textContent = jokeFor(c, rgJoke, budgetUsd).t; j.hidden = false;
       } else j.hidden = true;
       var now = new Date(), yr = now.getFullYear() + (c.month && c.month < now.getMonth() + 1 ? 1 : 0),
         fq = 'Flights to ' + (c.country || 'East Africa') + (c.from ? ' from ' + c.from : '') + (c.month ? ' in ' + months[c.month] + ' ' + yr : '');
       $('r-fl').innerHTML = 'International flights are not included. <a href="https://www.google.com/travel/flights?q=' + encodeURIComponent(fq) + '" target="_blank" rel="noopener">Check flight prices' + (c.from ? ' from ' + esc(c.from) : '') + ' on Google Flights<span class="sr-only"> (opens in a new tab)</span> &#8599;</a>';
+      var se = $('r-season'), sn = seasonNote(c.country, c.month);
+      se.hidden = !sn; se.textContent = sn ? months[c.month] + ' in ' + c.country + ': ' + sn.charAt(0).toLowerCase() + sn.slice(1) : '';
+      var box = $('r-cmp'); box.hidden = !cmp;
+      if (cmp) $('r-cmp-l').innerHTML = rows.map(function (x) {
+        var note = seasonNote(x.k, c.month), fits = budget !== null && x.lo <= budget / FX[cur];
+        return '<li><button type="button" class="calc-cmp-row" data-pick="' + x.k + '"><span><b>' + x.k + '</b>' + (note || fits ? '<small>' + [note, fits ? 'Within your budget.' : ''].filter(Boolean).join(' ') + '</small>' : '') + '</span><span class="p">' + cur$(x.lo) + ' to ' + cur$(x.hi).replace(cur + ' ', '') + '</span></button></li>';
+      }).join('');
       $('r-sample').hidden = !SAMPLE_MODE;
       var call = $('r-call'); if (BOOK_URL) { call.href = BOOK_URL; call.target = '_blank'; call.rel = 'noopener'; call.removeAttribute('data-show'); }
       $('r-wa').href = WA + '?text=' + encodeURIComponent('Hello Rafael, I used the trip calculator on your website. ' + summary(false));
       show('r');
     }
     document.addEventListener('click', function (e) {
+      var pk = e.target.closest('[data-pick]');
+      if (pk) { $('calc-country').value = pk.getAttribute('data-pick'); go(); return; }
       var b = e.target.closest('[data-step]');
       if (b) { var k = b.getAttribute('data-step'), lim = k === 'n' ? [1, 12] : [3, 28]; st[k] = Math.min(lim[1], Math.max(lim[0], st[k] + +b.getAttribute('data-d'))); $('v-' + k).textContent = st[k]; return; }
       var s = e.target.closest('[data-show]');
