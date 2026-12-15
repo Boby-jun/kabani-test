@@ -69,6 +69,8 @@
     .sidebar-nav a.nav-login { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; margin-bottom: 40px; padding: 13px 0; color: var(--white); background: transparent; border: 1.5px solid rgba(255,255,255,0.5); border-radius: 2px; transition: background 0.2s, border-color 0.2s, transform 0.2s; }
     .sidebar-nav a.nav-cta { border-top: none; }
     .sidebar-nav a.nav-login + a { border-top: 1px solid rgba(255,255,255,0.07); }
+    .sidebar-nav a.nav-cta { margin-top: 32px; }
+    .sidebar-nav a.nav-login { margin-bottom: 0; }
     .sidebar-nav a.nav-login svg { width: 18px; height: 18px; flex: none; }
     .sidebar-nav a.nav-login:hover { background: rgba(255,255,255,0.1); border-color: var(--white); transform: translateY(-1px); }
     .sidebar-footer {
@@ -226,7 +228,7 @@
     .calc-step button:focus-visible { outline: 3px solid var(--ochre); outline-offset: -3px; }
     .lbl-note { font-weight: 400; letter-spacing: normal; text-transform: none; font-size: 12px; color: var(--muted-text); margin-left: 4px; }
     .calc-slider { display: flex; flex-direction: column; gap: 6px; }
-    .calc-slider output { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted-text); min-height: 22px; }
+    .calc-slider output { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted-text); min-height: 22px; white-space: nowrap; }
     .calc-slider output.set { color: var(--tan-text); }
     .calc-slider input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; margin: 0; padding: 0; border: 0; box-shadow: none; cursor: pointer; }
     .calc-slider input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--green) var(--fill, 0%), var(--cream-dark) var(--fill, 0%)); }
@@ -237,7 +239,6 @@
     .calc-slider input[type=range]:not(.touched)::-webkit-slider-thumb { background: var(--cream); border-style: dashed; }
     .calc-slider input[type=range]:focus-visible { outline: 3px solid var(--ochre); outline-offset: 2px; border-radius: 8px; }
     .calc-ticks { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted-text); margin-top: -8px; }
-    .calc-clear[hidden] { display: none; }
     .calc-clear { align-self: flex-start; background: none; border: 0; padding: 6px 0; font: 600 12.5px/1.2 'Space Grotesk', sans-serif; color: var(--tan-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .calc-show { display: flex; flex-direction: column; gap: 6px; }
@@ -300,14 +301,14 @@
     <button class="sidebar-close" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
     <a class="sidebar-logo" href="index.html">Kabani <span>Safaris</span></a>
     <nav class="sidebar-nav">
-      <a href="plan-your-journey.html" class="nav-cta active">Plan Your Journey</a>
-      <a href="https://boby-jun.github.io/kabani-test/portal/" class="nav-login"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.4 4-5 7-5s5.8 1.6 7 5"/></svg>Client Login</a>
       <a href="index.html#services">Experiences</a>
       <a href="index.html#destinations">Destinations</a>
       <a href="index.html#coffee">Coffee</a>
       <a href="about.html">About Us</a>
       <a href="blog/" class="nav-badge">Field Notes <span class="nav-new" hidden>New</span></a>
       <a href="travel-esim.html" class="nav-gold">Travel eSIM</a>
+      <a href="plan-your-journey.html" class="nav-cta active">Plan Your Journey</a>
+      <a href="https://boby-jun.github.io/kabani-test/portal/" class="nav-login"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.4 4-5 7-5s5.8 1.6 7 5"/></svg>Client Login</a>
     </nav>
     <div class="sidebar-footer">
       <p>Geneva, Switzerland</p>
@@ -374,10 +375,10 @@
         </div>
         <div class="field"><span class="lbl" id="l-b">Your budget per person, if you have one <small class="lbl-note">(optional)</small></span>
           <div class="calc-slider" role="group" aria-labelledby="l-b">
-            <output id="calc-bv" for="calc-budget" aria-live="polite">No budget set. Move the bar to add one.</output>
+            <output id="calc-bv" for="calc-budget" aria-live="polite">Suggested</output>
             <input id="calc-budget" type="range" min="500" max="20000" step="250" value="2000" aria-label="Budget per person" />
             <div class="calc-ticks" aria-hidden="true"><span id="calc-min">500</span><span id="calc-max">20,000</span></div>
-            <button type="button" class="calc-clear" id="calc-clear" hidden>Remove my budget</button>
+            <button type="button" class="calc-clear" id="calc-clear" style="visibility:hidden" disabled>Go back to the suggestion</button>
           </div>
         </div>
         <button type="button" class="submit" id="calc-go">Show my price range<svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></button>
@@ -501,6 +502,7 @@
       var ex = c.exp.reduce(function (a, k) { return a + EXP[k]; }, 0) / c.exp.length;
       return (lodge + perDay * c.d) * m * ex * (1 + MARGIN);
     }
+    function readC() { return { n: st.n, d: st.d, country: $('calc-country').value, month: +$('calc-month').value || 0, style: val('calc_style') || 'comfortable', exp: vals('calc_exp').length ? vals('calc_exp') : ['Not sure yet'], from: $('calc-from').value.trim() }; }
     function range(c) { var p = perPerson(c); return { lo: p * LOW, hi: p * HIGH }; }
     function fmt(n) { return n.toLocaleString('en-US'); }
     function esc(t) { return String(t).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
@@ -588,7 +590,7 @@
     }
     function go() {
             var cur = val('calc_cur') || 'CHF', budget = $('calc-budget').classList.contains('touched') ? +$('calc-budget').value : null;
-      var c = { n: st.n, d: st.d, country: $('calc-country').value, month: +$('calc-month').value || 0, style: val('calc_style') || 'comfortable', exp: vals('calc_exp').length ? vals('calc_exp') : ['Not sure yet'], from: $('calc-from').value.trim() };
+      var c = readC();
       var cmp = !c.country, rows = [], rg, rgJoke;
       if (cmp) {
         rows = OPEN.map(function (k) { var x = {}; for (var p in c) x[p] = c[p]; x.country = k; var y = range(x); return { k: k, lo: y.lo, hi: y.hi }; }).sort(function (a, b) { return a.lo - b.lo; });
@@ -628,22 +630,31 @@
       var pk = e.target.closest('[data-pick]');
       if (pk) { $('calc-country').value = pk.getAttribute('data-pick'); go(); return; }
       var b = e.target.closest('[data-step]');
-      if (b) { var k = b.getAttribute('data-step'), lim = k === 'n' ? [1, 12] : [3, 28]; st[k] = Math.min(lim[1], Math.max(lim[0], st[k] + +b.getAttribute('data-d'))); $('v-' + k).textContent = st[k]; return; }
+      if (b) { var k = b.getAttribute('data-step'), lim = k === 'n' ? [1, 12] : [3, 28]; st[k] = Math.min(lim[1], Math.max(lim[0], st[k] + +b.getAttribute('data-d'))); $('v-' + k).textContent = st[k]; paintBudget(); return; }
       var s = e.target.closest('[data-show]');
       if (s) { e.preventDefault(); var w = s.getAttribute('data-show'); if (w === 'form') toForm(!!s.getAttribute('data-call')); else show(w); }
     });
     $('calc-go').addEventListener('click', go);
     var bs = $('calc-budget'), bv = $('calc-bv'), bc = $('calc-clear');
+    // The bar starts at a typical budget for the answers given so far, so showing a number never changes the layout.
+    // It only counts as the visitor's own budget once they move it.
+    function suggestBudget() {
+      var c = readC(), cur = val('calc_cur') || 'CHF', mid = 0;
+      if (c.country) { var r1 = range(c); mid = (r1.lo + r1.hi) / 2; }
+      else { OPEN.forEach(function (k) { var x = {}; for (var p in c) x[p] = c[p]; x.country = k; var r2 = range(x); mid += (r2.lo + r2.hi) / 2 / OPEN.length; }); }
+      return Math.min(+bs.max, Math.max(+bs.min, Math.round(mid * FX[cur] / 250) * 250));
+    }
     function paintBudget() {
-      var min = +bs.min, max = +bs.max; bs.style.setProperty('--fill', ((+bs.value - min) / (max - min) * 100) + '%');
-      var cur = val('calc_cur') || 'CHF';
-      if (bs.classList.contains('touched')) { bv.textContent = cur + '\u00a0' + fmt(+bs.value) + ' per person'; bv.classList.add('set'); bc.hidden = false; }
-      else { bv.textContent = 'No budget set. Move the bar to add one.'; bv.classList.remove('set'); bc.hidden = true; }
+      var min = +bs.min, max = +bs.max, cur = val('calc_cur') || 'CHF', touched = bs.classList.contains('touched');
+      if (!touched) bs.value = suggestBudget();
+      bs.style.setProperty('--fill', ((+bs.value - min) / (max - min) * 100) + '%');
+      bv.textContent = (touched ? 'Your budget: ' : 'Suggested: ') + cur + '\u00a0' + fmt(+bs.value); bv.classList.toggle('set', touched);
+      bc.style.visibility = touched ? 'visible' : 'hidden'; bc.disabled = !touched;
       $('calc-min').textContent = fmt(min); $('calc-max').textContent = fmt(max);
     }
     bs.addEventListener('input', function () { bs.classList.add('touched'); paintBudget(); });
-    bc.addEventListener('click', function () { bs.classList.remove('touched'); bs.value = 2000; paintBudget(); bs.focus(); });
-    [].forEach.call(document.querySelectorAll('input[name="calc_cur"]'), function (i) { i.addEventListener('change', paintBudget); });
+    bc.addEventListener('click', function () { bs.classList.remove('touched'); paintBudget(); bs.focus(); });
+    q.addEventListener('change', paintBudget);
     paintBudget();
     // Experience: "Not sure yet" and the specific choices exclude each other
     [].forEach.call(document.querySelectorAll('input[name="calc_exp"]'), function (i) {
