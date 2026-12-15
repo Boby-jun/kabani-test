@@ -535,8 +535,8 @@
       var inE = PHOTOS.filter(function (p) { return es.indexOf(p.e) >= 0; });
       if (!c.country) return weave(inE).slice(0, 8);             // no country yet: a mix from every country
       var list = weave(inE.filter(function (p) { return p.c === c.country; }));
-      if (list.length < 4) list = list.concat(weave(inE.filter(function (p) { return p.c !== c.country; })).slice(0, 4 - list.length));    // thin folder: top up so it is never empty
-      if (list.length < 4) list = list.concat(weave(PHOTOS.filter(function (p) { return p.c === c.country && es.indexOf(p.e) < 0; })).slice(0, 4 - list.length));
+      if (list.length < 2) list = list.concat(weave(inE.filter(function (p) { return p.c !== c.country; })).slice(0, 4 - list.length));    // almost empty folder: top up with the same experience from other countries
+      if (list.length < 2) list = list.concat(weave(PHOTOS.filter(function (p) { return p.c === c.country && es.indexOf(p.e) < 0; })).slice(0, 4 - list.length));    // still nothing: other experiences from this country
       return list.slice(0, 8);
     }
     function ssStop() { if (ss.timer) { clearInterval(ss.timer); ss.timer = null; } }
