@@ -1,0 +1,170 @@
+[
+ {
+  "e": "Wildlife",
+  "c": "Kenya",
+  "src": "images/calc/wildlife/kenya/quiet-proximity.jpg",
+  "cap": "Quiet proximity",
+  "w": 1200,
+  "h": 799
+ },
+ {
+  "e": "Wildlife",
+  "c": "Tanzania",
+  "src": "images/calc/wildlife/tanzania/calm-before-the-storm.jpg",
+  "cap": "Calm before the storm",
+  "w": 1200,
+  "h": 795
+ },
+ {
+  "e": "Wildlife",
+  "c": "Tanzania",
+  "src": "images/calc/wildlife/tanzania/elephants.jpg",
+  "cap": "Elephants",
+  "w": 1200,
+  "h": 795
+ },
+ {
+  "e": "Wildlife",
+  "c": "Tanzania",
+  "src": "images/calc/wildlife/tanzania/serengeti-sunrise.jpg",
+  "cap": "Serengeti sunrise",
+  "w": 1200,
+  "h": 795
+ },
+ {
+  "e": "Wildlife",
+  "c": "Tanzania",
+  "src": "images/calc/wildlife/tanzania/sleeping-mother.jpg",
+  "cap": "Sleeping mother",
+  "w": 1200,
+  "h": 798
+ },
+ {
+  "e": "Wildlife",
+  "c": "Tanzania",
+  "src": "images/calc/wildlife/tanzania/giraffes.jpg",
+  "cap": "Giraffes",
+  "w": 1200,
+  "h": 795
+ },
+ {
+  "e": "Wildlife",
+  "c": "Tanzania",
+  "src": "images/calc/wildlife/tanzania/lionness.jpg",
+  "cap": "Lioness",
+  "w": 1200,
+  "h": 798
+ },
+ {
+  "e": "Wildlife",
+  "c": "Tanzania",
+  "src": "images/calc/wildlife/tanzania/lionroar.jpg",
+  "cap": "Lion roaring",
+  "w": 1200,
+  "h": 799
+ },
+ {
+  "e": "Wildlife",
+  "c": "Tanzania",
+  "src": "images/calc/wildlife/tanzania/lionstare.jpg",
+  "cap": "Lion staring",
+  "w": 1200,
+  "h": 795
+ },
+ {
+  "e": "Wildlife",
+  "c": "Tanzania",
+  "src": "images/calc/wildlife/tanzania/ngorongoro.jpg",
+  "cap": "Ngorongoro crater",
+  "w": 1200,
+  "h": 795
+ },
+ {
+  "e": "Wildlife",
+  "c": "Tanzania",
+  "src": "images/calc/wildlife/tanzania/zebras.jpg",
+  "cap": "Zebras",
+  "w": 1200,
+  "h": 795
+ },
+ {
+  "e": "Wildlife",
+  "c": "Uganda",
+  "src": "images/calc/wildlife/uganda/close-yet-so.jpg",
+  "cap": "Close yet so",
+  "w": 1200,
+  "h": 1800
+ },
+ {
+  "e": "Wildlife",
+  "c": "Uganda",
+  "src": "images/calc/wildlife/uganda/wandering-eyes.jpg",
+  "cap": "Wandering eyes",
+  "w": 1200,
+  "h": 800
+ },
+ {
+  "e": "Wildlife",
+  "c": "Uganda",
+  "src": "images/calc/wildlife/uganda/gorillafemale.jpg",
+  "cap": "Female mountain gorilla",
+  "w": 1200,
+  "h": 1804
+ },
+ {
+  "e": "Adventure",
+  "c": "Kenya",
+  "src": "images/calc/adventure/kenya/lost-in-forest.jpg",
+  "cap": "Lost in Forest",
+  "w": 1200,
+  "h": 1812
+ },
+ {
+  "e": "Adventure",
+  "c": "Kenya",
+  "src": "images/calc/adventure/kenya/walk-the-talk.jpg",
+  "cap": "Walk the Talk",
+  "w": 1200,
+  "h": 798
+ },
+ {
+  "e": "Agro-tourism",
+  "c": "Kenya",
+  "src": "images/calc/agro-tourism/kenya/kenyan-coffee-farm.jpg",
+  "cap": "Kenyan coffee farm",
+  "w": 1200,
+  "h": 1804
+ },
+ {
+  "e": "Agro-tourism",
+  "c": "Kenya",
+  "src": "images/calc/agro-tourism/kenya/kenyan-tea-farm.jpg",
+  "cap": "Kenyan tea farm",
+  "w": 1200,
+  "h": 798
+ },
+ {
+  "e": "Agro-tourism",
+  "c": "Tanzania",
+  "src": "images/calc/agro-tourism/tanzania/tanzanian-tea-farm.jpg",
+  "cap": "Tanzanian tea farm",
+  "w": 1200,
+  "h": 795
+ },
+ {
+  "e": "Coastline",
+  "c": "Tanzania",
+  "src": "images/calc/coastline/tanzania/dancing-trees.jpg",
+  "cap": "Dancing trees",
+  "w": 1200,
+  "h": 795
+ },
+ {
+  "e": "Coastline",
+  "c": "Tanzania",
+  "src": "images/calc/coastline/tanzania/stonetown.jpg",
+  "cap": "Stone Town",
+  "w": 1200,
+  "h": 795
+ }
+]

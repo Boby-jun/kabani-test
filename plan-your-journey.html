@@ -240,6 +240,21 @@
     .calc-clear[hidden] { display: none; }
     .calc-clear { align-self: flex-start; background: none; border: 0; padding: 6px 0; font: 600 12.5px/1.2 'Space Grotesk', sans-serif; color: var(--tan-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .calc-show { display: flex; flex-direction: column; gap: 6px; }
+    .calc-show[hidden] { display: none; }
+    .calc-show-vp { position: relative; aspect-ratio: 3 / 2; border-radius: 8px; overflow: hidden; background: var(--cream-dark); touch-action: pan-y; }
+    .calc-show-vp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .7s ease; user-select: none; -webkit-user-drag: none; }
+    .calc-show-vp img.on { opacity: 1; }
+    .calc-show-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .calc-show-cap { font-size: 13.5px; line-height: 1.4; color: #5C4F42; margin: 0; min-width: 0; }
+    .calc-show-ctl { display: flex; align-items: center; flex: none; }
+    .calc-show-ctl[hidden] { display: none; }
+    .calc-show-ctl span { font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--muted-text); min-width: 42px; text-align: center; }
+    .calc-show-ctl button { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--dark); cursor: pointer; border-radius: 8px; }
+    .calc-show-ctl button svg { width: 22px; height: 22px; }
+    .calc-show-ctl button:focus-visible { outline: 3px solid var(--ochre); outline-offset: -3px; }
+    @media (hover: hover) and (pointer: fine) { .calc-show-ctl button:hover { background: var(--tan-pale); } }
+    @media (prefers-reduced-motion: reduce) { .calc-show-vp img { transition: none; } }
     .calc-season { font-size: 13.5px; line-height: 1.55; color: #5C4F42; }
     .calc-cmp-h { font: 600 11px/1.3 'Space Grotesk', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted-text); margin: 4px 0 0; }
     .calc-cmp-h small { font-weight: 400; letter-spacing: normal; text-transform: none; font-size: 12px; margin-left: 4px; }
@@ -371,6 +386,18 @@
       <section class="plan-form calc" id="calc-r" hidden aria-labelledby="r-h">
         <span class="calc-sample" id="r-sample" hidden>Sample numbers: test only</span>
         <div class="form-head"><h2 id="r-h" tabindex="-1">Your first price range</h2><p id="r-sub"></p></div>
+        <div class="calc-show" id="r-show" hidden role="region" aria-roledescription="carousel" aria-label="Photos for the trip you described">
+          <div class="calc-show-vp" id="r-show-vp"></div>
+          <div class="calc-show-bar">
+            <p class="calc-show-cap" id="r-show-cap"></p>
+            <div class="calc-show-ctl" id="r-show-ctl">
+              <button type="button" id="ss-prev" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+              <span id="ss-n" aria-live="off">1 / 1</span>
+              <button type="button" id="ss-next" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.5 6l6 6-6 6"/></svg></button>
+              <button type="button" id="ss-play" aria-label="Pause the slideshow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6v12M15 6v12"/></svg></button>
+            </div>
+          </div>
+        </div>
         <div class="calc-joke" id="r-joke" hidden><b>A word from me</b><p id="r-joke-t"></p></div>
         <div class="calc-range"><strong id="r-pp"></strong><span id="r-pp-l">per person</span></div>
         <p class="calc-total" id="r-total"></p>
@@ -488,7 +515,61 @@
       var count = n >= 2 ? ('about ' + fmt(n) + ' ' + it.many) : n === 1 ? ('one ' + it.one) : 'a very nice look at a safari tyre';
       return { t: 'With that budget I can pay for ' + count + '. ' + it.punch + ' Here is the honest range for the trip you described.' };
     }
+    // ---- Photo slideshow: shows photos for the country and experiences the visitor chose ----
+    // Photos live in 01 Marketing & Communications/Images/<experience>/<country>/ and are prepared by tools/build-calc-photos.py (manifest.json).
+    var PHOTOS = null, EXPKEY = { 'Wildlife Safari': 'Wildlife', 'Adventure Safari': 'Adventure', 'Agro-Tourism Safari': 'Agro-tourism', 'Coastline': 'Coastline' };
+    var ss = { list: [], i: 0, timer: null, playing: true, hover: false };
+    function loadPhotos(cb) {
+      if (PHOTOS) return cb();
+      fetch('images/calc/manifest.json').then(function (r) { return r.json(); }).then(function (j) { PHOTOS = j; cb(); }).catch(function () { PHOTOS = []; cb(); });
+    }
+    function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+    function weave(photos) {           // alternate between experiences, then between countries, so a mix never runs in blocks
+      var by = {}; photos.forEach(function (p) { (by[p.e] = by[p.e] || []).push(p); });
+      var groups = Object.keys(by).map(function (k) { return shuffle(by[k]); }), out = [];
+      while (out.length < photos.length) groups.forEach(function (g) { if (g.length) out.push(g.shift()); });
+      return out;
+    }
+    function pickPhotos(c) {
+      var all = ['Wildlife', 'Adventure', 'Agro-tourism', 'Coastline'], es = c.exp.indexOf('Not sure yet') >= 0 ? all : c.exp.map(function (k) { return EXPKEY[k]; });
+      var inE = PHOTOS.filter(function (p) { return es.indexOf(p.e) >= 0; });
+      if (!c.country) return weave(inE).slice(0, 8);             // no country yet: a mix from every country
+      var list = weave(inE.filter(function (p) { return p.c === c.country; }));
+      if (list.length < 4) list = list.concat(weave(inE.filter(function (p) { return p.c !== c.country; })).slice(0, 4 - list.length));    // thin folder: top up so it is never empty
+      if (list.length < 4) list = list.concat(weave(PHOTOS.filter(function (p) { return p.c === c.country && es.indexOf(p.e) < 0; })).slice(0, 4 - list.length));
+      return list.slice(0, 8);
+    }
+    function ssStop() { if (ss.timer) { clearInterval(ss.timer); ss.timer = null; } }
+    function ssGo(n, user) {
+      var imgs = $('r-show-vp').children; if (!imgs.length) return;
+      ss.i = (n + imgs.length) % imgs.length;
+      [].forEach.call(imgs, function (im, k) { im.classList.toggle('on', k === ss.i); im.setAttribute('aria-hidden', k === ss.i ? 'false' : 'true'); });
+      var nx = imgs[(ss.i + 1) % imgs.length]; if (nx && !nx.getAttribute('src')) nx.setAttribute('src', nx.getAttribute('data-src'));
+      var p = ss.list[ss.i]; $('r-show-cap').textContent = p.cap + ' · ' + p.c; $('ss-n').textContent = (ss.i + 1) + ' / ' + imgs.length;
+    }
+    function ssTick() { ssStop(); if (ss.playing && !ss.hover && ss.list.length > 1) ss.timer = setInterval(function () { ssGo(ss.i + 1); }, 4500); }
+    function ssBuild(c) {
+      ssStop(); var box = $('r-show'), vp = $('r-show-vp'); ss.list = PHOTOS && PHOTOS.length ? pickPhotos(c) : [];
+      if (!ss.list.length) { box.hidden = true; vp.innerHTML = ''; return; }
+      vp.innerHTML = ss.list.map(function (p, k) { return '<img alt="' + esc(p.cap + ', ' + p.c) + '" data-src="' + esc(p.src) + '"' + (k === 0 ? ' src="' + esc(p.src) + '"' : '') + ' decoding="async">'; }).join('');
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      ss.playing = !reduce; setPlayIcon(); $('r-show-ctl').hidden = ss.list.length < 2; box.hidden = false; ssGo(0); ssTick();
+    }
+    function setPlayIcon() {
+      var b = $('ss-play'); b.setAttribute('aria-label', ss.playing ? 'Pause the slideshow' : 'Play the slideshow');
+      b.innerHTML = ss.playing ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6v12M15 6v12"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10-6.5z"/></svg>';
+    }
+    $('ss-prev').addEventListener('click', function () { ssGo(ss.i - 1); ssTick(); });
+    $('ss-next').addEventListener('click', function () { ssGo(ss.i + 1); ssTick(); });
+    $('ss-play').addEventListener('click', function () { ss.playing = !ss.playing; setPlayIcon(); ssTick(); });
+    var vpEl = $('r-show-vp'), sx = null;
+    vpEl.addEventListener('pointerdown', function (e) { sx = e.clientX; });
+    vpEl.addEventListener('pointerup', function (e) { if (sx === null) return; var d = e.clientX - sx; sx = null; if (Math.abs(d) > 40) { ssGo(ss.i + (d < 0 ? 1 : -1)); ssTick(); } });
+    $('r-show').addEventListener('mouseenter', function () { ss.hover = true; ssTick(); });
+    $('r-show').addEventListener('mouseleave', function () { ss.hover = false; ssTick(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) ssStop(); else if (!r.hidden) ssTick(); });
     function show(which) {
+      if (which !== 'r') ssStop();
       q.hidden = which !== 'q'; r.hidden = which !== 'r'; form.hidden = which !== 'form';
       var el = which === 'q' ? $('calc-h') : which === 'r' ? $('r-h') : form.querySelector('input'); if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
       (which === 'q' ? q : which === 'r' ? r : form).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -537,6 +618,7 @@
         var sn2 = seasonNote(x.k, c.month), note = sn2 ? sn2[0].charAt(0).toUpperCase() + sn2[0].slice(1) + '. ' + sn2[1] : '', bu = budget === null ? 0 : budget / FX[cur], fits = bu && x.lo <= bu ? (x.hi <= bu ? 'Fits your budget.' : 'Could fit your budget.') : '';
         return '<li><button type="button" class="calc-cmp-row" data-pick="' + x.k + '"><span><b>' + x.k + '</b>' + (note || fits ? '<small>' + [note, fits].filter(Boolean).join(' ') + '</small>' : '') + '</span><span class="p">' + cur$(x.lo) + ' to ' + cur$(x.hi).replace(cur + '\u00a0', '') + '</span></button></li>';
       }).join('');
+      loadPhotos(function () { ssBuild(c); });
       $('r-sample').hidden = !SAMPLE_MODE;
       var call = $('r-call'); if (BOOK_URL) { call.href = BOOK_URL; call.target = '_blank'; call.rel = 'noopener'; call.removeAttribute('data-show'); }
       $('r-wa').href = WA + '?text=' + encodeURIComponent('Hello Rafael, I used the trip calculator on your website. ' + summary(false));
