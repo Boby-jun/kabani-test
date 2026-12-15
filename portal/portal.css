@@ -920,6 +920,7 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .dbf > .field:nth-child(even) .ms-pop { left: auto; right: 0; }
 @container dbp (min-width: 420px) {
   .dbf, .db-panel .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dbf.wide-last > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   .dbf.c3 > :first-child { grid-column: 1 / -1; }
 }
 @container dbp (min-width: 560px) {

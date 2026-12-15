@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261214f">
+  <link rel="stylesheet" href="portal.css?v=20261215a">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -177,7 +177,7 @@
 
     /* ---------- one line, read view, edit form ---------- */
     function subline(r) {
-      if (r.category === 'guide') { var city = String(r.base || '').split(',')[0].trim(), cs = countriesOf(r); return [city ? 'Based in ' + city : '', cs.length ? 'covers ' + cs.join(', ') : ''].filter(Boolean).join(' · '); }
+      if (r.category === 'guide') { var city = String(r.base || '').split(',')[0].trim(), cs = countriesOf(r); return [r.company, city ? 'Based in ' + city : '', cs.length ? 'covers ' + cs.join(', ') : ''].filter(Boolean).join(' · '); }
       if (r.category === 'operator') { var oc = String(r.base || '').split(',')[0].trim(), ocs = countriesOf(r); return [oc ? 'Based in ' + oc : '', ocs.length ? 'operates in ' + ocs.join(', ') : ''].filter(Boolean).join(' · '); }
       if (r.category === 'hotel') return [r.location, r.country, r.tier].filter(Boolean).join(' · ');
       return [r.country, r.kind, r.type].filter(Boolean).join(' · ');
@@ -187,7 +187,7 @@
       var x = r.rate || {}, lo = num(x.low), hi = num(x.high), cur = x.cur || 'USD';
       var low = lo === '' ? '' : cur + ' ' + lo, high = hi === '' ? '' : cur + ' ' + hi;
       if (r.category === 'operator') { var oc2 = r.contract || {}; return dl([['Based in', r.base], ['Countries they operate in', countriesOf(r)], ['What they offer', r.offers || []], ['Languages', r.languages || []], ['Cars', r.fleet], ['Guides', r.guide_src], ['Currency', cur], ['Guide rate per day', money1(r, 'guide')], ['Car rate per day (up to 6 people)', money1(r, 'car')], ['Contract', ({ none: 'No contract yet', sent: 'Sent, waiting for signature', signed: 'Signed' })[oc2.status || 'none']], ['Signed on', dstr(oc2.signed)], ['Ends on', dstr(oc2.expires)], ['Notes', r.notes]].concat(contactPairs(r))); }
-      if (r.category === 'guide') { var c = r.contract || {}; return dl([['Based in', r.base], ['Countries they cover', countriesOf(r)], ['What they offer', r.offers || []], ['Languages', r.languages || []], ['Currency', (r.rate || {}).cur || 'USD'], ['Daily rate (drives the car himself)', money1(r, 'day')], ['Daily external rate (another driver needed)', money1(r, 'ext')], ['Car rate per day (up to 6 people)', money1(r, 'car')], ['Contract', ({ none: 'No contract yet', sent: 'Sent, waiting for signature', signed: 'Signed' })[c.status || 'none']], ['Signed on', dstr(c.signed)], ['Ends on', dstr(c.expires)], ['Notes', r.notes]].concat(contactPairs(r))) + (usedBy(r) ? '<p class="hint" style="margin:10px 0 0">Used in ' + usedBy(r) + (usedBy(r) === 1 ? ' cost' : ' costs') + ' on the Payments page.</p>' : ''); }
+      if (r.category === 'guide') { var c = r.contract || {}; return dl([['Company', r.company], ['Based in', r.base], ['Countries they cover', countriesOf(r)], ['What they offer', r.offers || []], ['Languages', r.languages || []], ['Currency', (r.rate || {}).cur || 'USD'], ['Daily rate (drives the car himself)', money1(r, 'day')], ['Daily external rate (another driver needed)', money1(r, 'ext')], ['Car rate per day (up to 6 people)', money1(r, 'car')], ['Contract', ({ none: 'No contract yet', sent: 'Sent, waiting for signature', signed: 'Signed' })[c.status || 'none']], ['Signed on', dstr(c.signed)], ['Ends on', dstr(c.expires)], ['Notes', r.notes]].concat(contactPairs(r))) + (usedBy(r) ? '<p class="hint" style="margin:10px 0 0">Used in ' + usedBy(r) + (usedBy(r) === 1 ? ' cost' : ' costs') + ' on the Payments page.</p>' : ''); }
       if (r.category === 'hotel') return dl([['Country', r.country], ['Location', r.location], ['Style', r.tier], ['Meals', r.meal], ['Price is', r.basis || 'per room per night'], ['Low season', low], ['High season', high], ['Where you read it', r.source], ['Date checked', dstr(r.checked)], ['Notes', r.notes]].concat(contactPairs(r)));
       return dl([['Country', r.country], ['Kind', r.kind], ['Fee type', r.type], ['Price is', r.basis || 'per person'], ['Low season', low], ['High season', high], ['Where you read it', r.source], ['Date checked', dstr(r.checked)], ['Notes', r.notes]].concat(contactPairs(r)));
     }
@@ -215,7 +215,7 @@
           g('', inp(x, 'name', 'Company name', r.name) + basef + cc + of + lg + sel(x, 'fleet', 'Cars', ['Own fleet of cars', 'Outsourced cars'], r.fleet, 'Choose')) +
           g('r4o', sel(x, 'guide_src', 'Guides', ['Own guides', 'Outsourced guides'], r.guide_src, 'Choose') + curUE(x, r) + numF(x, 'guide', 'Guide per day', rr.guide) + numF(x, 'car', 'Car per day', rr.car)) +
           '<p class="dbf-hint">Prices are in the currency they charge in. The car is priced per day for up to 6 people.</p>' :
-          g('', inp(x, 'first', 'First name', np[0]) + inp(x, 'last', 'Last name', np[1]) + basef + cc + of + lg) +
+          g('wide-last', inp(x, 'first', 'First name', np[0]) + inp(x, 'last', 'Last name', np[1]) + inp(x, 'company', 'Company name', r.company, ' placeholder="Optional"') + basef + cc + of + lg) +
           g('r4', curUE(x, r) + numF(x, 'day', 'Daily rate', rr.day) + numF(x, 'ext', 'External rate', rr.ext) + numF(x, 'car', 'Car per day', rr.car)) +
           '<p class="dbf-hint">Prices are in the currency they charge in. Daily rate: the guide drives the car. External rate: another driver is needed. Car per day: up to 6 people.</p>') +
           contract +
@@ -373,7 +373,7 @@
       var add = e.target.closest('[data-add]');
       if (add) {
         var kind = add.closest('.db-sec').getAttribute('data-kind'), id = uid(kind === 'guide' ? 'g' : 'i'), r;
-        if (kind === 'guide') { r = { id: id, category: 'guide', name: '', first: '', last: '', base: '', countries: [], offers: [], languages: [], rate: { cur: 'USD', day: '', ext: '', car: '' }, notes: '', contract: { status: 'none', signed: '', expires: '' } }; FIN.guides[id] = r; }
+        if (kind === 'guide') { r = { id: id, category: 'guide', name: '', first: '', last: '', company: '', base: '', countries: [], offers: [], languages: [], rate: { cur: 'USD', day: '', ext: '', car: '' }, notes: '', contract: { status: 'none', signed: '', expires: '' } }; FIN.guides[id] = r; }
         else if (kind === 'operator') { r = { id: id, category: 'operator', name: '', base: '', countries: [], offers: [], languages: [], fleet: '', guide_src: '', rate: { cur: 'USD', guide: '', car: '' }, contact: { name: '', role: '', whatsapp: '', phone: '', email: '' }, notes: '', contract: { status: 'none', signed: '', expires: '' } }; FIN.items[id] = r; }
         else { r = { id: id, category: kind, name: '', country: '', rate: { cur: 'USD', low: '', high: '' }, source: '', checked: '', notes: '' }; FIN.items[id] = r; }
         markDirty(kind, id); openSec[kind] = true; openItem[key(kind, id)] = true; editing[key(kind, id)] = true; render();
