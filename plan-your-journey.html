@@ -535,7 +535,7 @@
       var box = $('r-cmp'); box.hidden = !cmp;
       if (cmp) $('r-cmp-l').innerHTML = rows.map(function (x) {
         var sn2 = seasonNote(x.k, c.month), note = sn2 ? sn2[0].charAt(0).toUpperCase() + sn2[0].slice(1) + '. ' + sn2[1] : '', bu = budget === null ? 0 : budget / FX[cur], fits = bu && x.lo <= bu ? (x.hi <= bu ? 'Fits your budget.' : 'Could fit your budget.') : '';
-        return '<li><button type="button" class="calc-cmp-row" data-pick="' + x.k + '"><span><b>' + x.k + '</b>' + (note || fits ? '<small>' + [note, fits ? 'Within your budget.' : ''].filter(Boolean).join(' ') + '</small>' : '') + '</span><span class="p">' + cur$(x.lo) + ' to ' + cur$(x.hi).replace(cur + '\u00a0', '') + '</span></button></li>';
+        return '<li><button type="button" class="calc-cmp-row" data-pick="' + x.k + '"><span><b>' + x.k + '</b>' + (note || fits ? '<small>' + [note, fits].filter(Boolean).join(' ') + '</small>' : '') + '</span><span class="p">' + cur$(x.lo) + ' to ' + cur$(x.hi).replace(cur + '\u00a0', '') + '</span></button></li>';
       }).join('');
       $('r-sample').hidden = !SAMPLE_MODE;
       var call = $('r-call'); if (BOOK_URL) { call.href = BOOK_URL; call.target = '_blank'; call.rel = 'noopener'; call.removeAttribute('data-show'); }
