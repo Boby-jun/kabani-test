@@ -224,7 +224,24 @@
     .calc-step button { width: 46px; height: 44px; border: 0; background: none; font: 600 20px/1 'Space Grotesk', sans-serif; color: var(--dark); cursor: pointer; border-radius: 8px; }
     .calc-step output { flex: 1; text-align: center; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
     .calc-step button:focus-visible { outline: 3px solid var(--ochre); outline-offset: -3px; }
-    .calc-budget { display: grid; grid-template-columns: 1fr 1.2fr; gap: 12px; }
+    .lbl-note { font-weight: 400; letter-spacing: normal; text-transform: none; font-size: 12px; color: var(--muted-text); margin-left: 4px; }
+    .calc-slider { display: flex; flex-direction: column; gap: 6px; }
+    .calc-slider output { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted-text); min-height: 22px; }
+    .calc-slider output.set { color: var(--tan-text); }
+    .calc-slider input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; margin: 0; cursor: pointer; }
+    .calc-slider input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--green) var(--fill, 0%), var(--cream-dark) var(--fill, 0%)); }
+    .calc-slider input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--cream-dark); }
+    .calc-slider input[type=range]::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--green); }
+    .calc-slider input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: var(--off-white); border: 2px solid var(--dark); box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+    .calc-slider input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--off-white); border: 2px solid var(--dark); }
+    .calc-slider input[type=range]:not(.touched)::-webkit-slider-thumb { background: var(--cream); border-style: dashed; }
+    .calc-slider input[type=range]:focus-visible { outline: 3px solid var(--ochre); outline-offset: 2px; border-radius: 8px; }
+    .calc-ticks { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted-text); margin-top: -8px; }
+    .calc-clear[hidden] { display: none; }
+    .calc-clear { align-self: flex-start; background: none; border: 0; padding: 6px 0; font: 600 12.5px/1.2 'Space Grotesk', sans-serif; color: var(--tan-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .calc-flights { font-size: 13.5px; line-height: 1.55; }
+    .calc-flights a { color: var(--tan-text); font-weight: 600; text-underline-offset: 3px; }
     .calc-skip, .calc-back { align-self: flex-start; background: none; border: 0; padding: 6px 0; font: 600 12.5px/1.2 'Space Grotesk', sans-serif; color: var(--tan-text); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
     .calc-err { display: none; font-size: 12.5px; color: #B04040; }
     .calc-sample { align-self: flex-start; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; background: var(--ochre); color: var(--dark); border: 1.5px solid var(--dark); border-radius: 999px; padding: 4px 12px; }
@@ -244,8 +261,8 @@
     a.submit { text-decoration: none; text-align: center; }
     .form-sum { border-left: 4px solid var(--tan); padding: 2px 0 2px 14px; font-size: 13px; line-height: 1.5; }
     .form-sum b { font-weight: 600; }
-    @media (max-width: 768px) { .calc-step output, .calc-budget input, .calc-budget select { font-size: 16px; } }
-    @media (max-width: 560px) { .calc-budget, .calc-cta { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) { .calc-step output { font-size: 16px; } #calc-from { font-size: 16px; } }
+    @media (max-width: 560px) { .calc-cta { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -300,7 +317,10 @@
             <select id="calc-month"><option value="">Not sure yet</option><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select>
           </div>
         </div>
-        <div class="row">
+        <div class="field"><label for="calc-from">Flying from <small class="lbl-note">(optional, to help you check flights)</small></label>
+          <input id="calc-from" type="text" autocomplete="off" placeholder="e.g. Geneva" maxlength="60">
+        </div>
+                <div class="row">
           <div class="field"><span class="lbl" id="l-n">Travellers</span>
             <div class="calc-step" role="group" aria-labelledby="l-n"><button type="button" data-step="n" data-d="-1" aria-label="Fewer travellers">&minus;</button><output id="v-n" aria-live="polite">2</output><button type="button" data-step="n" data-d="1" aria-label="More travellers">+</button></div>
           </div>
@@ -315,21 +335,23 @@
             <label class="calc-opt"><input type="radio" name="calc_style" value="premium"><span>Premium</span></label>
           </div>
         </div>
-        <div class="field"><span class="lbl" id="l-e">Experience</span>
-          <div class="calc-opts" role="radiogroup" aria-labelledby="l-e">
-            <label class="calc-opt"><input type="radio" name="calc_exp" value="Wildlife Safari" checked><span>Wildlife</span></label>
-            <label class="calc-opt"><input type="radio" name="calc_exp" value="Adventure Safari"><span>Adventure</span></label>
-            <label class="calc-opt"><input type="radio" name="calc_exp" value="Agro-Tourism Safari"><span>Agro-tourism</span></label>
-            <label class="calc-opt"><input type="radio" name="calc_exp" value="Not sure yet"><span>Not sure yet</span></label>
+        <div class="field"><span class="lbl" id="l-e">Experience <small class="lbl-note">(choose as many as you like)</small></span>
+          <div class="calc-opts" role="group" aria-labelledby="l-e">
+            <label class="calc-opt"><input type="checkbox" name="calc_exp" value="Wildlife Safari"><span>Wildlife</span></label>
+            <label class="calc-opt"><input type="checkbox" name="calc_exp" value="Adventure Safari"><span>Adventure</span></label>
+            <label class="calc-opt"><input type="checkbox" name="calc_exp" value="Agro-Tourism Safari"><span>Agro-tourism</span></label>
+            <label class="calc-opt"><input type="checkbox" name="calc_exp" value="Beach and Coast"><span>Beach and coast</span></label>
+            <label class="calc-opt"><input type="checkbox" name="calc_exp" value="Not sure yet" checked><span>Not sure yet</span></label>
           </div>
         </div>
-        <div class="field"><span class="lbl" id="l-b">Your budget, if you have one (optional)</span>
-          <div class="calc-budget" role="group" aria-labelledby="l-b">
-            <input id="calc-budget" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 5000" aria-label="Budget amount" />
-            <select id="calc-basis" aria-label="What the budget covers"><option value="total">for the whole trip</option><option value="pppd">per person, per day</option></select>
+        <div class="field"><span class="lbl" id="l-b">Your budget per person, if you have one <small class="lbl-note">(optional)</small></span>
+          <div class="calc-slider" role="group" aria-labelledby="l-b">
+            <output id="calc-bv" for="calc-budget" aria-live="polite">No budget set. Move the bar to add one.</output>
+            <input id="calc-budget" type="range" min="500" max="20000" step="250" value="2000" aria-label="Budget per person" />
+            <div class="calc-ticks" aria-hidden="true"><span id="calc-min">500</span><span id="calc-max">20,000</span></div>
+            <button type="button" class="calc-clear" id="calc-clear" hidden>Remove my budget</button>
           </div>
         </div>
-        <p class="calc-err" id="calc-err" role="alert">Please check the budget: numbers only, for example 5000.</p>
         <button type="button" class="submit" id="calc-go">Show my price range<svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></button>
         <button type="button" class="calc-skip" data-show="form">Prefer to just write to me? Skip to the form</button>
       </section>
@@ -339,6 +361,7 @@
         <div class="calc-joke" id="r-joke" hidden><b>A word from me</b><p id="r-joke-t"></p></div>
         <div class="calc-range"><strong id="r-pp"></strong><span>per person</span></div>
         <p class="calc-total" id="r-total"></p>
+        <p class="calc-flights" id="r-fl"></p>
         <p class="calc-incl" id="r-incl">Includes your guide and 4x4 vehicle, lodges (two people sharing a room), park fees and most meals. Not included: international flights, visas, travel insurance and tips. This is a first estimate to help you plan, not a quote: I confirm the exact price once we have spoken.</p>
         <div class="calc-cta">
           <a class="submit wide" id="r-send" href="#" data-show="form">Send me this plan<svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></a>
@@ -364,6 +387,7 @@
               <option>Wildlife Safari</option>
               <option>Adventure Safari</option>
               <option>Agro-Tourism Safari</option>
+              <option>Beach and Coast</option>
               <option>Not sure yet</option>
             </select>
           </div>
@@ -399,7 +423,7 @@
     var COUNTRY = { Kenya: 1, Tanzania: 1.15, Uganda: 0.95, Rwanda: 1.25, Burundi: 0.8, Mozambique: 1, Ethiopia: 0.8, Botswana: 1.6, Namibia: 1.1, 'South Africa': 1.05 };
     var VEHICLE = [300, 360], PARKS = [55, 95], MEALS = [30, 40];        // USD: vehicle+guide per day (6 people), per person per day
     var LODGE = { essential: [85, 130], comfortable: [150, 250], premium: [330, 600] };   // USD per person per night, sharing
-    var EXP = { 'Wildlife Safari': 1, 'Adventure Safari': 1.08, 'Agro-Tourism Safari': 0.95, 'Not sure yet': 1 };
+    var EXP = { 'Wildlife Safari': 1, 'Adventure Safari': 1.08, 'Agro-Tourism Safari': 0.95, 'Beach and Coast': 1.12, 'Not sure yet': 1 };
     // Fun comparisons, rough figures (USD). DRAFT: Rafael to approve.
     var ITEMS = [
       { usd: 6,   one: 'cup of Kenyan coffee in a Geneva cafe', many: 'cups of Kenyan coffee in a Geneva cafe', punch: 'A lot of coffee, and a very short safari.' },
@@ -411,6 +435,7 @@
     var $ = function (id) { return document.getElementById(id); };
     var q = $('calc-q'), r = $('calc-r'), form = $('contact-form');
     function val(name) { var e = document.querySelector('input[name="' + name + '"]:checked'); return e ? e.value : ''; }
+    function vals(name) { return [].map.call(document.querySelectorAll('input[name="' + name + '"]:checked'), function (e) { return e.value; }); }
     function money(usd, cur) { var v = usd * FX[cur]; return cur + ' ' + (Math.round(v / 50) * 50).toLocaleString('en-US'); }
     function seasonHigh(m) { return HIGH_MONTHS.indexOf(m) >= 0; }
     function perPerson(c) {            // cost USD per person for the whole trip, before margin
@@ -419,10 +444,12 @@
       var cars = Math.ceil(c.n / 6), nights = Math.max(1, c.d - 1);
       var lodge = at(LODGE[c.style]) * (c.n === 1 ? 1.5 : 1) * nights;
       var perDay = (at(VEHICLE) * cars / c.n) + at(PARKS) + at(MEALS);
-      return (lodge + perDay * c.d) * m * EXP[c.exp] * (1 + MARGIN);
+      var ex = c.exp.reduce(function (a, k) { return a + EXP[k]; }, 0) / c.exp.length;
+      return (lodge + perDay * c.d) * m * ex * (1 + MARGIN);
     }
     function range(c) { var p = perPerson(c); return { lo: p * LOW, hi: p * HIGH }; }
     function fmt(n) { return n.toLocaleString('en-US'); }
+    function esc(t) { return String(t).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
     function jokeFor(c, rg, budgetUsd) {
       var totLo = rg.lo * c.n, totHi = rg.hi * c.n, ratio = budgetUsd / totLo;
       if (budgetUsd / totHi >= 2.5) return { t: 'That is a generous budget. At this level the question stops being "can we?" and becomes "where do we put the extras?". Let’s talk: I would love to design something special for you.' };
@@ -441,21 +468,19 @@
     }
     function summary(call) {
       if (!last) return '';
-      var c = last.c, s = [c.country || 'Country not decided', c.month ? last.monthName : 'month not decided', c.d + ' days', c.n + (c.n === 1 ? ' traveller' : ' travellers'), c.style, c.exp].join(', ');
+      var c = last.c, s = [c.country || 'Country not decided', c.month ? last.monthName : 'month not decided', c.d + ' days', c.n + (c.n === 1 ? ' traveller' : ' travellers'), c.style, c.exp.join(' + ')].concat(c.from ? ['flying from ' + c.from] : []).join(', ');
       return 'Estimate: ' + s + '. Range: ' + last.totTxt + ' in total (' + last.ppTxt + ' per person).' + (last.budgetTxt ? ' My budget: ' + last.budgetTxt + '.' : '') + (call ? ' I would like a call.' : '');
     }
     function toForm(call) {
       var box = $('form-sum'), hid = $('estimate_summary'), cc = $('call_requested');
       if (last) { box.hidden = false; box.innerHTML = '<b>Your estimate</b><br>' + summary(call).replace('Estimate: ', ''); hid.value = summary(call); }
       cc.value = call ? 'yes' : '';
-      var sel = $('experience_type'); if (last && sel) sel.value = last.c.exp;
+      var sel = $('experience_type'); if (last && sel) { var ev = last.c.exp.join(' + '), ex = [].filter.call(sel.options, function (o) { return o.text === ev; })[0]; if (!ex) { ex = new Option(ev, ev); sel.add(ex); } sel.value = ex.value; }
       show('form');
     }
     function go() {
-      var err = $('calc-err'); err.style.display = 'none';
-      var cur = val('calc_cur') || 'CHF', raw = $('calc-budget').value.replace(/[\s'’,._]/g, ''), budget = null;
-      if (raw) { if (!/^\d{1,9}$/.test(raw)) { err.style.display = 'block'; return; } budget = +raw; }
-      var c = { n: st.n, d: st.d, country: $('calc-country').value, month: +$('calc-month').value || 0, style: val('calc_style') || 'comfortable', exp: val('calc_exp') || 'Wildlife Safari' };
+            var cur = val('calc_cur') || 'CHF', budget = $('calc-budget').classList.contains('touched') ? +$('calc-budget').value : null;
+      var c = { n: st.n, d: st.d, country: $('calc-country').value, month: +$('calc-month').value || 0, style: val('calc_style') || 'comfortable', exp: vals('calc_exp').length ? vals('calc_exp') : ['Not sure yet'], from: $('calc-from').value.trim() };
       var rg = range(c), cur$ = function (usd) { return money(usd, cur); };
       var totLo = rg.lo * c.n, totHi = rg.hi * c.n;
       var months = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -465,10 +490,13 @@
       $('r-sub').textContent = [c.country || 'Country open', c.month ? months[c.month] : 'month open', c.d + ' days', c.style].join(' · ') + (c.month && c.country ? (seasonHigh(c.month) ? ' · high season' : ' · low season') : '');
       var j = $('r-joke');
       if (budget !== null && budget > 0) {
-        var basis = $('calc-basis').value, totalBudget = basis === 'pppd' ? budget * c.n * c.d : budget, budgetUsd = totalBudget / FX[cur];
-        last.budgetTxt = cur + '\u00a0' + fmt(totalBudget) + (basis === 'pppd' ? ' (' + cur + '\u00a0' + fmt(budget) + ' per person per day)' : ' in total');
+        var totalBudget = budget * c.n, budgetUsd = totalBudget / FX[cur];
+        last.budgetTxt = cur + '\u00a0' + fmt(budget) + ' per person' + (c.n > 1 ? ' (' + cur + '\u00a0' + fmt(totalBudget) + ' for ' + c.n + ')' : '');
         $('r-joke-t').textContent = jokeFor(c, rg, budgetUsd).t; j.hidden = false;
       } else j.hidden = true;
+      var now = new Date(), yr = now.getFullYear() + (c.month && c.month < now.getMonth() + 1 ? 1 : 0),
+        fq = 'Flights to ' + (c.country || 'East Africa') + (c.from ? ' from ' + c.from : '') + (c.month ? ' in ' + months[c.month] + ' ' + yr : '');
+      $('r-fl').innerHTML = 'International flights are not included. <a href="https://www.google.com/travel/flights?q=' + encodeURIComponent(fq) + '" target="_blank" rel="noopener">Check flight prices' + (c.from ? ' from ' + esc(c.from) : '') + ' on Google Flights<span class="sr-only"> (opens in a new tab)</span> &#8599;</a>';
       $('r-sample').hidden = !SAMPLE_MODE;
       var call = $('r-call'); if (BOOK_URL) { call.href = BOOK_URL; call.target = '_blank'; call.rel = 'noopener'; call.removeAttribute('data-show'); }
       $('r-wa').href = WA + '?text=' + encodeURIComponent('Hello Rafael, I used the trip calculator on your website. ' + summary(false));
@@ -481,7 +509,27 @@
       if (s) { e.preventDefault(); var w = s.getAttribute('data-show'); if (w === 'form') toForm(!!s.getAttribute('data-call')); else show(w); }
     });
     $('calc-go').addEventListener('click', go);
-    $('calc-budget').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+    var bs = $('calc-budget'), bv = $('calc-bv'), bc = $('calc-clear');
+    function paintBudget() {
+      var min = +bs.min, max = +bs.max; bs.style.setProperty('--fill', ((+bs.value - min) / (max - min) * 100) + '%');
+      var cur = val('calc_cur') || 'CHF';
+      if (bs.classList.contains('touched')) { bv.textContent = cur + '\u00a0' + fmt(+bs.value) + ' per person'; bv.classList.add('set'); bc.hidden = false; }
+      else { bv.textContent = 'No budget set. Move the bar to add one.'; bv.classList.remove('set'); bc.hidden = true; }
+      $('calc-min').textContent = fmt(min); $('calc-max').textContent = fmt(max);
+    }
+    bs.addEventListener('input', function () { bs.classList.add('touched'); paintBudget(); });
+    bc.addEventListener('click', function () { bs.classList.remove('touched'); bs.value = 2000; paintBudget(); bs.focus(); });
+    [].forEach.call(document.querySelectorAll('input[name="calc_cur"]'), function (i) { i.addEventListener('change', paintBudget); });
+    paintBudget();
+    // Experience: "Not sure yet" and the specific choices exclude each other
+    [].forEach.call(document.querySelectorAll('input[name="calc_exp"]'), function (i) {
+      i.addEventListener('change', function () {
+        var all = [].slice.call(document.querySelectorAll('input[name="calc_exp"]')), ns = all[all.length - 1];
+        if (i === ns && ns.checked) all.forEach(function (o) { if (o !== ns) o.checked = false; });
+        else if (i.checked) ns.checked = false;
+        if (!all.some(function (o) { return o.checked; })) ns.checked = true;
+      });
+    });
     var back = document.createElement('button'); back.type = 'button'; back.className = 'calc-back'; back.textContent = '← Back to the estimate'; 
     form.insertBefore(back, form.firstChild); back.addEventListener('click', function () { show(last ? 'r' : 'q'); });
     form.addEventListener('submit', function () { /* keep estimate fields; reset happens after a successful send */ }, true);
