@@ -449,7 +449,7 @@
     var OPEN = ['Kenya', 'Tanzania', 'Uganda', 'Rwanda', 'Burundi', 'Mozambique', 'Namibia'];   // countries open for journeys on the website
     function seasonNote(country, m) {
       if (!country || !m || !GREEN[country]) return '';
-      return GREEN[country].indexOf(m) >= 0 ? 'Green season: lush landscapes and fewer visitors, with the odd shower.' : 'Dry season: the classic time for clear wildlife viewing.';
+      return GREEN[country].indexOf(m) >= 0 ? ['green season', 'Lush landscapes and fewer visitors, with the odd shower.'] : ['dry season', 'The classic time for clear wildlife viewing.'];
     }
     // Fun comparisons, rough figures (USD). DRAFT: Rafael to approve.
     var ITEMS = [
@@ -531,11 +531,11 @@
         fq = 'Flights to ' + (c.country || 'East Africa') + (c.from ? ' from ' + c.from : '') + (c.month ? ' in ' + months[c.month] + ' ' + yr : '');
       $('r-fl').innerHTML = 'International flights are not included. <a href="https://www.google.com/travel/flights?q=' + encodeURIComponent(fq) + '" target="_blank" rel="noopener">Check flight prices' + (c.from ? ' from ' + esc(c.from) : '') + ' on Google Flights<span class="sr-only"> (opens in a new tab)</span> &#8599;</a>';
       var se = $('r-season'), sn = seasonNote(c.country, c.month);
-      se.hidden = !sn; se.textContent = sn ? months[c.month] + ' in ' + c.country + ': ' + sn.charAt(0).toLowerCase() + sn.slice(1) : '';
+      se.hidden = !sn; se.textContent = sn ? months[c.month] + ' in ' + c.country + ' is ' + sn[0] + '. ' + sn[1] : '';
       var box = $('r-cmp'); box.hidden = !cmp;
       if (cmp) $('r-cmp-l').innerHTML = rows.map(function (x) {
-        var note = seasonNote(x.k, c.month), fits = budget !== null && x.lo <= budget / FX[cur];
-        return '<li><button type="button" class="calc-cmp-row" data-pick="' + x.k + '"><span><b>' + x.k + '</b>' + (note || fits ? '<small>' + [note, fits ? 'Within your budget.' : ''].filter(Boolean).join(' ') + '</small>' : '') + '</span><span class="p">' + cur$(x.lo) + ' to ' + cur$(x.hi).replace(cur + ' ', '') + '</span></button></li>';
+        var sn2 = seasonNote(x.k, c.month), note = sn2 ? sn2[0].charAt(0).toUpperCase() + sn2[0].slice(1) + '. ' + sn2[1] : '', bu = budget === null ? 0 : budget / FX[cur], fits = bu && x.lo <= bu ? (x.hi <= bu ? 'Fits your budget.' : 'Could fit your budget.') : '';
+        return '<li><button type="button" class="calc-cmp-row" data-pick="' + x.k + '"><span><b>' + x.k + '</b>' + (note || fits ? '<small>' + [note, fits ? 'Within your budget.' : ''].filter(Boolean).join(' ') + '</small>' : '') + '</span><span class="p">' + cur$(x.lo) + ' to ' + cur$(x.hi).replace(cur + '\u00a0', '') + '</span></button></li>';
       }).join('');
       $('r-sample').hidden = !SAMPLE_MODE;
       var call = $('r-call'); if (BOOK_URL) { call.href = BOOK_URL; call.target = '_blank'; call.rel = 'noopener'; call.removeAttribute('data-show'); }
