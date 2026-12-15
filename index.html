@@ -658,6 +658,9 @@
     }
     .service-card:nth-child(3n+2) .service-number { background: var(--green); }
     .service-card:nth-child(3n+3) .service-number { background: var(--ochre); color: var(--dark); }
+    .service-card:nth-child(4) .service-number { background: var(--navy-dark); color: var(--white); }
+    @media (min-width: 700px) { .services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1280px) { .services-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; } }
     .service-title { font-size: 24px; letter-spacing: -0.01em; line-height: 1.15; }
     .service-sub { color: var(--tan); }
     .service-body { color: #4D4034; line-height: 1.65; }
@@ -955,7 +958,7 @@
   <section id="services">
     <div class="section-inner">
       <p class="section-eyebrow">Our Experiences</p>
-      <h2 class="section-title">Three Ways to<br><em>Discover Africa</em></h2>
+      <h2 class="section-title">Four Ways to<br><em>Discover Africa</em></h2>
       <div class="services-grid">
 
         <!-- 01 Wildlife -->
@@ -1055,6 +1058,40 @@
               </div>
             </div>
             <button class="view-photos-btn" onclick="openGallery('adventure')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="9.8" r="1.7"/><path d="M4 17.5l4.6-4.3 3.2 2.8 3.2-3 5 4.5"/></svg>
+              View Photos
+            </button>
+          </div>
+        </div>
+
+        <!-- 04 Coastline -->
+        <div class="service-card">
+          <div class="service-card-photo">
+            <img id="img-coastline" src="images/site/coastline-safaris-900.jpg" srcset="images/site/coastline-safaris-900.jpg 900w, images/site/coastline-safaris-1500.jpg 1500w" sizes="(max-width: 768px) 92vw, (max-width: 1280px) 45vw, 300px" width="1500" height="993" alt="Turquoise water and wooden boats on the Tanzanian coast" loading="lazy" decoding="async" style="display:block;">
+          </div>
+          <div class="service-number">04 — Coastline</div>
+          <h3 class="service-title">Coastline Safaris</h3>
+          <p class="service-sub">Beaches · Dhows · Swahili Coast</p>
+          <p class="service-body">
+            For those who want the journey to meet the sea. White sand, turquoise lagoons, sailing dhows and the old stone lanes of the Swahili coast — rest after the wild interior, or make the coast the whole story.
+          </p>
+          <div class="service-tags">
+            <span class="service-tag">Beach Stays</span>
+            <span class="service-tag">Dhow Sailing</span>
+            <span class="service-tag">Stone Town</span>
+            <span class="service-tag">Kitesurfing</span>
+          </div>
+          <div class="service-card-actions">
+            <div class="dest-popup-wrap">
+              <button class="dest-popup-btn" onclick="togglePopup(this)">Destinations</button>
+              <div class="dest-popup">
+                <p>Available in</p>
+                <ul>
+                  <li>Kenya</li><li>Tanzania</li><li>Mozambique</li>
+                </ul>
+              </div>
+            </div>
+            <button class="view-photos-btn" onclick="openGallery('coastline')">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="9.8" r="1.7"/><path d="M4 17.5l4.6-4.3 3.2 2.8 3.2-3 5 4.5"/></svg>
               View Photos
             </button>
@@ -1589,6 +1626,19 @@
         photos: [
           { src: 'images/adventure/gallery-adventure-forest.jpg', caption: 'Lost in the forest — rainforest trekking, East Africa' },
           { src: 'images/adventure/gallery-adventure-walk.jpg',   caption: 'Walk the talk — on the trail, Kenya' },
+        ]
+      },
+      coastline: {
+        label: 'Coastline Safaris',
+        photos: [
+          { src: 'images/coastline/gallery-coastline-wooden-boats.jpg',       caption: 'Wooden boats on the turquoise water, Tanzania' },
+          { src: 'images/coastline/gallery-coastline-lagoon-kitesurfers.jpg', caption: 'Turquoise lagoon and kitesurfers, Tanzania' },
+          { src: 'images/coastline/gallery-coastline-stone-town.jpg',         caption: 'A cyclist in the lanes of Stone Town, Zanzibar, Tanzania' },
+          { src: 'images/coastline/gallery-coastline-dhow-on-sand.jpg',       caption: 'A dhow resting on the white sand, Tanzania' },
+          { src: 'images/coastline/gallery-coastline-fisherman.jpg',          caption: "A fisherman at the water's edge, Tanzania" },
+          { src: 'images/coastline/gallery-coastline-beach-shade.jpg',        caption: 'Shade and white sand under the trees, Tanzania' },
+          { src: 'images/coastline/gallery-coastline-ocean-frame.jpg',        caption: 'A framed view of the Indian Ocean, Tanzania' },
+          { src: 'images/coastline/gallery-coastline-dancing-trees.jpg',      caption: 'Dancing trees: palms against the sky, Tanzania' },
         ]
       }
     };
