@@ -22,7 +22,7 @@
       t.price = price; t.payments = pays; t.guide = guide; t.days = days; t.countries = 1;
       return t;
     }
-    var g1 = { name: 'Kofi Mensah', base: 'Kampala, Uganda', bio: 'Sample guide for the demo. Twelve years tracking gorillas.', languages: ['English', 'French'] };
+    var g1 = { name: 'Kofi Mensah', base: 'Kampala, Uganda', bio: 'Sample guide for the demo. Twelve years tracking gorillas.', languages: ['English', 'French'], whatsapp: '+256 700 000 000', email: 'kofi@example.com', share: true };
     var g2 = { name: 'Amina Wekesa', base: 'Nairobi, Kenya', bio: 'Sample guide for the demo.', languages: ['English', 'Swahili'] };
     var d = function (p, ti, de, st) { return { place: p, title: ti, desc: de, stay: st, meals: 'Breakfast, lunch, dinner' }; };
     var trips = [

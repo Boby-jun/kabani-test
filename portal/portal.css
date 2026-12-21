@@ -936,3 +936,12 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 }
 /* the hidden native <select> behind each custom pop-up must stay 1px, or it stretches the page sideways */
 .field select.cs-native { width: 1px; min-height: 1px; height: 1px; padding: 0; border: 0; }
+
+/* contact your tour guide */
+.guide-note { margin-top: 36px; border-color: var(--green-dark); }
+.guide-note + .attn { margin-top: 20px; }
+.guide-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.guide-actions .btn svg { width: 20px; height: 20px; margin-right: 8px; vertical-align: -4px; }
+.guide-contact { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.guide-contact p { margin: 4px 0 0; font-size: 16px; }
+.guide-contact b { display: inline-block; min-width: 84px; font-weight: 600; }

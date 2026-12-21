@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261207f">
+  <link rel="stylesheet" href="portal.css?v=20261221a">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -84,6 +84,20 @@
           </div>
           <div class="field"><label for="f-sub">One-line summary</label><input id="f-sub"></div>
           <p class="hint" style="margin-top:0">Clients sign in only with a one-time code sent to their email address. They see only the trip whose email address matches. The phone number is for you to reach them and is not used to sign in.</p>
+        </div>
+      </section>
+
+      <section id="guide-sec">
+        <div class="sec-head"><h2>Tour guide</h2><p class="lede">The guide the client sees on their trip page. Fill in the guide's contact details and tick the box when you are ready for the client to contact the guide directly. The client then sees "You can now contact your tour guide".</p></div>
+        <div class="card">
+          <div class="form-grid">
+            <div class="field"><label for="g-name">Guide name</label><input id="g-name" autocomplete="off"></div>
+            <div class="field"><label for="g-base">Based in</label><input id="g-base" autocomplete="off" placeholder="Nairobi, Kenya"></div>
+            <div class="field"><label for="g-wa">Guide's WhatsApp</label><input id="g-wa" type="tel" inputmode="tel" autocomplete="off" placeholder="+254 712 345 678"></div>
+            <div class="field"><label for="g-mail">Guide's email</label><input id="g-mail" type="email" inputmode="email" autocomplete="off"></div>
+          </div>
+          <label class="check"><input type="checkbox" id="g-share"> Show the guide's contact details to the client</label>
+          <p class="hint" id="g-hint"></p>
         </div>
       </section>
 
@@ -199,7 +213,7 @@
 
   <script src="vendor/supabase.js"></script>
   <script src="config.js?v=20261117a"></script>
-  <script src="i18n.js?v=20261124a"></script>
+  <script src="i18n.js?v=20261221a"></script>
   <script src="portal.js?v=20261207c"></script>
   <script>
   portalStart('admin').then(function () {
@@ -309,7 +323,20 @@
 
     /* ---------- client and trip fields ---------- */
     var map = { 'f-client': 'clientName', 'f-first': 'firstName', 'f-email': 'email', 'f-title': 'title', 'f-start': 'start', 'f-sub': 'subtitle' };
+    function fillGuide() {
+      var g = trip.guide || {};
+      $('g-name').value = g.name || ''; $('g-base').value = g.base || ''; $('g-wa').value = g.whatsapp || ''; $('g-mail').value = g.email || ''; $('g-share').checked = !!g.share; guideHint();
+    }
+    function guideHint() {
+      var g = trip.guide || {}, has = g.whatsapp || g.email;
+      $('g-hint').textContent = g.share ? (has ? 'The client can see these contact details and the notice "You can now contact your tour guide".' : 'Ticked, but nothing is shown until you add a WhatsApp number or an email.') : 'The client does not see the guide\'s contact details yet.';
+    }
+    [['g-name', 'name'], ['g-base', 'base'], ['g-wa', 'whatsapp'], ['g-mail', 'email']].forEach(function (p) {
+      $(p[0]).addEventListener('input', function () { trip.guide = trip.guide || {}; trip.guide[p[1]] = this.value; guideHint(); mark(); });
+    });
+    $('g-share').addEventListener('change', function () { trip.guide = trip.guide || {}; trip.guide.share = this.checked; guideHint(); mark(); });
     function fillFields() {
+      fillGuide();
       Object.keys(map).forEach(function (id) { $(id).value = trip[map[id]] || ''; });
       $('f-phone').value = trip.phone || ''; $('f-price').value = trip.price;
       $('f-finaldays').value = finalDays(trip); $('f-warndays').value = finalWarn(trip);
