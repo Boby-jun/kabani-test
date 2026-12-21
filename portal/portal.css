@@ -753,6 +753,7 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .kpi.key small { color: #D5DDE2; }
 .kpi.key.neg b { color: #FFB4A8; }
 .card + .card { margin-top: 28px; }
+.contact > .card + .card { margin-top: 0; }
 .h-sm { font-size: 22px; margin: 0 0 14px; }
 .h-sm small { font-size: 14px; font-weight: 400; color: var(--muted); margin-left: 8px; }
 .cost2 { padding: 20px 0 14px; border-top: 2px solid var(--dark); }
