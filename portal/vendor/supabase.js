@@ -36,7 +36,7 @@
         [d('Nairobi', 'Day 1: Arrival', 'Welcome dinner and briefing.', 'Sample Hotel'), d('Maasai Mara', 'Day 2: Game drive', 'Dawn game drive across the plains.', 'Sample Tented Camp')]),
       trip('Lukas Meier', 'lukas@example.com', 'Rwanda chimps', 330, 5100, [
         { id: 1, amount: 1500, date: iso(20), note: 'Down payment', paid: false },
-        { id: 2, amount: 3600, date: iso(300), note: 'Final balance', paid: false }], g1,
+        { id: 2, amount: 3600, date: iso(300), note: 'Final balance', paid: false }], Object.assign({}, g1, { share: false }),
         [d('Kigali', 'Day 1: Arrival', 'City tour and dinner.', 'Sample Hotel')])
     ];
     trips[0].updates = [3, 9, 20].map(function (n, i) { return { id: 'u-' + i, date: new Date(Date.now() - n * 86400000).toISOString(), text: ['Payment received: Down payment.', 'Day 2 (Bwindi) was updated.', 'Confirmed: Sample Forest Camp.'][i] }; });
@@ -47,7 +47,7 @@
     return {
       admins: [{ email: 'demo@example.com' }],
       trips: rows,
-      trip_progress: [{ trip_id: 'indre-demo', state: { __info: { at: new Date().toISOString(), diet: 'Vegetarian', allergies: 'None', languages: 'English, French', interests: 'Gorillas and birds', occasion: '', notes: '' }, __gt: { k1: true } } }],
+      trip_progress: [{ trip_id: 'indre-demo', state: { __info: { at: new Date().toISOString(), diet: 'Vegetarian', allergies: 'None', languages: 'English, French', interests: 'Gorillas and birds', occasion: '', notes: 'Slow mornings if possible, and a quiet lodge room for the first night.', arrival: 'Kenya Airways KQ 412, 1 March, arriving 08:40', departure: 'Brussels Airlines SN 462, 2 March, leaving 22:15', needs: 'Step-free access to the lodge room', whatsapp: '+41 79 000 00 00' }, __gt: { k1: true } } }],
       guides: [{ id: 'g-1', data: { name: 'Kofi Mensah', first: 'Kofi', last: 'Mensah', company: 'Mensah Safaris Ltd', base: 'Kampala, Uganda', countries: ['Uganda', 'Tanzania', 'Kenya'], offers: ['Wildlife safari', 'Gorilla trekking', 'Chimpanzee trekking'], languages: ['English', 'French', 'Luganda', 'Swahili'], contact: { cc: '+256', ccn: 'Uganda', whatsapp: '700 000 000', email: 'kofi@example.com', instagram: 'instagram.com/sample_guide' }, rate: { cur: 'EUR', day: 150, ext: 190, car: 120 }, contract: { status: 'none', signed: '', expires: '' }, notes: '' } }, { id: 'g-2', data: { name: 'Amina Wekesa', first: 'Amina', last: 'Wekesa', base: 'Nairobi, Kenya', countries: ['Kenya', 'Tanzania'], offers: ['Wildlife safari', 'Photography safari', 'Adventure safari'], languages: ['English', 'Swahili'], contact: { cc: '+254', ccn: 'Kenya', whatsapp: '712 000 000', email: 'amina@example.com', instagram: '' }, rate: { cur: 'USD', day: 140, ext: 175, car: 130 }, contract: { status: 'none', signed: '', expires: '' }, notes: '' } }],
       trip_costs: [
         { id: 'c-1', trip_id: 'indre-demo', data: { supplier: 'Kofi Mensah', supplierId: 'g-1', label: 'Guide fee', currency: 'EUR', amount: 5000, pays: [

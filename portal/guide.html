@@ -60,7 +60,10 @@
     function when(t) { return fmt(parseISO(t.start), { day: 'numeric', month: 'short' }) + ' to ' + fmt(endOf(t), { day: 'numeric', month: 'short', year: 'numeric' }); }
     function countdown(t) { var du = daysUntil(t.start); return du > 0 ? 'In ' + du + (du === 1 ? ' day' : ' days') : (du >= -(t.days.length - 1) ? 'On safari now' : 'Finished'); }
     function infoState(id) { return (DB.todos[id] || {}).__info || null; }
-    function infoCount(id) { var s = infoState(id) || {}; return CLIENT_INFO.filter(function (f) { return String(s[f.k] || '').trim(); }).length; }
+    var SHOWN = CLIENT_INFO.filter(function (f) { return !f.contact; });
+    function infoCount(id) { var s = infoState(id) || {}; return SHOWN.filter(function (f) { return String(s[f.k] || '').trim(); }).length; }
+    /* the client's contact details open up only once the client can see the guide's own details (the admin ticks "share") */
+    function isShared(t) { var g = t.guide || {}; return !!(g.share && (g.whatsapp || g.email || g.instagram)); }
     function tasksOf(t) { return t.guideTasks || []; }
     function doneOf(id) { return (DB.todos[id] || {}).__gt || {}; }
 
@@ -73,7 +76,7 @@
         (up.length ? '<div class="gp-list">' + up.map(function (t) {
           var open = tasksOf(t).filter(function (k) { return !doneOf(t.id)[k.id]; }).length;
           return '<a class="card gp-trip" href="guide.html?guide=' + esc(gid) + '&trip=' + esc(t.id) + '"><div><b>' + esc(t.clientName) + '</b><span>' + esc(t.title) + '</span><small>' + esc(when(t)) + ' · ' + esc(countdown(t)) + '</small></div>' +
-            '<div class="gp-chips"><span class="chip' + (!tasksOf(t).length ? '' : open ? ' wait' : ' ok') + '">' + (!tasksOf(t).length ? 'No tasks yet' : open ? open + (open === 1 ? ' task to do' : ' tasks to do') : 'Tasks done') + '</span><span class="chip">' + infoCount(t.id) + ' of ' + CLIENT_INFO.length + ' client details</span></div></a>';
+            '<div class="gp-chips"><span class="chip' + (!tasksOf(t).length ? '' : open ? ' wait' : ' ok') + '">' + (!tasksOf(t).length ? 'No tasks yet' : open ? open + (open === 1 ? ' task to do' : ' tasks to do') : 'Tasks done') + '</span><span class="chip">' + infoCount(t.id) + ' of ' + SHOWN.length + ' departure details</span></div></a>';
         }).join('') + '</div>' : '<div class="card"><p>No trips are assigned to you yet.</p></div>') +
         '<p class="fine" style="margin-top:28px">You never see prices or payments here. Client contact details are shared with you for the trips you lead only.</p>';
       paintIcons();
@@ -82,25 +85,28 @@
     /* ---------- one trip ---------- */
     function renderTrip(t) {
       var id = t.id; $('back-all').hidden = false;
-      $('nav').innerHTML = '<a href="#overview">Overview</a><a href="#contact">Client contact</a><a href="#details">Client details</a><a href="#tasks">Your tasks</a><a href="#itinerary">Itinerary</a>';
+      $('nav').innerHTML = '<a href="#overview">Overview</a><a href="#contact">Client contact</a><a href="#details">Departure details</a><a href="#tasks">Your tasks</a><a href="#itinerary">Itinerary</a>';
       var places = {}; t.days.forEach(function (d) { String(d.place || '').split(' to ').forEach(function (p) { if (p) places[p] = 1; }); });
       var nD = t.days.length, stats = [[nD, nD === 1 ? 'day' : 'days'], [Math.max(0, nD - 1), nD === 2 ? 'night' : 'nights'], [t.countries || 1, (t.countries || 1) === 1 ? 'country' : 'countries'], [Object.keys(places).length, 'places']];
-      var phone = String(t.phone || '').trim(), wa = phone.replace(/[^0-9]/g, '');
-      var st = infoState(id) || {};
-      var rows = CLIENT_INFO.map(function (f) { var v = String(st[f.k] || '').trim(); return '<div class="gp-row' + (v ? '' : ' empty') + '"><dt>' + esc(f.label) + '</dt><dd>' + (v ? esc(v) : 'Not filled in yet') + '</dd></div>'; }).join('');
+      var st = infoState(id) || {}, shared = isShared(t);
+      var phone = String(st.whatsapp || t.phone || '').trim(), wa = phone.replace(/[^0-9]/g, '');
+      var groups = []; SHOWN.forEach(function (f) { var last = groups[groups.length - 1]; if (!last || last.g !== f.g) groups.push(last = { g: f.g, f: [] }); last.f.push(f); });
+      var rows = groups.map(function (gr) { return '<h3 class="gp-group">' + esc(gr.g) + '</h3><dl class="gp-info">' + gr.f.map(function (f) { var v = String(st[f.k] || '').trim(); return '<div class="gp-row' + (v ? '' : ' empty') + '"><dt>' + esc(f.label) + '</dt><dd>' + (v ? esc(v) : 'Not filled in yet') + '</dd></div>'; }).join('') + '</dl>'; }).join('');
+      var glance = [['Arrives', st.arrival], ['Departs', st.departure], ['Food', [st.diet, st.allergies && !/^(none|no|nil)\.?$/i.test(String(st.allergies).trim()) ? 'allergies: ' + st.allergies : ''].filter(Boolean).join(', ')], ['Needs', st.needs]].filter(function (g) { return String(g[1] || '').trim(); });
       var n = infoCount(id), tasks = tasksOf(t), dn = doneOf(id);
       $('app').innerHTML = swap +
         '<section id="overview" class="gp-hero"><p class="gp-kicker">' + esc(countdown(t)) + '</p><h1 style="font-size:clamp(30px,4vw,44px)">' + esc(t.clientName) + '</h1><p class="lede">' + esc(t.title) + ' · ' + esc(when(t)) + '</p>' +
-        '<div class="stats gp-stats">' + stats.map(function (s) { return '<div class="stat"><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join('') + '</div></section>' +
+        '<div class="stats gp-stats">' + stats.map(function (s) { return '<div class="stat"><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join('') + '</div>' +
+        (glance.length ? '<dl class="gp-glance">' + glance.map(function (g) { return '<div><dt>' + g[0] + '</dt><dd>' + esc(g[1]) + '</dd></div>'; }).join('') + '</dl>' : '') + '</section>' +
 
-        '<section id="contact"><div class="sec-head"><h2>Client contact</h2><p class="lede">Reach out before the trip to say hello and confirm the pickup.</p></div><div class="card"><div class="gp-who"><b>' + esc(t.clientName) + '</b>' + (t.firstName ? '<span>Greet them as ' + esc(t.firstName) + '</span>' : '') + '</div><div class="guide-actions">' +
+        '<section id="contact"><div class="sec-head"><h2>Client contact</h2><p class="lede">' + (shared ? 'Reach out before the trip to say hello and confirm the pickup.' : 'The client\'s phone number and email appear here once Kabani Safaris has introduced you.') + '</p></div>' + (!shared ? '<div class="card gp-locked"><span class="badge">' + icon('lock') + '</span><div><b>Not shared yet</b><p>Kabani Safaris shares the client\'s contact details with you at the same time as it gives the client yours. Until then, Rafael is your contact: ' + esc((t.contact || {}).whatsapp || '') + ' · ' + esc((t.contact || {}).email || '') + '</p></div></div>' : '<div class="card"><div class="gp-who"><b>' + esc(t.clientName) + '</b>' + (t.firstName ? '<span>Greet them as ' + esc(t.firstName) + '</span>' : '') + '</div><div class="guide-actions">' +
         (wa ? '<a class="btn" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">' + icon('chat') + 'WhatsApp ' + esc(t.firstName || 'client') + '</a>' : '') +
         (phone ? '<a class="btn ghost" href="tel:' + esc(phone.replace(/[^+0-9]/g, '')) + '">' + icon('phone') + 'Call</a>' : '') +
         (t.email ? '<a class="btn ghost" href="mailto:' + esc(t.email) + '">' + icon('mail') + 'Email</a>' : '') + '</div>' +
         '<p class="guide-lines">' + (phone ? '<span><b>Phone</b> ' + esc(phone) + '</span>' : '<span><b>Phone</b> Not given yet</span>') + (t.email ? '<span><b>Email</b> ' + esc(t.email) + '</span>' : '') + '</p>' +
-        '<p class="fine" style="margin-top:14px">Kabani Safaris: ' + esc((t.contact || {}).whatsapp || '') + ' · ' + esc((t.contact || {}).email || '') + '</p></div></section>' +
+        '<p class="fine" style="margin-top:14px">Kabani Safaris: ' + esc((t.contact || {}).whatsapp || '') + ' · ' + esc((t.contact || {}).email || '') + '</p></div>') + '</section>' +
 
-        '<section id="details"><div class="sec-head"><h2>What the client told us</h2><p class="lede">Filled in by the client in their portal. ' + n + ' of ' + CLIENT_INFO.length + ' answered' + (n < CLIENT_INFO.length ? '. Ask about the rest when you get in touch.' : '.') + '</p></div><div class="card"><dl class="gp-info">' + rows + '</dl>' + (st.at ? '<p class="fine" style="margin-top:12px">Last updated by the client on ' + esc(fmt(new Date(st.at), long)) + '.</p>' : '') + '</div></section>' +
+        '<section id="details"><div class="sec-head"><h2>Prepared by the client</h2><p class="lede">Flights, food, needs and preferences, filled in by the client in their portal. ' + n + ' of ' + SHOWN.length + ' answered' + (n < SHOWN.length ? '. Ask about the rest when you get in touch.' : '.') + '</p></div><div class="card">' + rows + (st.at ? '<p class="fine" style="margin-top:12px">Last updated by the client on ' + esc(fmt(new Date(st.at), long)) + '.</p>' : '') + '</div></section>' +
 
         '<section id="tasks"><div class="sec-head"><h2>Your tasks</h2><p class="lede">What Kabani Safaris would like you to do before and during this trip. Tick each one when it is done.</p></div><div class="card"><div class="todo-head"><h3>Before you travel</h3><span class="todo-count" id="gt-count"></span></div><div class="bar gold" role="progressbar" aria-label="Task progress" id="gt-bar"><i></i></div><div id="gt-list"></div></div></section>' +
 

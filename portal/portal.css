@@ -998,3 +998,16 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .gt-row { display: grid; grid-template-columns: 1fr 170px auto auto; gap: 12px; align-items: end; padding: 12px 0; border-top: 1px solid var(--line); }
 .gt-row:first-child { border-top: 0; padding-top: 0; }
 @media (max-width: 720px) { .gt-row { grid-template-columns: 1fr 1fr; } .gt-row .field:first-child { grid-column: 1 / -1; } }
+
+/* prepare your departure (client form) + guide view of it */
+.ab-group { grid-column: 1 / -1; margin: 18px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tan-text); }
+.form-grid > .ab-group:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.gp-group { margin: 22px 0 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tan-text); }
+.gp-group:first-child { margin-top: 0; }
+.gp-info + .gp-group { padding-top: 18px; border-top: 1px solid var(--line); }
+.gp-glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 22px 0 0; }
+.gp-glance div { padding: 12px 16px; background: #fff; border: 2px solid var(--dark); }
+.gp-glance dt { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tan-text); }
+.gp-glance dd { margin: 4px 0 0; font-size: 16px; line-height: 1.4; }
+.gp-locked { display: flex; gap: 16px; align-items: flex-start; }
+.gp-locked p { margin: 4px 0 0; color: var(--muted); }

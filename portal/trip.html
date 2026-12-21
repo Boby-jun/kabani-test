@@ -25,7 +25,7 @@
       <a href="#guide">Your guide</a>
       <a href="#pricing">Pricing</a>
       <a href="#trip">Your trip</a>
-      <a href="#about">About your group</a>
+      <a href="#about">Prepare your departure</a>
       <a href="#esim" class="gold">Travel eSIM</a>
       <a href="#whatsnew" id="nav-wn" hidden>What's new</a>
       <a href="#contact">Contact</a>
@@ -105,10 +105,11 @@
       </section>
 
       <section id="about">
-        <div class="sec-head"><h2>About your group</h2><p class="lede">A few details so your guide can look after you well. They are shared with your tour guide only.</p></div>
+        <div class="sec-head"><h2>Prepare your departure</h2><p class="lede">Tell your tour guide about your flights, your food and anything that would make the trip better. Only your guide sees this.</p></div>
         <div class="card"><form id="about-form" autocomplete="off"><div class="form-grid" id="about-fields"></div>
           <div class="row" style="margin-top:18px;align-items:center;gap:16px;flex-wrap:wrap"><button class="btn" type="submit">Save for my guide</button><span class="fine" id="about-msg" role="status" aria-live="polite"></span></div>
-          <p class="fine" style="margin-top:14px">Please do not write medical details here. If something affects your safety, tell Rafael directly.</p></form></div>
+          <p class="fine" style="margin-top:14px" id="about-share"></p>
+          <p class="fine" style="margin-top:8px">Please do not write medical details here. If something affects your safety, tell Rafael directly. You can change your answers at any time.</p></form></div>
       </section>
 
       <section id="esim">
@@ -199,10 +200,13 @@
     /* about your group: what the client tells the guide, kept in the client's own progress record */
     (function () {
       var saved = todo.__info || {};
+      var lastG = '';
       $('about-fields').innerHTML = CLIENT_INFO.map(function (f) {
-        var v = esc(saved[f.k] || ''), id = 'ab-' + f.k, ph = ' placeholder="' + esc(t(f.ph)) + '"';
-        return '<div class="field' + (f.area ? ' full' : '') + '"' + (f.area ? ' style="grid-column:1/-1"' : '') + '><label for="' + id + '">' + esc(t(f.label)) + '</label>' + (f.area ? '<textarea id="' + id + '" data-k="' + f.k + '" rows="3"' + ph + '>' + v + '</textarea>' : '<input id="' + id + '" data-k="' + f.k + '"' + ph + ' value="' + v + '">') + '</div>';
+        var v = esc(saved[f.k] || (f.k === 'whatsapp' ? trip.phone || '' : '')), id = 'ab-' + f.k, ph = ' placeholder="' + esc(t(f.ph)) + '"';
+        var head = f.g !== lastG ? '<h3 class="ab-group">' + esc(t(f.g)) + '</h3>' : ''; lastG = f.g;
+        return head + '<div class="field' + (f.area ? ' full' : '') + '"' + (f.area ? ' style="grid-column:1/-1"' : '') + '><label for="' + id + '">' + esc(t(f.label)) + '</label>' + (f.area ? '<textarea id="' + id + '" data-k="' + f.k + '" rows="3"' + ph + '>' + v + '</textarea>' : '<input id="' + id + '" data-k="' + f.k + '"' + ph + ' value="' + v + '"' + (f.k === 'whatsapp' ? ' type="tel" inputmode="tel"' : '') + '>') + '</div>';
       }).join('');
+      $('about-share').textContent = gShare ? t('You can now contact your tour guide, and they can contact you. They see your name, phone number and email, and what you write here.') : t('Your tour guide sees your phone number and email only once you have been given their contact details.');
       $('about-form').addEventListener('submit', function (e) {
         e.preventDefault();
         var info = { at: new Date().toISOString() };

@@ -196,12 +196,16 @@ function newTrip(o) {
 }
 /* What the client tells their guide (stored in the client's own progress record as __info; the guide reads it). Practical things only: no medical history. */
 var CLIENT_INFO = [
-  { k: 'diet', label: 'Dietary requirements', ph: 'Vegetarian, halal, no pork…' },
-  { k: 'allergies', label: 'Food allergies', ph: 'Peanuts, shellfish… or none' },
-  { k: 'languages', label: 'Languages you speak', ph: 'English, French…' },
-  { k: 'interests', label: 'What you love most', ph: 'Birds, big cats, photography, culture…' },
-  { k: 'occasion', label: 'A celebration on this trip?', ph: 'A birthday, an anniversary…' },
-  { k: 'notes', label: 'Anything else your guide should know', ph: 'Early starts, a slow pace, a favourite animal…', area: true }
+  { k: 'arrival', g: 'Your flights', label: 'Arrival flight', ph: 'Airline, flight number, date and time. For example KQ 412, 1 March, 08:40' },
+  { k: 'departure', g: 'Your flights', label: 'Departure flight', ph: 'Airline, flight number, date and time' },
+  { k: 'diet', g: 'Food', label: 'Dietary requirements', ph: 'Vegetarian, halal, no pork…' },
+  { k: 'allergies', g: 'Food', label: 'Food allergies', ph: 'Peanuts, shellfish… or none' },
+  { k: 'needs', g: 'Special needs and preferences', label: 'Special needs', ph: 'Step-free access, extra time, a quiet room… (no medical details, please)', area: true },
+  { k: 'notes', g: 'Special needs and preferences', label: 'Preferences during the trip', ph: 'Early starts or slow mornings, a relaxed pace, photography stops, a favourite animal…', area: true },
+  { k: 'interests', g: 'Special needs and preferences', label: 'What you love most', ph: 'Birds, big cats, photography, culture…' },
+  { k: 'languages', g: 'About your group', label: 'Languages you speak', ph: 'English, French…' },
+  { k: 'occasion', g: 'About your group', label: 'A celebration on this trip?', ph: 'A birthday, an anniversary…' },
+  { k: 'whatsapp', g: 'Reaching you', label: 'Best number for WhatsApp', ph: '+41 79 000 00 00', contact: true }
 ];
 var TRIP_TEMPLATE = {
   clientName: '', firstName: '', email: '', title: '', subtitle: 'Your private safari, day by day.', start: '', countries: 1, price: 0,
