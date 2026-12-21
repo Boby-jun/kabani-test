@@ -52,7 +52,9 @@
     var guides = {}; all.forEach(function (t) { guides[t.guide.guideId] = t.guide.name; });
     var gid = qs.get('guide') && guides[qs.get('guide')] ? qs.get('guide') : Object.keys(guides)[0];
     var mine = all.filter(function (t) { return t.guide.guideId === gid; });
-    $('proto').innerHTML = ' of the guide portal. You are viewing it as <b>' + esc(guides[gid] || 'a guide') + '</b>' + Object.keys(guides).filter(function (k) { return k !== gid; }).map(function (k) { return ' · <a href="guide.html?guide=' + esc(k) + '" style="color:inherit">switch to ' + esc(guides[k]) + '</a>'; }).join('');
+    $('proto').innerHTML = ' of the guide portal. Viewing as <b>' + esc(guides[gid] || 'a guide') + '</b>';
+    var others = Object.keys(guides).filter(function (k) { return k !== gid; }).map(function (k) { return '<a href="guide.html?guide=' + esc(k) + '">' + esc(guides[k]) + '</a>'; });
+    var swap = others.length ? '<p class="fine" style="margin-bottom:18px">Preview as another guide: ' + others.join(', ') + '.</p>' : '';
     var long = { day: 'numeric', month: 'long', year: 'numeric' };
     function endOf(t) { return addDays(t.start, t.days.length - 1); }
     function when(t) { return fmt(parseISO(t.start), { day: 'numeric', month: 'short' }) + ' to ' + fmt(endOf(t), { day: 'numeric', month: 'short', year: 'numeric' }); }
@@ -67,11 +69,11 @@
       $('back-all').hidden = true;
       $('nav').innerHTML = '<a href="#trips">My trips</a>';
       var up = mine.slice().sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); });
-      $('app').innerHTML = '<div class="sec-head" id="trips"><h1 style="font-size:clamp(30px,4vw,44px)">Your trips</h1><p class="lede">The safaris you lead for Kabani Safaris, soonest first. Open a trip to see the client, the itinerary and what to do before you travel.</p></div>' +
+      $('app').innerHTML = swap + '<div class="sec-head" id="trips"><h1 style="font-size:clamp(30px,4vw,44px)">Your trips</h1><p class="lede">The safaris you lead for Kabani Safaris, soonest first. Open a trip to see the client, the itinerary and what to do before you travel.</p></div>' +
         (up.length ? '<div class="gp-list">' + up.map(function (t) {
           var open = tasksOf(t).filter(function (k) { return !doneOf(t.id)[k.id]; }).length;
           return '<a class="card gp-trip" href="guide.html?guide=' + esc(gid) + '&trip=' + esc(t.id) + '"><div><b>' + esc(t.clientName) + '</b><span>' + esc(t.title) + '</span><small>' + esc(when(t)) + ' · ' + esc(countdown(t)) + '</small></div>' +
-            '<div class="gp-chips"><span class="chip' + (open ? ' wait' : ' ok') + '">' + (open ? open + (open === 1 ? ' task to do' : ' tasks to do') : 'Tasks done') + '</span><span class="chip">' + infoCount(t.id) + ' of ' + CLIENT_INFO.length + ' client details</span></div></a>';
+            '<div class="gp-chips"><span class="chip' + (!tasksOf(t).length ? '' : open ? ' wait' : ' ok') + '">' + (!tasksOf(t).length ? 'No tasks yet' : open ? open + (open === 1 ? ' task to do' : ' tasks to do') : 'Tasks done') + '</span><span class="chip">' + infoCount(t.id) + ' of ' + CLIENT_INFO.length + ' client details</span></div></a>';
         }).join('') + '</div>' : '<div class="card"><p>No trips are assigned to you yet.</p></div>') +
         '<p class="fine" style="margin-top:28px">You never see prices or payments here. Client contact details are shared with you for the trips you lead only.</p>';
       paintIcons();
@@ -87,7 +89,7 @@
       var st = infoState(id) || {};
       var rows = CLIENT_INFO.map(function (f) { var v = String(st[f.k] || '').trim(); return '<div class="gp-row' + (v ? '' : ' empty') + '"><dt>' + esc(f.label) + '</dt><dd>' + (v ? esc(v) : 'Not filled in yet') + '</dd></div>'; }).join('');
       var n = infoCount(id), tasks = tasksOf(t), dn = doneOf(id);
-      $('app').innerHTML =
+      $('app').innerHTML = swap +
         '<section id="overview" class="gp-hero"><p class="gp-kicker">' + esc(countdown(t)) + '</p><h1 style="font-size:clamp(30px,4vw,44px)">' + esc(t.clientName) + '</h1><p class="lede">' + esc(t.title) + ' · ' + esc(when(t)) + '</p>' +
         '<div class="stats gp-stats">' + stats.map(function (s) { return '<div class="stat"><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join('') + '</div></section>' +
 
