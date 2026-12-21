@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261221d">
+  <link rel="stylesheet" href="portal.css?v=20261221e">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -26,6 +26,7 @@
       <a href="#pricing">Pricing</a>
       <a href="#trip">Your trip</a>
       <a href="#esim" class="gold">Travel eSIM</a>
+      <a href="#whatsnew" id="nav-wn" hidden>What's new</a>
       <a href="#contact">Contact</a>
     </nav>
     <a class="sidebar-web" id="side-admin" href="admin.html" data-icon="arrow-left" hidden>Back to admin</a>
@@ -110,6 +111,11 @@
         </div>
       </section>
 
+      <section id="whatsnew" hidden>
+        <div class="sec-head"><h2>What's new in your portal</h2><p class="lede">New things you can now do here, newest first.</p></div>
+        <div class="card"><ol class="upd-list wn-list" id="wn-list"></ol></div>
+      </section>
+
       <section id="contact">
         <div class="sec-head"><h2>Asante sana. Questions?</h2><p class="lede">Rafael is available by phone every day until you are back home.</p></div>
         <div class="contact">
@@ -124,8 +130,9 @@
 
   <script src="vendor/supabase.js"></script>
   <script src="config.js?v=20261117a"></script>
-  <script src="i18n.js?v=20261221b"></script>
+  <script src="i18n.js?v=20261221c"></script>
   <script src="portal.js?v=20261221a"></script>
+  <script src="whatsnew.js?v=20261221a"></script>
   <script>
   portalStart('any').then(function () {
     bindSignOut();
@@ -200,6 +207,21 @@
         var c = this.querySelector('.upd-count'); if (c) c.remove();
         if (!DB.admin) { try { localStorage.setItem(key, String(Date.now())); } catch (e) {} }
       });
+    })();
+
+    /* what's new in the portal (list kept in whatsnew.js); entries from the last 14 days carry a "New" tag */
+    (function () {
+      var items = (window.WHATS_NEW || []).slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+      if (!items.length) return;
+      var L = window.LANG || 'en', recent = Date.now() - 14 * 86400000;
+      $('wn-list').innerHTML = items.map(function (it) {
+        var x = it[L] || it.en, isNew = +new Date(it.date + 'T12:00:00') > recent;
+        return '<li><span class="upd-date">' + esc(fmt(new Date(it.date + 'T12:00:00'), { day: 'numeric', month: 'long', year: 'numeric' })) + (isNew ? ' <b class="upd-new">' + t('New') + '</b>' : '') + '</span><span class="upd-text"><b>' + esc(x.t) + '</b><br>' + esc(x.d) + '</span></li>';
+      }).join('');
+      $('whatsnew').hidden = false; $('nav-wn').hidden = false;
+      $('nav-wn').textContent = t("What's new");
+      $('whatsnew').querySelector('h2').textContent = t("What's new in your portal");
+      $('whatsnew').querySelector('.lede').textContent = t('New things you can now do here, newest first.');
     })();
 
     /* pricing */

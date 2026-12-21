@@ -966,3 +966,7 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .upd-new { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 10px; background: var(--ochre); color: var(--navy-dark); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
 .upd-none { display: block !important; color: var(--muted); }
 @media (max-width: 640px) { .upd-list li, .upd-list li:not(:has(button)) { grid-template-columns: 1fr; gap: 2px; } .upd-btn { margin-left: 0; width: 100%; } }
+.wn-list li, .wn-list li:not(:has(button)) { grid-template-columns: 170px 1fr; }
+.wn-list li:first-child { border-top: 0; }
+.wn-list .upd-text b { font-weight: 600; }
+@media (max-width: 640px) { .wn-list li, .wn-list li:not(:has(button)) { grid-template-columns: 1fr; } }
