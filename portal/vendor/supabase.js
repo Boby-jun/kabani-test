@@ -22,8 +22,8 @@
       t.price = price; t.payments = pays; t.guide = guide; t.days = days; t.countries = 1;
       return t;
     }
-    var g1 = { name: 'Kofi Mensah', base: 'Kampala, Uganda', bio: 'Sample guide for the demo. Twelve years tracking gorillas.', languages: ['English', 'French'], whatsapp: '+256 700 000 000', email: 'kofi@example.com', share: true };
-    var g2 = { name: 'Amina Wekesa', base: 'Nairobi, Kenya', bio: 'Sample guide for the demo.', languages: ['English', 'Swahili'] };
+    var g1 = { guideId: 'g-1', name: 'Kofi Mensah', base: 'Kampala, Uganda', bio: 'Sample guide for the demo. Twelve years tracking gorillas.', languages: ['English', 'French'], whatsapp: '+256 700 000 000', email: 'kofi@example.com', share: true };
+    var g2 = { guideId: 'g-2', name: 'Amina Wekesa', base: 'Nairobi, Kenya', bio: 'Sample guide for the demo.', languages: ['English', 'Swahili'] };
     var d = function (p, ti, de, st) { return { place: p, title: ti, desc: de, stay: st, meals: 'Breakfast, lunch, dinner' }; };
     var trips = [
       trip('Indré', 'indre@example.com', 'Uganda gorillas', 70, 6150, [
@@ -40,13 +40,14 @@
         [d('Kigali', 'Day 1: Arrival', 'City tour and dinner.', 'Sample Hotel')])
     ];
     trips[0].updates = [3, 9, 20].map(function (n, i) { return { id: 'u-' + i, date: new Date(Date.now() - n * 86400000).toISOString(), text: ['Payment received: Down payment.', 'Day 2 (Bwindi) was updated.', 'Confirmed: Sample Forest Camp.'][i] }; });
+    trips[0].phone = '+41 79 000 00 00'; trips[0].guideTasks = [{ id: 'k1', title: 'Say hello to the client on WhatsApp', due: iso(60) }, { id: 'k2', title: 'Confirm the pickup place and time', due: iso(55) }, { id: 'k3', title: 'Check dietary needs with every lodge', due: iso(-2) }];
     trips[0].id = 'indre-demo'; trips[1].id = 'maya-demo'; trips[2].id = 'lukas-demo';
     var rows = trips.map(function (t) { return { id: t.id, client_email: t.email, data: t, updated_at: new Date().toISOString() }; });
     var td = function (id, title, note, group, priority, pos, topic) { return { id: id, data: { title: title, note: note, link: '', group: group, topic: topic || '', pos: pos, priority: priority, done: false, added: iso(-1) } }; };
     return {
       admins: [{ email: 'demo@example.com' }],
       trips: rows,
-      trip_progress: [],
+      trip_progress: [{ trip_id: 'indre-demo', state: { __info: { at: new Date().toISOString(), diet: 'Vegetarian', allergies: 'None', languages: 'English, French', interests: 'Gorillas and birds', occasion: '', notes: '' }, __gt: { k1: true } } }],
       guides: [{ id: 'g-1', data: { name: 'Kofi Mensah', first: 'Kofi', last: 'Mensah', company: 'Mensah Safaris Ltd', base: 'Kampala, Uganda', countries: ['Uganda', 'Tanzania', 'Kenya'], offers: ['Wildlife safari', 'Gorilla trekking', 'Chimpanzee trekking'], languages: ['English', 'French', 'Luganda', 'Swahili'], contact: { cc: '+256', ccn: 'Uganda', whatsapp: '700 000 000', email: 'kofi@example.com', instagram: 'instagram.com/sample_guide' }, rate: { cur: 'EUR', day: 150, ext: 190, car: 120 }, contract: { status: 'none', signed: '', expires: '' }, notes: '' } }, { id: 'g-2', data: { name: 'Amina Wekesa', first: 'Amina', last: 'Wekesa', base: 'Nairobi, Kenya', countries: ['Kenya', 'Tanzania'], offers: ['Wildlife safari', 'Photography safari', 'Adventure safari'], languages: ['English', 'Swahili'], contact: { cc: '+254', ccn: 'Kenya', whatsapp: '712 000 000', email: 'amina@example.com', instagram: '' }, rate: { cur: 'USD', day: 140, ext: 175, car: 130 }, contract: { status: 'none', signed: '', expires: '' }, notes: '' } }],
       trip_costs: [
         { id: 'c-1', trip_id: 'indre-demo', data: { supplier: 'Kofi Mensah', supplierId: 'g-1', label: 'Guide fee', currency: 'EUR', amount: 5000, pays: [

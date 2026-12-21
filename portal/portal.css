@@ -971,3 +971,30 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .wn-list li:first-child { border-top: 0; }
 .wn-list .upd-text b { font-weight: 600; }
 @media (max-width: 640px) { .wn-list li, .wn-list li:not(:has(button)) { grid-template-columns: 1fr; } }
+
+/* guide portal (first draft) */
+.gp-hero { padding-bottom: 8px; }
+.gp-kicker { font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--tan-text); margin-bottom: 8px; }
+.gp-stats { margin-top: 22px; }
+.gp-stats .stat { border-color: var(--dark); background: var(--off-white); }
+.gp-stats .stat b { color: var(--dark); }
+.gp-stats .stat span { color: var(--muted); }
+.gp-list { display: grid; gap: 20px; }
+.gp-trip { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; text-decoration: none; color: inherit; }
+.gp-trip b { display: block; font-size: 22px; font-weight: 500; }
+.gp-trip span { display: block; font-size: 17px; margin-top: 2px; }
+.gp-trip small { display: block; margin-top: 4px; font-size: 15px; color: var(--muted); }
+.gp-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.gp-who b { display: block; font-size: 22px; font-weight: 500; }
+.gp-who span { font-size: 15px; color: var(--muted); }
+.gp-who + .guide-actions { margin-top: 14px; }
+.gp-info { margin: 0; }
+.gp-row { display: grid; grid-template-columns: 240px 1fr; gap: 12px; padding: 13px 0; border-top: 1px solid var(--line); }
+.gp-row:first-child { border-top: 0; padding-top: 0; }
+.gp-row dt { font-size: 15px; font-weight: 600; color: var(--tan-text); }
+.gp-row dd { margin: 0; font-size: 17px; }
+.gp-row.empty dd { color: var(--muted); font-style: italic; }
+@media (max-width: 640px) { .gp-row { grid-template-columns: 1fr; gap: 2px; } }
+.gt-row { display: grid; grid-template-columns: 1fr 170px auto auto; gap: 12px; align-items: end; padding: 12px 0; border-top: 1px solid var(--line); }
+.gt-row:first-child { border-top: 0; padding-top: 0; }
+@media (max-width: 720px) { .gt-row { grid-template-columns: 1fr 1fr; } .gt-row .field:first-child { grid-column: 1 / -1; } }

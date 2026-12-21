@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261221f">
+  <link rel="stylesheet" href="portal.css?v=20261222a">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -25,6 +25,7 @@
       <a href="#guide">Your guide</a>
       <a href="#pricing">Pricing</a>
       <a href="#trip">Your trip</a>
+      <a href="#about">About your group</a>
       <a href="#esim" class="gold">Travel eSIM</a>
       <a href="#whatsnew" id="nav-wn" hidden>What's new</a>
       <a href="#contact">Contact</a>
@@ -103,6 +104,13 @@
         </div>
       </section>
 
+      <section id="about">
+        <div class="sec-head"><h2>About your group</h2><p class="lede">A few details so your guide can look after you well. They are shared with your tour guide only.</p></div>
+        <div class="card"><form id="about-form" autocomplete="off"><div class="form-grid" id="about-fields"></div>
+          <div class="row" style="margin-top:18px;align-items:center;gap:16px;flex-wrap:wrap"><button class="btn" type="submit">Save for my guide</button><span class="fine" id="about-msg" role="status" aria-live="polite"></span></div>
+          <p class="fine" style="margin-top:14px">Please do not write medical details here. If something affects your safety, tell Rafael directly.</p></form></div>
+      </section>
+
       <section id="esim">
         <div class="esim">
           <span class="badge" data-icon="signal"></span>
@@ -131,7 +139,7 @@
   <script src="vendor/supabase.js"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261221c"></script>
-  <script src="portal.js?v=20261221a"></script>
+  <script src="portal.js?v=20261222a"></script>
   <script src="whatsnew.js?v=20261221a"></script>
   <script>
   portalStart('any').then(function () {
@@ -187,6 +195,22 @@
         (gIgUrl ? '<a class="btn ghost" href="' + esc(gIgUrl) + '" target="_blank" rel="noopener">' + icon('camera') + t('Instagram') + '</a>' : '') +
         '</div><p class="guide-lines">' + (g.whatsapp ? '<span><b>WhatsApp</b> ' + esc(g.whatsapp) + '</span>' : '') + (g.email ? '<span><b>' + t('Email') + '</b> ' + esc(g.email) + '</span>' : '') + '</p></div>');
     }
+
+    /* about your group: what the client tells the guide, kept in the client's own progress record */
+    (function () {
+      var saved = todo.__info || {};
+      $('about-fields').innerHTML = CLIENT_INFO.map(function (f) {
+        var v = esc(saved[f.k] || ''), id = 'ab-' + f.k, ph = ' placeholder="' + esc(t(f.ph)) + '"';
+        return '<div class="field' + (f.area ? ' full' : '') + '"' + (f.area ? ' style="grid-column:1/-1"' : '') + '><label for="' + id + '">' + esc(t(f.label)) + '</label>' + (f.area ? '<textarea id="' + id + '" data-k="' + f.k + '" rows="3"' + ph + '>' + v + '</textarea>' : '<input id="' + id + '" data-k="' + f.k + '"' + ph + ' value="' + v + '">') + '</div>';
+      }).join('');
+      $('about-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var info = { at: new Date().toISOString() };
+        [].forEach.call($('about-fields').querySelectorAll('[data-k]'), function (el) { info[el.getAttribute('data-k')] = el.value.trim(); });
+        todo.__info = info; $('about-msg').textContent = t('Saving…');
+        saveTodo(todo).then(function (ok) { $('about-msg').textContent = ok ? t('Saved. Your guide can see this.') : t('Could not save. Check your connection and try again.'); });
+      });
+    })();
 
     /* last updates: a dated record of what changed in this trip; "new" = since the visitor last opened the list */
     (function () {

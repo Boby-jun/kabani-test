@@ -194,6 +194,15 @@ function newTrip(o) {
   t.email = String(o.email || '').trim().toLowerCase(); t.title = o.title; t.start = o.start || '';
   return applyRules(t);
 }
+/* What the client tells their guide (stored in the client's own progress record as __info; the guide reads it). Practical things only: no medical history. */
+var CLIENT_INFO = [
+  { k: 'diet', label: 'Dietary requirements', ph: 'Vegetarian, halal, no pork…' },
+  { k: 'allergies', label: 'Food allergies', ph: 'Peanuts, shellfish… or none' },
+  { k: 'languages', label: 'Languages you speak', ph: 'English, French…' },
+  { k: 'interests', label: 'What you love most', ph: 'Birds, big cats, photography, culture…' },
+  { k: 'occasion', label: 'A celebration on this trip?', ph: 'A birthday, an anniversary…' },
+  { k: 'notes', label: 'Anything else your guide should know', ph: 'Early starts, a slow pace, a favourite animal…', area: true }
+];
 var TRIP_TEMPLATE = {
   clientName: '', firstName: '', email: '', title: '', subtitle: 'Your private safari, day by day.', start: '', countries: 1, price: 0,
   guide: { name: '', base: '', bio: '', languages: [] },
