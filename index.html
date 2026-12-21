@@ -482,6 +482,16 @@
       font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase;
       color: rgba(255,255,255,0.25);
     }
+    /* phones: the photo gets the full width; the arrows float over its edges instead of squeezing it */
+    @media (max-width: 640px) {
+      .gallery-main { position: relative; padding: 64px 0 8px; }
+      .gallery-img-wrap { width: 100%; }
+      .gallery-img-wrap img { border-radius: 0; }
+      .gallery-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; padding: 10px; border-radius: 50%; background: rgba(0,0,0,0.45); color: rgba(255,255,255,0.9); }
+      .gallery-arrow:first-child { left: 10px; }
+      .gallery-arrow:last-child { right: 10px; }
+      .gallery-caption { padding: 14px 20px 18px; }
+    }
     .gallery-thumbs {
       display: flex; gap: 6px; padding: 12px 28px 28px;
       overflow-x: auto; max-width: 960px; width: 100%;
