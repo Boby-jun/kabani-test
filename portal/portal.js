@@ -1,6 +1,7 @@
 /* Kabani Safaris portal prototype: shared data, icons and helpers. FAKE DATA ONLY. */
 var ICONS = {
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  camera: '<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r=".6"/>',
   x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   chevron: '<path d="M6 9l6 6 6-6"/>',
   arrow: '<path d="M4.5 12h15M13.5 6l6 6-6 6"/>',

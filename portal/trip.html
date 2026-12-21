@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261221b">
+  <link rel="stylesheet" href="portal.css?v=20261221c">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -124,7 +124,7 @@
   <script src="vendor/supabase.js"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261221a"></script>
-  <script src="portal.js?v=20261207c"></script>
+  <script src="portal.js?v=20261221a"></script>
   <script>
   portalStart('any').then(function () {
     bindSignOut();
@@ -169,12 +169,14 @@
     $('guide-card').innerHTML = '<div class="avatar">' + (mediaUrl(g.photo) ? '<img src="' + esc(mediaUrl(g.photo)) + '" alt="' + esc(g.name) + '">' : esc(g.name.charAt(0))) + '</div><div><h3>' + esc(g.name) + '</h3><p style="margin-top:2px;color:#6A5A4A">' + t('Based in {place}', { place: esc(g.base) }) + (g.daysLabel ? ' · ' + esc(g.daysLabel) : '') + '</p><p>' + esc(g.bio) + '</p><div class="tags">' + g.languages.map(function (l) { return '<span class="chip">' + esc(l) + '</span>'; }).join('') + '</div></div>';
 
     /* contact the guide: inside the guide card, only when Rafael has switched it on for this trip and filled in a WhatsApp number or an email */
-    var gShare = !!(g.share && (g.whatsapp || g.email)), gFirst = String(g.name || '').split(/\s+/)[0] || t('your guide'), gWa = String(g.whatsapp || '').replace(/[^0-9]/g, '');
+    function igUrl(v) { v = String(v || '').trim(); if (!v) return ''; if (/^https?:\/\//i.test(v)) return v; v = v.replace(/^@/, ''); return /instagram\.com/i.test(v) ? 'https://' + v : 'https://instagram.com/' + v; }
+    var gShare = !!(g.share && (g.whatsapp || g.email || g.instagram)), gIgUrl = igUrl(g.instagram), gFirst = String(g.name || '').split(/\s+/)[0] || t('your guide'), gWa = String(g.whatsapp || '').replace(/[^0-9]/g, '');
     if (gShare) {
       $('guide-card').lastElementChild.insertAdjacentHTML('beforeend', '<div class="guide-contact"><h4>' + t('You can now contact your tour guide') + '</h4><p class="guide-contact-sub">' + t('Say hello to {name} before you travel and ask anything about the trip.', { name: esc(gFirst) }) + '</p>' +
         '<div class="guide-actions">' +
         (gWa ? '<a class="btn" href="https://wa.me/' + gWa + '" target="_blank" rel="noopener">' + icon('chat') + t('WhatsApp {name}', { name: esc(gFirst) }) + '</a>' : '') +
         (g.email ? '<a class="btn ghost" href="mailto:' + esc(g.email) + '">' + icon('mail') + t('Email {name}', { name: esc(gFirst) }) + '</a>' : '') +
+        (gIgUrl ? '<a class="btn ghost" href="' + esc(gIgUrl) + '" target="_blank" rel="noopener">' + icon('camera') + t('Instagram') + '</a>' : '') +
         '</div><p class="guide-lines">' + (g.whatsapp ? '<span><b>WhatsApp</b> ' + esc(g.whatsapp) + '</span>' : '') + (g.email ? '<span><b>' + t('Email') + '</b> ' + esc(g.email) + '</span>' : '') + '</p></div>');
     }
 

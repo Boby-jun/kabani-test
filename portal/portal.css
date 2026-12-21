@@ -937,6 +937,12 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 /* the hidden native <select> behind each custom pop-up must stay 1px, or it stretches the page sideways */
 .field select.cs-native { width: 1px; min-height: 1px; height: 1px; padding: 0; border: 0; }
 
+/* guide picker in the trip editor */
+.gpick { display: block; }
+.gpick .dial-btn { width: 100%; }
+.gpick .dial-pop { width: 100%; }
+.dial-o small { display: block; font-size: 13px; color: var(--muted); }
+
 /* contact your tour guide (inside the guide card) */
 .guide-contact { margin-top: 22px; padding-top: 20px; border-top: 2px solid var(--line); }
 .guide-contact h4 { font-size: 20px; font-weight: 600; color: var(--green-dark); }

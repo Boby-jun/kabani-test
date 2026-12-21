@@ -115,7 +115,7 @@
     function contactPairs(r) {
       var c = r.contact || {}, wa = waText(c), out = [];
       if (r.category !== 'guide') { var cn = [c.first, c.last].filter(Boolean).join(' ') || c.name; out.push(['Point of contact', [cn, c.role].filter(Boolean).join(' · ')]); }
-      out.push(['WhatsApp', wa], ['Email', c.email]); return out;
+      out.push(['WhatsApp', wa], ['Email', c.email], ['Instagram', c.instagram]); return out;
     }
     function dialOpt(n, c, on) { return '<button type="button" class="dial-o' + (on ? ' on' : '') + '" role="option" aria-selected="' + on + '" data-dial-opt data-name="' + esc(n) + '" data-code="' + esc(c) + '" data-s="' + esc(norm(n)) + '"><span>' + esc(n) + '</span><b>' + esc(c) + '</b></button>'; }
     function dialPicker(r) {
@@ -131,7 +131,8 @@
     function contactFields(x, r) {
       var c = r.contact || {}, guide = r.category === 'guide', cn = nameParts({ first: c.first, last: c.last, name: c.name });
       var wa = '<div class="field"><label for="' + x + 'ct_whatsapp">WhatsApp</label><div class="wa-row">' + dialPicker(r) + '<input id="' + x + 'ct_whatsapp" data-k="ct_whatsapp" type="tel" inputmode="tel" autocomplete="off" placeholder="712 345 678" value="' + esc(c.whatsapp) + '"></div></div>' +
-        inp(x, 'ct_email', 'Email', c.email, ' type="email" inputmode="email" autocapitalize="none"');
+        inp(x, 'ct_email', 'Email', c.email, ' type="email" inputmode="email" autocapitalize="none"') +
+        inp(x, 'ct_instagram', 'Instagram', c.instagram, ' inputmode="url" autocapitalize="none" placeholder="instagram.com/username"').replace('<div class="field">', '<div class="field" style="grid-column:1/-1">');
       if (guide) return '<div class="form-grid">' + wa + '</div>';
       return '<p class="ms-l" style="margin:10px 0 8px">Point of contact</p><div class="form-grid">' + inp(x, 'ct_first', 'First name', cn[0]) + inp(x, 'ct_last', 'Last name', cn[1]) + '</div>' +
         '<div class="form-grid">' + inp(x, 'ct_role', 'Role in the company', c.role) + '</div><div class="form-grid">' + wa + '</div>';
