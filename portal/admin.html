@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261221c">
+  <link rel="stylesheet" href="portal.css?v=20261221d">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -28,10 +28,12 @@
         </button>
         <div class="nav-trip-list" id="trip-menu-list" hidden>
           <a href="#client">Client and trip</a>
+          <a href="#guide-sec">Tour guide</a>
           <a href="#days">Itinerary days</a>
           <a href="#money">Price and payments</a>
           <a href="#bookings">Bookings</a>
           <a href="#progress">Client checklist</a>
+          <a href="#updates">Updates</a>
           <a href="#translations">Translations</a>
           <a href="#output">Languages and invite</a>
         </div>
@@ -146,6 +148,14 @@
         </div>
       </section>
 
+      <section id="updates">
+        <div class="sec-head"><h2>Updates for the client</h2><p class="lede">When you save a change to the itinerary, a payment, a booking, the guide, the price or the checklist, a dated line is added here by itself. The client reads them under "View last updates", newest first. Add a line of your own, or remove one you do not want them to see.</p></div>
+        <div class="card">
+          <div class="field"><label for="u-new">Add an update</label><div class="wa-row"><input id="u-new" autocomplete="off" placeholder="For example: Your lodge in Akagera is confirmed"><button class="btn small" type="button" id="u-add">Add</button></div></div>
+          <ol class="upd-list upd-admin" id="u-list"></ol>
+        </div>
+      </section>
+
       <section id="translations">
         <div class="sec-head"><h2>Translations</h2><p class="lede">The text of this trip in French and Spanish. English is on the left, your translation on the right. Edit any line. Where a box is empty, the client sees the English. The portal's own buttons and headings are already translated.</p></div>
         <div class="card">
@@ -218,7 +228,7 @@
 
   <script src="vendor/supabase.js"></script>
   <script src="config.js?v=20261117a"></script>
-  <script src="i18n.js?v=20261221a"></script>
+  <script src="i18n.js?v=20261221b"></script>
   <script src="portal.js?v=20261221a"></script>
   <script src="finance.js?v=20261209a"></script>
   <script>
@@ -296,7 +306,7 @@
     }
     function startNewTrip() {
       if (editorOpen && dirty && !confirm('You have unsaved changes on this trip. Discard them?')) return;
-      trip = newTrip({ clientName: '', email: '', title: '' }); isNew = true; dirty = false; lastCl = ''; receipts = {}; savedPaid = [];
+      trip = newTrip({ clientName: '', email: '', title: '' }); isNew = true; dirty = false; lastCl = ''; receipts = {}; savedPaid = []; baseline = null;
       editorOpen = true; $('editor').hidden = false;
       fillFields(); renderLangs(); renderDays(); renderPay(); renderLines(); renderBook(); renderChecklist(); renderTranslations(); renderLive();
       $('dirty').textContent = 'New trip, not saved yet'; $('see').style.display = 'none'; editingText();
@@ -307,7 +317,7 @@
     }
     function openTrip(id) {
       if (editorOpen && dirty && !confirm('You have unsaved changes on this trip. Discard them?')) return;
-      trip = loadTripById(id); dirty = false; lastCl = '';
+      trip = loadTripById(id); dirty = false; lastCl = ''; baseline = clone(trip);
       editorOpen = true; $('editor').hidden = false;
       fillFields(); renderLangs(); renderDays(); renderPay(); renderLines(); renderBook(); renderChecklist(); renderTranslations(); renderLive();
       $('dirty').textContent = 'No unsaved changes';
@@ -370,8 +380,49 @@
       $(p[0]).addEventListener('input', function () { trip.guide = trip.guide || {}; trip.guide[p[1]] = this.value; guideHint(); mark(); });
     });
     $('g-share').addEventListener('change', function () { trip.guide = trip.guide || {}; trip.guide.share = this.checked; guideHint(); mark(); });
+    /* ---------- updates log: what the client sees under "View last updates" ---------- */
+    var baseline = null;
+    function dFmt(iso) { return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); }
+    function describeChanges(a, b) {
+      var out = [], ad = a.days || [], bd = b.days || [];
+      bd.forEach(function (d, i) {
+        var o = ad[i];
+        if (!o) out.push('Day ' + (i + 1) + ' was added' + (d.title || d.place ? ': ' + (d.title || d.place) : '') + '.');
+        else if (['title', 'place', 'desc', 'stay', 'meals'].some(function (k) { return (o[k] || '') !== (d[k] || ''); })) out.push('Day ' + (i + 1) + (d.place ? ' (' + d.place + ')' : '') + ' was updated.');
+      });
+      if (ad.length > bd.length) out.push('A day was removed from the itinerary.');
+      if ((a.start || '') !== (b.start || '') && b.start) out.push('Your departure date is now ' + dFmt(b.start + 'T12:00:00') + '.');
+      (b.payments || []).forEach(function (p) { var o = (a.payments || []).filter(function (x) { return x.id === p.id; })[0]; if (p.paid && !(o && o.paid)) out.push('Payment received: ' + (p.note || 'payment') + '.'); });
+      (b.bookings || []).forEach(function (x) { var o = (a.bookings || []).filter(function (y) { return y.name === x.name; })[0]; if (x.status === 'confirmed' && !(o && o.status === 'confirmed')) out.push('Confirmed: ' + x.name + '.'); });
+      var ga = a.guide || {}, gb = b.guide || {};
+      if (gb.share && (gb.whatsapp || gb.email || gb.instagram) && (!ga.share || ga.whatsapp !== gb.whatsapp || ga.email !== gb.email || ga.instagram !== gb.instagram)) out.push('You can now contact your tour guide.');
+      else if (gb.name && (ga.name || '') !== gb.name) out.push('Your guide is now ' + gb.name + '.');
+      if (+a.price !== +b.price) out.push('The price of your trip was updated.');
+      if (JSON.stringify([a.included, a.excluded]) !== JSON.stringify([b.included, b.excluded])) out.push('What is included in your trip was updated.');
+      var items = function (t) { var m = {}; (t.checklist || []).forEach(function (g) { (g.items || []).forEach(function (i) { if (!i.dynamic) m[i.id] = i.title; }); }); return m; }, ia = items(a), ib = items(b);
+      Object.keys(ib).forEach(function (id) { if (!(id in ia) && ib[id]) out.push('New item in your checklist: ' + ib[id] + '.'); });
+      return out;
+    }
+    function addUpdate(list, text) {
+      var day = new Date().toISOString().slice(0, 10);
+      if (list.some(function (u) { return u.text === text && String(u.date).slice(0, 10) === day; })) return list;
+      return [{ id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), date: new Date().toISOString(), text: text }].concat(list);
+    }
+    function renderUpdates() {
+      var ups = (trip.updates || []).slice().sort(function (x, y) { return String(y.date).localeCompare(String(x.date)); });
+      $('u-list').innerHTML = ups.length ? ups.map(function (u) { return '<li data-uid="' + esc(u.id) + '"><span class="upd-date">' + esc(dFmt(u.date)) + '</span><span class="upd-text">' + esc(u.text) + '</span><button type="button" class="btn ghost small" data-urm aria-label="Remove this update">Remove</button></li>'; }).join('') : '<li class="upd-none">No updates yet. They appear here as you save changes.</li>';
+    }
+    $('u-add').addEventListener('click', function () {
+      var v = String($('u-new').value || '').trim(); if (!v) { $('u-new').focus(); return; }
+      trip.updates = addUpdate(trip.updates || [], v); $('u-new').value = ''; renderUpdates(); mark();
+    });
+    $('u-new').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('u-add').click(); } });
+    $('u-list').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-urm]'); if (!b) return;
+      var id = b.closest('li').getAttribute('data-uid'); trip.updates = (trip.updates || []).filter(function (u) { return u.id !== id; }); renderUpdates(); mark();
+    });
     function fillFields() {
-      fillGuide();
+      fillGuide(); renderUpdates();
       Object.keys(map).forEach(function (id) { $(id).value = trip[map[id]] || ''; });
       $('f-phone').value = trip.phone || ''; $('f-price').value = trip.price;
       $('f-finaldays').value = finalDays(trip); $('f-warndays').value = finalWarn(trip);
@@ -705,13 +756,15 @@
       trip.bookings = trip.bookings.filter(function (b) { return (b.name || '').trim(); });
       trip.checklist.forEach(function (g) { g.items = g.items.filter(function (i) { return i.dynamic || (i.title || '').trim(); }); });
       applyRules(trip);
+      var prevUps = (trip.updates || []).slice();
+      if (baseline) describeChanges(baseline, trip).reverse().forEach(function (tx) { trip.updates = addUpdate(trip.updates || [], tx); });
       var fresh = trip.payments.filter(function (p) { return p.paid && savedPaid.indexOf(p.id) < 0; });
       $('dirty').textContent = 'Saving…';
       saveTrip(trip).then(function (ok) {
-        if (!ok) { $('dirty').textContent = 'Not saved'; toast('Could not save. Check your connection and try again.'); return; }
+        if (!ok) { trip.updates = prevUps; $('dirty').textContent = 'Not saved'; toast('Could not save. Check your connection and try again.'); return; }
         var wasNew = isNew;
         if (isNew) { isNew = false; $('see').style.display = ''; $('see').href = 'trip.html?trip=' + trip.id; editingText(); try { history.replaceState(null, '', '?trip=' + trip.id); } catch (e) {} setNav(); renderTable(); }
-        dirty = false; $('dirty').textContent = 'Saved';
+        dirty = false; $('dirty').textContent = 'Saved'; baseline = clone(trip); renderUpdates();
         savedPaid = trip.payments.filter(function (p) { return p.paid; }).map(function (p) { return p.id; });
         renderLines(); renderBook(); renderChecklist(); renderPay(); renderTranslations(); renderLive();
         if (wasNew) { toast('Trip created. ' + trip.email + ' can now sign in to the portal.'); return; }

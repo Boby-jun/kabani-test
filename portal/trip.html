@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261221c">
+  <link rel="stylesheet" href="portal.css?v=20261221d">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -58,6 +58,7 @@
     </section>
 
     <div class="wrap">
+      <div class="card updates" id="updates-card" hidden></div>
       <div class="card attn" id="attn" hidden></div>
       <div class="stamps" id="stamps" aria-label="Milestones"></div>
 
@@ -123,7 +124,7 @@
 
   <script src="vendor/supabase.js"></script>
   <script src="config.js?v=20261117a"></script>
-  <script src="i18n.js?v=20261221a"></script>
+  <script src="i18n.js?v=20261221b"></script>
   <script src="portal.js?v=20261221a"></script>
   <script>
   portalStart('any').then(function () {
@@ -179,6 +180,27 @@
         (gIgUrl ? '<a class="btn ghost" href="' + esc(gIgUrl) + '" target="_blank" rel="noopener">' + icon('camera') + t('Instagram') + '</a>' : '') +
         '</div><p class="guide-lines">' + (g.whatsapp ? '<span><b>WhatsApp</b> ' + esc(g.whatsapp) + '</span>' : '') + (g.email ? '<span><b>' + t('Email') + '</b> ' + esc(g.email) + '</span>' : '') + '</p></div>');
     }
+
+    /* last updates: a dated record of what changed in this trip; "new" = since the visitor last opened the list */
+    (function () {
+      var ups = (trip.updates || []).slice().sort(function (x, y) { return String(y.date).localeCompare(String(x.date)); });
+      if (!ups.length) return;
+      var key = 'kabani_seen_' + (trip.id || ''), seen = 0; try { seen = +localStorage.getItem(key) || 0; } catch (e) {}
+      var fresh = DB.admin ? 0 : ups.filter(function (u) { return +new Date(u.date) > seen; }).length;
+      var box = $('updates-card');
+      function list() {
+        return ups.map(function (u) { var isNew = !DB.admin && +new Date(u.date) > seen; return '<li' + (isNew ? ' class="is-new"' : '') + '><span class="upd-date">' + esc(fmt(new Date(u.date), { day: 'numeric', month: 'long', year: 'numeric' })) + (isNew ? ' <b class="upd-new">' + t('New') + '</b>' : '') + '</span><span class="upd-text">' + esc(u.text) + '</span></li>'; }).join('');
+      }
+      box.innerHTML = '<div class="attn-head"><span class="badge">' + icon('bell') + '</span><div><h3>' + t('Last updates') + '</h3><p>' + t('Changes to your trip, newest first.') + '</p></div><button type="button" class="btn ghost upd-btn" id="upd-btn" aria-expanded="false" aria-controls="upd-list">' + t('View last updates') + (fresh ? ' <b class="upd-count">' + fresh + '</b>' : '') + '</button></div><ol class="upd-list" id="upd-list" hidden></ol>';
+      box.hidden = false;
+      $('upd-btn').addEventListener('click', function () {
+        var open = this.getAttribute('aria-expanded') === 'true', ol = $('upd-list');
+        if (open) { ol.hidden = true; this.setAttribute('aria-expanded', 'false'); this.firstChild.textContent = t('View last updates'); return; }
+        ol.innerHTML = list(); ol.hidden = false; this.setAttribute('aria-expanded', 'true'); this.firstChild.textContent = t('Hide last updates');
+        var c = this.querySelector('.upd-count'); if (c) c.remove();
+        if (!DB.admin) { try { localStorage.setItem(key, String(Date.now())); } catch (e) {} }
+      });
+    })();
 
     /* pricing */
     var paid = paidSum(trip), left = Math.max(0, trip.price - paid), pct = trip.price ? Math.round(paid / trip.price * 100) : 0;
