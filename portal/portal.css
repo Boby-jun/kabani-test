@@ -937,11 +937,11 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 /* the hidden native <select> behind each custom pop-up must stay 1px, or it stretches the page sideways */
 .field select.cs-native { width: 1px; min-height: 1px; height: 1px; padding: 0; border: 0; }
 
-/* contact your tour guide */
-.guide-note { margin-top: 36px; border-color: var(--green-dark); }
-.guide-note + .attn { margin-top: 20px; }
-.guide-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+/* contact your tour guide (inside the guide card) */
+.guide-contact { margin-top: 22px; padding-top: 20px; border-top: 2px solid var(--line); }
+.guide-contact h4 { font-size: 20px; font-weight: 600; color: var(--green-dark); }
+.guide .guide-contact-sub { margin-top: 4px; font-size: 16px; color: var(--muted); }
+.guide-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
 .guide-actions .btn svg { width: 20px; height: 20px; margin-right: 8px; vertical-align: -4px; }
-.guide-contact { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
-.guide-contact p { margin: 4px 0 0; font-size: 16px; }
-.guide-contact b { display: inline-block; min-width: 84px; font-weight: 600; }
+.guide .guide-lines { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 14px; font-size: 16px; }
+.guide-lines b { font-weight: 600; margin-right: 6px; }
