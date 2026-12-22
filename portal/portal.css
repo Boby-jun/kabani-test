@@ -1016,7 +1016,8 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .gt-due small { color: var(--muted); font-size: 14px; line-height: 1.35; }
 .gt-state { justify-self: start; margin-top: 11px; }
 .gt-row .btn { min-height: 48px; justify-self: end; }
-@media (max-width: 760px) {
+#gt-rows { container-type: inline-size; }
+@container (max-width: 680px) {
   .gt-head { display: none; }
   .gt-row { grid-template-columns: minmax(0, 1fr) auto auto; row-gap: 10px; column-gap: 12px; padding: 18px 0; }
   .gt-row textarea { grid-column: 1 / -1; }
