@@ -11,3 +11,10 @@ window.WHATS_NEW = [
     fr: { t: 'Voir les dernières mises à jour', d: 'Une liste datée de chaque changement de votre voyage, pour voir ce qui est nouveau depuis votre dernière visite.' },
     es: { t: 'Ver las últimas novedades', d: 'Una lista con fecha de cada cambio de su viaje, para ver qué hay de nuevo desde su última visita.' } }
 ];
+
+/* What's new for tour guides: shown in the guide portal (English only for now), newest first, same rules as above. */
+window.GUIDE_WHATS_NEW = [
+  { date: '2026-12-22', t: 'Last updates for each trip', d: 'Open "Last updates" on a trip to see every change since your last visit: itinerary, dates, new tasks, confirmations and when the client updated their details.' },
+  { date: '2026-12-22', t: 'Departure details from your clients', d: 'Flights, food, special needs and preferences now appear under "Prepared by the client", and the main ones at the top of each trip.' },
+  { date: '2026-12-22', t: 'Your tasks', d: 'Kabani Safaris can give you a to-do list for each trip, with due dates. Tick each task when it is done.' }
+];

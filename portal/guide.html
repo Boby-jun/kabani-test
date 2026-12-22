@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261223c">
+  <link rel="stylesheet" href="portal.css?v=20261223d">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -34,7 +34,8 @@
   <script src="vendor/supabase.js"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261221c"></script>
-  <script src="portal.js?v=20261223c"></script>
+  <script src="whatsnew.js?v=20261223d"></script>
+  <script src="portal.js?v=20261223d"></script>
   <script>
   /* GUIDE PORTAL, FIRST DRAFT.
      A guide sees the trips they lead: dates, the whole itinerary, the client's contact details, what the client
@@ -64,13 +65,40 @@
     function infoCount(t) { var s = infoState(t.id) || {}; return shownOf(t).filter(function (f) { return String(s[f.k] || '').trim(); }).length; }
     /* the client's contact details open up only once the client can see the guide's own details (the admin ticks "share") */
     function isShared(t) { var g = t.guide || {}; return !!(g.share && (g.whatsapp || g.email || g.instagram)); }
+    /* last updates: what Kabani Safaris logged for the guide, plus the client's own "details updated" date (no prices, no payments) */
+    function updatesOf(t) {
+      var ups = (t.guideUpdates || []).slice(), st = infoState(t.id);
+      if (st && st.at) ups.push({ id: 'client-info', date: st.at, text: 'The client updated their departure details.' });
+      return ups.sort(function (x, y) { return String(y.date).localeCompare(String(x.date)); });
+    }
+    function whatsNewHtml() {
+      var items = (window.GUIDE_WHATS_NEW || []).slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+      if (!items.length) return '';
+      var recent = Date.now() - 14 * 86400000;
+      return '<section id="whatsnew"><div class="sec-head"><h2>What\'s new in your portal</h2><p class="lede">New things you can now do here, newest first.</p></div><div class="card"><ol class="upd-list wn-list">' + items.map(function (it) {
+        var isNew = +new Date(it.date + 'T12:00:00') > recent;
+        return '<li><span class="upd-date">' + esc(fmt(new Date(it.date + 'T12:00:00'), long)) + (isNew ? ' <b class="upd-new">New</b>' : '') + '</span><span class="upd-text"><b>' + esc(it.t) + '</b><br>' + esc(it.d) + '</span></li>';
+      }).join('') + '</ol></div></section>';
+    }
+    function bindUpdates(t) {
+      var btn = $('upd-btn'); if (!btn) return;
+      var key = 'kabani_gseen_' + t.id;
+      btn.addEventListener('click', function () {
+        var open = this.getAttribute('aria-expanded') === 'true', ol = $('upd-list'), seen = 0; try { seen = +localStorage.getItem(key) || 0; } catch (e) {}
+        if (open) { ol.hidden = true; this.setAttribute('aria-expanded', 'false'); this.firstChild.textContent = 'View last updates'; return; }
+        ol.innerHTML = updatesOf(t).map(function (u) { var isNew = +new Date(u.date) > seen; return '<li' + (isNew ? ' class="is-new"' : '') + '><span class="upd-date">' + esc(fmt(new Date(u.date), long)) + (isNew ? ' <b class="upd-new">New</b>' : '') + '</span><span class="upd-text">' + esc(u.text) + '</span></li>'; }).join('');
+        ol.hidden = false; this.setAttribute('aria-expanded', 'true'); this.firstChild.textContent = 'Hide last updates';
+        var c = this.querySelector('.upd-count'); if (c) c.remove();
+        try { localStorage.setItem(key, String(Date.now())); } catch (e) {}
+      });
+    }
     function tasksOf(t) { return t.guideTasks || []; }
     function doneOf(id) { return (DB.todos[id] || {}).__gt || {}; }
 
     /* ---------- list of trips ---------- */
     function renderList() {
       $('back-all').hidden = true;
-      $('nav').innerHTML = '<a href="#trips">My trips</a>';
+      $('nav').innerHTML = '<a href="#trips">My trips</a>' + (whatsNewHtml() ? '<a href="#whatsnew">What\'s new</a>' : '');
       var up = mine.slice().sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); });
       $('app').innerHTML = swap + '<div class="sec-head" id="trips"><h1 style="font-size:clamp(30px,4vw,44px)">Your trips</h1><p class="lede">The safaris you lead for Kabani Safaris, soonest first. Open a trip to see the client, the itinerary and what to do before you travel.</p></div>' +
         (up.length ? '<div class="gp-list">' + up.map(function (t) {
@@ -78,14 +106,14 @@
           return '<a class="card gp-trip" href="guide.html?guide=' + esc(gid) + '&trip=' + esc(t.id) + '"><div><b>' + esc(t.clientName) + '</b><span>' + esc(t.title) + '</span><small>' + esc(when(t)) + ' · ' + esc(countdown(t)) + '</small></div>' +
             '<div class="gp-chips"><span class="chip' + (!tasksOf(t).length ? '' : open ? ' wait' : ' ok') + '">' + (!tasksOf(t).length ? 'No tasks yet' : open ? open + (open === 1 ? ' task to do' : ' tasks to do') : 'Tasks done') + '</span><span class="chip">' + infoCount(t) + ' of ' + shownOf(t).length + ' departure details</span></div></a>';
         }).join('') + '</div>' : '<div class="card"><p>No trips are assigned to you yet.</p></div>') +
-        '<p class="fine" style="margin-top:28px">You never see prices or payments here. Client contact details are shared with you for the trips you lead only.</p>';
+        '<p class="fine" style="margin-top:28px">You never see prices or payments here. Client contact details are shared with you for the trips you lead only.</p>' + whatsNewHtml();
       paintIcons();
     }
 
     /* ---------- one trip ---------- */
     function renderTrip(t) {
       var id = t.id; $('back-all').hidden = false;
-      $('nav').innerHTML = '<a href="#overview">Overview</a><a href="#contact">Client contact</a><a href="#details">Departure details</a><a href="#tasks">Your tasks</a><a href="#itinerary">Itinerary</a>';
+      $('nav').innerHTML = '<a href="#overview">Overview</a><a href="#contact">Client contact</a><a href="#details">Departure details</a><a href="#tasks">Your tasks</a><a href="#itinerary">Itinerary</a>' + (updatesOf(t).length ? '<a href="#updates">Last updates</a>' : '') + (whatsNewHtml() ? '<a href="#whatsnew">What\'s new</a>' : '');
       var places = {}; t.days.forEach(function (d) { String(d.place || '').split(' to ').forEach(function (p) { if (p) places[p] = 1; }); });
       var nD = t.days.length, stats = [[nD, nD === 1 ? 'day' : 'days'], [Math.max(0, nD - 1), nD === 2 ? 'night' : 'nights'], [t.countries || 1, (t.countries || 1) === 1 ? 'country' : 'countries'], [Object.keys(places).length, 'places']];
       var st = infoState(id) || {}, shared = isShared(t);
@@ -98,6 +126,8 @@
         '<section id="overview" class="gp-hero"><p class="gp-kicker">' + esc(countdown(t)) + '</p><h1 style="font-size:clamp(30px,4vw,44px)">' + esc(t.clientName) + '</h1><p class="lede">' + esc(t.title) + ' · ' + esc(when(t)) + '</p>' +
         '<div class="stats gp-stats">' + stats.map(function (s) { return '<div class="stat"><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join('') + '</div>' +
         (glance.length ? '<dl class="gp-glance">' + glance.map(function (g) { return '<div><dt>' + g[0] + '</dt><dd>' + esc(g[1]) + '</dd></div>'; }).join('') + '</dl>' : '') + '</section>' +
+        (function () { var ups = updatesOf(t); if (!ups.length) return ''; var seen = 0; try { seen = +localStorage.getItem('kabani_gseen_' + t.id) || 0; } catch (e) {} var fresh = ups.filter(function (u) { return +new Date(u.date) > seen; }).length;
+          return '<section id="updates"><div class="card updates"><div class="attn-head"><span class="badge">' + icon('bell') + '</span><div><h3>Last updates</h3><p>Changes to this trip, newest first.</p></div><button type="button" class="btn ghost upd-btn" id="upd-btn" aria-expanded="false" aria-controls="upd-list">View last updates' + (fresh ? ' <b class="upd-count">' + fresh + '</b>' : '') + '</button></div><ol class="upd-list" id="upd-list" hidden></ol></div></section>'; })() +
 
         '<section id="contact"><div class="sec-head"><h2>Client contact</h2><p class="lede">' + (shared ? 'Reach out before the trip to say hello and confirm the pickup.' : 'The client\'s phone number and email appear here once Kabani Safaris has introduced you.') + '</p></div>' + (!shared ? '<div class="card gp-locked"><span class="badge">' + icon('lock') + '</span><div><b>Not shared yet</b><p>Kabani Safaris shares the client\'s contact details with you at the same time as it gives the client yours. Until then, Rafael is your contact: ' + esc((t.contact || {}).whatsapp || '') + ' · ' + esc((t.contact || {}).email || '') + '</p></div></div>' : '<div class="card"><div class="gp-who"><b>' + esc(t.clientName) + '</b>' + (t.firstName ? '<span>Greet them as ' + esc(t.firstName) + '</span>' : '') + '</div><div class="guide-actions">' +
         (wa ? '<a class="btn" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">' + icon('chat') + 'WhatsApp ' + esc(t.firstName || 'client') + '</a>' : '') +
@@ -114,8 +144,9 @@
         t.days.map(function (d, i) {
           return '<details class="day"' + (i === 0 ? ' open' : '') + '><summary><span class="day-no">Day ' + (i + 1) + '</span><span><span class="day-title">' + esc(d.title) + '</span><span class="day-date">' + esc(fmt(addDays(t.start, i), { weekday: 'long', day: 'numeric', month: 'long' })) + ' · ' + esc(d.place) + '</span></span>' + icon('chevron') + '</summary>' +
             '<div class="day-body"><p>' + esc(d.desc) + '</p><div class="day-meta"><div>' + icon('bed') + '<span><small>Stay</small>' + esc(d.stay) + '</span></div><div>' + icon('meal') + '<span><small>Meals</small>' + esc(d.meals) + '</span></div></div></div></details>';
-        }).join('') + '</div></section>';
+        }).join('') + '</div></section>' + whatsNewHtml();
 
+      bindUpdates(t);
       function paintTasks() {
         var d = doneOf(id), c = tasks.filter(function (k) { return d[k.id]; }).length;
         $('gt-count').textContent = tasks.length ? c + ' of ' + tasks.length + ' done' : '';
