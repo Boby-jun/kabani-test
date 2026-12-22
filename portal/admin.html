@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261224b">
+  <link rel="stylesheet" href="portal.css?v=20261224c">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -63,7 +63,7 @@
               <select id="q-ready"><option value="any">Any</option><option value="attn">Needs attention</option><option value="lt50">Under 50%</option><option value="mid">50% to 99%</option><option value="full">Ready (100%)</option></select></div>
           </div>
           <div class="filter-foot"><span class="todo-count" id="f-count" aria-live="polite"></span><span class="legend" aria-label="Readiness colours"><span class="lg t-pay" data-icon="wallet">Payments</span><span class="lg t-book" data-icon="bed">Bookings</span><span class="lg t-todo" data-icon="list">Checklist</span></span><button class="btn ghost small" type="button" id="f-clear">Clear filters</button></div>
-          <div class="table-wrap">
+          <div class="table-wrap trips-wrap">
             <table class="table">
               <thead><tr><th>Client</th><th>Trip</th><th>Departure</th><th>Readiness</th><th>Deadlines</th><th><span class="sr">Actions</span></th></tr></thead>
               <tbody id="trip-rows"></tbody>
@@ -255,7 +255,7 @@
     </form>
   </dialog>
 
-  <script src="vendor/supabase.js?v=1797940834"></script>
+  <script src="vendor/supabase.js?v=1797944744"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261224b"></script>
   <script src="portal.js?v=20261224b"></script>
@@ -296,7 +296,7 @@
         var t = x.t, open = editorOpen && x.id === trip.id;
         var late = x.al.filter(function (a) { return a.s.level === 'late'; }).length, soon = x.al.length - late;
         var when = x.du < 0 ? 'Departed' : x.du === 0 ? 'Today' : 'In ' + plural(x.du, 'day');
-        return '<tr' + (open ? ' class="is-open"' : '') + '><td><b style="font-weight:500">' + esc(t.clientName) + '</b>' + (t.code ? '<small class="sub">' + esc(t.code) + (guideCode(t) ? ' · ' + esc(guideCode(t)) : '') + '</small>' : '') + '</td><td>' + esc(t.title) + '</td>' +
+        return '<tr' + (open ? ' class="is-open"' : '') + '><td><b style="font-weight:500">' + esc(t.clientName) + '</b>' + (t.code ? '<small class="sub code">' + esc(t.code) + '</small>' + (guideCode(t) ? '<small class="sub code">' + esc(guideCode(t)) + '</small>' : '') : '') + '</td><td>' + esc(t.title) + '</td>' +
           '<td>' + (t.start ? fmt(parseISO(t.start), shortDate) : 'No date') + '<small class="sub">' + when + '</small></td>' +
           '<td><div class="rd"><b class="rd-total" title="Overall readiness">' + x.r + '%</b>' + topicBars(x.rd, false) + '</div></td>' +
           '<td class="dl">' + ((late || soon) ? '<div class="dl-chips">' + (late ? '<span class="chip late"><i class="dot"></i>' + late + ' late</span>' : '') + (soon ? '<span class="chip soon"><i class="dot"></i>' + soon + ' soon</span>' : '') + '</div>' : '') + '</td>' +
