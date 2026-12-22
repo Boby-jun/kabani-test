@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261223a">
+  <link rel="stylesheet" href="portal.css?v=20261223b">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -84,6 +84,7 @@
             <div class="field"><label for="f-phone">Sign-in phone (optional)</label><input id="f-phone" type="tel" inputmode="tel" placeholder="+41 79 000 00 00"></div>
             <div class="field"><label for="f-title">Trip title</label><input id="f-title"></div>
             <div class="field"><label for="f-start">Departure (first day)</label><input id="f-start" type="date"></div>
+            <div class="field"><label for="f-trav">Number of travellers</label><input id="f-trav" type="number" min="1" max="30" step="1" inputmode="numeric" placeholder="1"></div>
           </div>
           <div class="field"><label for="f-sub">One-line summary</label><input id="f-sub"></div>
           <p class="hint" style="margin-top:0">Clients sign in only with a one-time code sent to their email address. They see only the trip whose email address matches. The phone number is for you to reach them and is not used to sign in.</p>
@@ -239,7 +240,7 @@
   <script src="vendor/supabase.js"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261221c"></script>
-  <script src="portal.js?v=20261223a"></script>
+  <script src="portal.js?v=20261223b"></script>
   <script src="finance.js?v=20261209a"></script>
   <script>
   portalStart('admin').then(function () { return financeLoad(); }).then(function () {
@@ -451,7 +452,7 @@
       fillGuide(); renderUpdates(); renderGT();
       $('g-see').href = 'guide.html?trip=' + encodeURIComponent(trip.id || '') + (trip.guide && trip.guide.guideId ? '&guide=' + encodeURIComponent(trip.guide.guideId) : '');
       Object.keys(map).forEach(function (id) { $(id).value = trip[map[id]] || ''; });
-      $('f-phone').value = trip.phone || ''; $('f-price').value = trip.price;
+      $('f-phone').value = trip.phone || ''; $('f-trav').value = trip.travellers || 1; $('f-price').value = trip.price;
       $('f-finaldays').value = finalDays(trip); $('f-warndays').value = finalWarn(trip);
     }
     Object.keys(map).forEach(function (id) {
@@ -462,6 +463,7 @@
       });
     });
     $('f-phone').addEventListener('input', function () { trip.phone = this.value; mark(); });
+    $('f-trav').addEventListener('input', function () { var n = Math.floor(+this.value); trip.travellers = n >= 1 ? Math.min(n, 30) : 1; mark(); });
     $('f-price').addEventListener('input', function () { trip.price = +this.value || 0; syncFinal(); renderLive(); mark(); });
     $('f-finaldays').addEventListener('input', function () { trip.finalDueDays = this.value === '' ? 14 : +this.value; syncFinal(); renderLive(); mark(); });
     $('f-warndays').addEventListener('input', function () { trip.finalWarnDays = this.value === '' ? 20 : +this.value; syncFinal(); renderLive(); mark(); });
