@@ -457,7 +457,7 @@ button.stamp:active { transform: scale(0.97); }
 .lg { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 500; color: var(--c); }
 .lg svg { width: 18px; height: 18px; }
 /* Below this width the progress bars no longer fit beside the ring, so the text drops under it. */
-.ready-txt { flex: 1 1 186px; min-width: 0; }
+.ready-txt { flex: 1 1 200px; min-width: 0; }
 .ready-txt h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; line-height: inherit; text-wrap: initial; }
 .ready-txt .tb { margin-top: 14px; }
 @media (max-width: 768px) {
