@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261223j">
+  <link rel="stylesheet" href="portal.css?v=20261223k">
   <link rel="stylesheet" href="guide-docs.css?v=20261222a">
 </head>
 <body>
@@ -32,11 +32,11 @@
     <div class="wrap" id="app" style="padding-top:88px"></div>
   </main>
 
-  <script src="vendor/supabase.js?v=1797933047"></script>
+  <script src="vendor/supabase.js?v=1797934908"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261221c"></script>
-  <script src="whatsnew.js?v=20261223j"></script>
-  <script src="portal.js?v=20261223j"></script>
+  <script src="whatsnew.js?v=20261223k"></script>
+  <script src="portal.js?v=20261223k"></script>
   <script src="guide-docs.js?v=20261222a"></script>
   <script>
   /* GUIDE PORTAL, FIRST DRAFT.
@@ -155,6 +155,8 @@
       var nD = t.days.length, stats = [[nD, nD === 1 ? 'day' : 'days'], [Math.max(0, nD - 1), nD === 2 ? 'night' : 'nights'], [t.countries || 1, (t.countries || 1) === 1 ? 'country' : 'countries'], [Object.keys(places).length, 'places']];
       var st = infoState(id) || {}, shared = isShared(t);
       var phone = String(st.whatsapp || t.phone || '').trim(), wa = phone.replace(/[^0-9]/g, '');
+      var oc = t.contact || {}, ocTel = String(oc.whatsapp || '').replace(/[^+0-9]/g, '');
+      var office = (ocTel ? '<a href="tel:' + esc(ocTel) + '">' + esc(oc.whatsapp) + '</a>' : '') + (oc.email ? '<a href="mailto:' + esc(oc.email) + '">' + esc(oc.email) + '</a>' : '');
       var PP = peopleOf(t), SHOWN = shownOf(t), groups = []; SHOWN.forEach(function (f) { var last = groups[groups.length - 1]; if (!last || last.g !== f.g) groups.push(last = { g: f.g, f: [] }); last.f.push(f); });
       var aboutHtml = '<h3 class="gp-group">' + (PP.group ? 'About the group' : 'About the client') + '</h3>' + (PP.group ? '<div class="gp-people">' + PP.list.map(function (p, i) { return '<div class="gp-person"><h4>' + esc(pname(p, i)) + '</h4><dl class="gp-info">' + personFields().map(function (f) { return rowHtml(f.label, p[f.k]); }).join('') + '</dl></div>'; }).join('') + '</div>' : '<dl class="gp-info">' + personFields().map(function (f) { return rowHtml(f.label, PP.list[0][f.k]); }).join('') + '</dl>');
       var rows = aboutHtml + groups.map(function (gr) { return '<h3 class="gp-group">' + esc(gr.g) + '</h3><dl class="gp-info">' + gr.f.map(function (f) { var v = String(st[f.k] || '').trim(); return '<div class="gp-row' + (v ? '' : ' empty') + '"><dt>' + esc(f.label) + '</dt><dd>' + (v ? esc(v) : 'Not filled in yet') + '</dd></div>'; }).join('') + '</dl>'; }).join('');
@@ -169,12 +171,12 @@
         (function () { var ups = updatesOf(t); if (!ups.length) return ''; var seen = 0; try { seen = +localStorage.getItem('kabani_gseen_' + t.id) || 0; } catch (e) {} var fresh = ups.filter(function (u) { return +new Date(u.date) > seen; }).length;
           return '<section id="updates"><div class="card updates"><div class="attn-head"><span class="badge">' + icon('bell') + '</span><div><h3>Last updates</h3><p>Changes to this trip, newest first.</p></div><button type="button" class="btn ghost upd-btn" id="upd-btn" aria-expanded="false" aria-controls="upd-list">View last updates' + (fresh ? ' <b class="upd-count">' + fresh + '</b>' : '') + '</button></div><ol class="upd-list" id="upd-list" hidden></ol></div></section>'; })() +
 
-        '<section id="contact"><div class="sec-head"><h2>Client contact</h2><p class="lede">' + (shared ? 'Reach out before the trip to say hello and confirm the pickup.' : 'The client\'s phone number and email appear here once Kabani Safaris has introduced you.') + '</p></div>' + (!shared ? '<div class="card gp-locked"><span class="badge">' + icon('lock') + '</span><div><b>Not shared yet</b><p>Kabani Safaris shares the client\'s contact details with you at the same time as it gives the client yours. Until then, Rafael is your contact: ' + esc((t.contact || {}).whatsapp || '') + ' · ' + esc((t.contact || {}).email || '') + '</p></div></div>' : '<div class="card"><div class="gp-who"><b>' + esc(t.clientName) + '</b>' + (t.firstName ? '<span>Greet them as ' + esc(t.firstName) + '</span>' : '') + '</div><div class="guide-actions">' +
-        (wa ? '<a class="btn" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">' + icon('chat') + 'WhatsApp ' + esc(t.firstName || 'client') + '</a>' : '') +
+        '<section id="contact"><div class="sec-head"><h2>Client contact</h2><p class="lede">' + (shared ? 'Reach out before the trip to say hello and confirm the pickup.' : 'The client\'s phone number and email appear here once Kabani Safaris has introduced you.') + '</p></div>' + (!shared ? '<div class="card gp-locked"><span class="badge">' + icon('lock') + '</span><div><b>Not shared yet</b><p>Kabani Safaris shares the client\'s contact details with you at the same time as it gives the client yours. Until then, Rafael is your contact.</p><div class="gp-office-links">' + office + '</div></div></div>' : '<div class="card"><div class="gp-who"><b>' + esc(t.clientName) + '</b>' + (t.firstName && t.firstName !== t.clientName ? '<span>Greet them as ' + esc(t.firstName) + '</span>' : '') + '</div><div class="guide-actions gp-actions">' +
+        (wa ? '<a class="btn" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">' + icon('chat') + 'WhatsApp</a>' : '') +
         (phone ? '<a class="btn ghost" href="tel:' + esc(phone.replace(/[^+0-9]/g, '')) + '">' + icon('phone') + 'Call</a>' : '') +
         (t.email ? '<a class="btn ghost" href="mailto:' + esc(t.email) + '">' + icon('mail') + 'Email</a>' : '') + '</div>' +
-        '<p class="guide-lines">' + (phone ? '<span><b>Phone</b> ' + esc(phone) + '</span>' : '<span><b>Phone</b> Not given yet</span>') + (t.email ? '<span><b>Email</b> ' + esc(t.email) + '</span>' : '') + '</p>' +
-        '<p class="fine" style="margin-top:14px">Kabani Safaris: ' + esc((t.contact || {}).whatsapp || '') + ' · ' + esc((t.contact || {}).email || '') + '</p></div>') + '</section>' +
+        '<dl class="gp-lines"><dt>Phone</dt><dd>' + (phone ? esc(phone) : 'Not given yet') + '</dd>' + (t.email ? '<dt>Email</dt><dd>' + esc(t.email) + '</dd>' : '') + '</dl>' +
+        '<div class="gp-office"><b>Need help? Kabani Safaris</b>' + office + '</div></div>') + '</section>' +
 
         '<section id="details"><div class="sec-head"><h2>Prepared by the client</h2><p class="lede">Flights, food, needs and preferences, filled in by the client in their portal. ' + n + ' of ' + infoTotal(t) + ' answered' + (n < infoTotal(t) ? '. Ask about the rest when you get in touch.' : '.') + '</p></div><div class="card">' + rows + (st.at ? '<p class="fine" style="margin-top:12px">Last updated by the client on ' + esc(fmt(new Date(st.at), long)) + '.</p>' : '') + '</div></section>' +
 
