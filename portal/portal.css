@@ -1082,3 +1082,4 @@ small.gp-code { display: block; font-variant-numeric: tabular-nums; letter-spaci
 .field { align-content: start; }
 .field > .fine, .field > small.fine { margin-top: 0; }
 .form-grid > .field { min-width: 0; }
+.field input[type="date"], .gt-due input[type="date"] { height: 48px; }
