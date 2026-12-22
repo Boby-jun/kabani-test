@@ -1054,3 +1054,20 @@ fieldset.person .field input, fieldset.person .field textarea, fieldset.person .
 
 .gp-phase { margin: 22px 0 4px; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tan-text); }
 .gp-phase:first-child { margin-top: 14px; }
+
+.trip-code { margin: 18px 0 0; font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; }
+.trip-code b { margin-left: 6px; padding: 4px 10px; border: 2px solid currentColor; font-variant-numeric: tabular-nums; letter-spacing: 0.1em; }
+.gp-code { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+.gp-code b { color: var(--dark); font-variant-numeric: tabular-nums; letter-spacing: 0.08em; }
+small.gp-code { display: block; font-variant-numeric: tabular-nums; letter-spacing: 0.08em; }
+.db-trips { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.db-trips h4 { margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tan-text); }
+.db-trip { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 8px 0; border-top: 1px solid var(--line); }
+.db-trip:first-of-type { border-top: 0; }
+.db-trip code { font: inherit; font-weight: 600; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+.db-trip span { color: var(--muted); }
+.db-trip a { margin-left: auto; }
+.db-link { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; margin-top: 12px; }
+.db-link input { width: 220px; min-height: 48px; padding: 10px 14px; background: #fff; border: 2px solid var(--dark); border-radius: 0; text-transform: uppercase; }
+.db-link input:focus { outline: 3px solid var(--ochre); outline-offset: 0; }
+.db-link-msg { flex-basis: 100%; margin: 0; font-size: 14px; color: var(--muted); }

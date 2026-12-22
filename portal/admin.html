@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261223l">
+  <link rel="stylesheet" href="portal.css?v=20261223m">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -84,6 +84,7 @@
             <div class="field"><label for="f-email">Sign-in email</label><input id="f-email" type="email" inputmode="email"></div>
             <div class="field"><label for="f-phone">Sign-in phone (optional)</label><input id="f-phone" type="tel" inputmode="tel" placeholder="+41 79 000 00 00"></div>
             <div class="field"><label for="f-title">Trip title</label><input id="f-title"></div>
+            <div class="field"><label for="f-code">Trip code</label><input id="f-code" autocapitalize="characters" spellcheck="false" placeholder="KS-2703-IND"><small class="fine" id="f-code-h" style="margin-top:0">The reference you, your client and the guide can quote. It stays the same if you move the departure.</small></div>
             <div class="field"><label for="f-start">Departure (first day)</label><input id="f-start" type="date"></div>
             <div class="field"><label for="f-trav">Number of travellers</label><input id="f-trav" type="number" min="1" max="30" step="1" inputmode="numeric" placeholder="1"><small class="fine">1 = "About yourself". 2 or more = "About your group", with one card per person (Client 1, Client 2…).</small></div>
           </div>
@@ -246,10 +247,10 @@
     </form>
   </dialog>
 
-  <script src="vendor/supabase.js?v=1797934973"></script>
+  <script src="vendor/supabase.js?v=1797935395"></script>
   <script src="config.js?v=20261117a"></script>
-  <script src="i18n.js?v=20261221c"></script>
-  <script src="portal.js?v=20261223l"></script>
+  <script src="i18n.js?v=20261223m"></script>
+  <script src="portal.js?v=20261223m"></script>
   <script src="finance.js?v=20261209a"></script>
   <script>
   portalStart('admin').then(function () { return financeLoad(); }).then(function () {
@@ -271,7 +272,7 @@
     }
     function passes(x) {
       var qc = $('q-client').value.trim().toLowerCase(), qt = $('q-trip').value.trim().toLowerCase(), dep = $('q-dep').value, rd = $('q-ready').value;
-      if (qc && x.t.clientName.toLowerCase().indexOf(qc) < 0) return false;
+      if (qc && (x.t.clientName + ' ' + (x.t.code || '')).toLowerCase().indexOf(qc) < 0) return false;
       if (qt && x.t.title.toLowerCase().indexOf(qt) < 0) return false;
       if (dep === 'past' && x.du >= 0) return false;
       if (dep !== 'any' && dep !== 'past' && (x.du < 0 || x.du > +dep)) return false;
@@ -287,7 +288,7 @@
         var t = x.t, open = editorOpen && x.id === trip.id;
         var late = x.al.filter(function (a) { return a.s.level === 'late'; }).length, soon = x.al.length - late;
         var when = x.du < 0 ? 'Departed' : x.du === 0 ? 'Today' : 'In ' + plural(x.du, 'day');
-        return '<tr' + (open ? ' class="is-open"' : '') + '><td><b style="font-weight:500">' + esc(t.clientName) + '</b></td><td>' + esc(t.title) + '</td>' +
+        return '<tr' + (open ? ' class="is-open"' : '') + '><td><b style="font-weight:500">' + esc(t.clientName) + '</b>' + (t.code ? '<small class="sub">' + esc(t.code) + '</small>' : '') + '</td><td>' + esc(t.title) + '</td>' +
           '<td>' + (t.start ? fmt(parseISO(t.start), shortDate) : 'No date') + '<small class="sub">' + when + '</small></td>' +
           '<td><div class="rd"><b class="rd-total" title="Overall readiness">' + x.r + '%</b>' + topicBars(x.rd, false) + '</div></td>' +
           '<td class="dl">' + ((late || soon) ? '<div class="dl-chips">' + (late ? '<span class="chip late"><i class="dot"></i>' + late + ' late</span>' : '') + (soon ? '<span class="chip soon"><i class="dot"></i>' + soon + ' soon</span>' : '') + '</div>' : '') + '</td>' +
@@ -494,6 +495,7 @@
       fillGuide(); renderUpdates(); renderGU(); renderGT();
       $('g-see').href = 'guide.html?trip=' + encodeURIComponent(trip.id || '') + (trip.guide && trip.guide.guideId ? '&guide=' + encodeURIComponent(trip.guide.guideId) : '');
       Object.keys(map).forEach(function (id) { $(id).value = trip[map[id]] || ''; });
+      $('f-code').value = trip.code || ''; $('f-code-h').textContent = CODE_HINT; $('f-code-h').style.color = '';
       $('f-phone').value = trip.phone || ''; $('f-trav').value = trip.travellers || 1; $('f-price').value = trip.price;
       $('f-finaldays').value = finalDays(trip); $('f-warndays').value = finalWarn(trip);
     }
@@ -504,6 +506,13 @@
         mark();
       });
     });
+    var CODE_HINT = 'The reference you, your client and the guide can quote. It stays the same if you move the departure.';
+    $('f-code').addEventListener('input', function () {
+      var c = normCode(this.value), h = $('f-code-h'); trip.code = c;
+      var clash = c && codeTaken(c, trip.id); h.textContent = clash ? 'Another trip already has this code. Choose a different one.' : CODE_HINT; h.style.color = clash ? 'var(--alert-dark)' : '';
+      mark();
+    });
+    $('f-code').addEventListener('blur', function () { this.value = trip.code || ''; });
     $('f-phone').addEventListener('input', function () { trip.phone = this.value; mark(); });
     $('f-trav').addEventListener('input', function () { var n = Math.floor(+this.value); trip.travellers = n >= 1 ? Math.min(n, 30) : 1; mark(); });
     $('f-price').addEventListener('input', function () { trip.price = +this.value || 0; syncFinal(); renderLive(); mark(); });
@@ -824,6 +833,8 @@
         trip.id = newTrip({ clientName: nm, email: em, title: tt }).id;
         if (!String(trip.firstName || '').trim()) trip.firstName = nm.split(/\s|&/)[0];
       }
+      if (!trip.code) trip.code = makeCode(trip);
+      if (codeTaken(trip.code, trip.id)) { toast('Another trip already has the code ' + trip.code + '. Choose a different one.'); $('f-code').focus(); return; }
       trip.included = clean(trip.included); trip.excluded = clean(trip.excluded);
       trip.bookings = trip.bookings.filter(function (b) { return (b.name || '').trim(); });
       trip.checklist.forEach(function (g) { g.items = g.items.filter(function (i) { return i.dynamic || (i.title || '').trim(); }); });
@@ -1033,6 +1044,7 @@
     window.addEventListener('scroll', onScroll, { passive: true });
 
     /* ---------- start ---------- */
+    DB.ids.forEach(function (id) { var t0 = DB.trips[id]; if (t0 && !t0.code) { t0.code = makeCode(Object.assign({ id: id }, t0)); saveTrip(t0); } });
     renderTable(); setNav();
     var wanted = new URLSearchParams(location.search).get('trip');
     if (wanted && loadTripById(wanted)) openTrip(wanted);

@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261215a">
+  <link rel="stylesheet" href="portal.css?v=20261223m">
   <link rel="stylesheet" href="guide-docs.css?v=20261222a">
 </head>
 <body>
@@ -45,10 +45,10 @@
     </div>
   </main>
 
-  <script src="vendor/supabase.js?v=1797934973"></script>
+  <script src="vendor/supabase.js?v=1797935395"></script>
   <script src="config.js?v=20261117a"></script>
-  <script src="i18n.js?v=20261124a"></script>
-  <script src="portal.js?v=20261207c"></script>
+  <script src="i18n.js?v=20261223m"></script>
+  <script src="portal.js?v=20261223m"></script>
   <script src="finance.js?v=20261209a"></script>
   <script src="guide-docs.js?v=20261222a"></script>
   <script>
@@ -186,11 +186,44 @@
       return [r.country, r.kind, r.type].filter(Boolean).join(' · ');
     }
     function dl(pairs) { var rows = pairs.filter(function (p) { return p[1] !== '' && p[1] != null && !(Array.isArray(p[1]) && !p[1].length); }); return rows.length ? '<dl class="db-dl">' + rows.map(function (p) { return '<div><dt>' + esc(p[0]) + '</dt><dd>' + esc(Array.isArray(p[1]) ? p[1].join(', ') : p[1]) + '</dd></div>'; }).join('') + '</dl>' : '<p class="hint" style="margin:0">Nothing filled in yet. Press Edit.</p>'; }
+    /* ---------- trips linked to a guide, and linking by trip code ---------- */
+    var linkMsg = {}, linkAsk = {};
+    function guideName(r) { return [r.first, r.last].filter(Boolean).join(' ') || r.name || ''; }
+    function tripsOf(r) { return Object.keys(DB.trips).map(function (k) { return DB.trips[k]; }).filter(function (t) { return t.guide && t.guide.guideId === r.id; }).sort(function (a, b) { return String(a.start || '').localeCompare(String(b.start || '')); }); }
+    function tripsBlock(r) {
+      var list = tripsOf(r), id = esc(r.id);
+      return '<div class="db-trips"><h4>Trips with this guide</h4>' + (list.length ? list.map(function (t) {
+        return '<div class="db-trip"><code>' + esc(t.code || 'No code yet') + '</code><b style="font-weight:500">' + esc(t.clientName) + '</b><span>' + esc(t.title) + (t.start ? ' · ' + esc(fmt(parseISO(t.start), { day: 'numeric', month: 'short', year: 'numeric' })) : '') + '</span>' +
+          '<button type="button" class="btn ghost small" data-unlink="' + esc(t.id) + '" data-g="' + id + '">Unlink</button><a class="btn ghost small" href="admin.html?trip=' + encodeURIComponent(t.id) + '">Open trip</a></div>';
+      }).join('') : '<p class="hint" style="margin:0">No trips yet.</p>') +
+        '<div class="db-link"><input data-linkcode="' + id + '" aria-label="Trip code to link" placeholder="Trip code, e.g. KS-2703-IND" autocapitalize="characters" spellcheck="false"><button type="button" class="btn ghost small" data-link="' + id + '">Link this guide to a trip</button><p class="db-link-msg" data-linkmsg="' + id + '" aria-live="polite">' + esc(linkMsg[r.id] || '') + '</p></div></div>';
+    }
+    function say(gid, m) { linkMsg[gid] = m; var el = document.querySelector('[data-linkmsg="' + gid + '"]'); if (el) el.textContent = m; }
+    document.addEventListener('click', function (e) {
+      var un = e.target.closest('[data-unlink]'), ln = e.target.closest('[data-link]');
+      if (un) {
+        var t = DB.trips[un.getAttribute('data-unlink')]; if (!t) return;
+        t.guide = Object.assign({}, t.guide, { guideId: '', name: '', base: '', languages: [], whatsapp: '', email: '', instagram: '', share: false });
+        saveTrip(t).then(function () { toast('Guide removed from ' + (t.code || t.clientName) + '.'); linkMsg = {}; render(); });
+        return;
+      }
+      if (!ln) return;
+      var gid = ln.getAttribute('data-link'), r = FIN.guides[gid], inp = document.querySelector('[data-linkcode="' + gid + '"]'), code = normCode(inp.value), t2 = tripByCode(code);
+      if (!code) { say(gid, 'Type the trip code first.'); return; }
+      if (!t2) { say(gid, 'No trip has the code ' + code + '. Check it on the Trips page.'); return; }
+      var cur = t2.guide && t2.guide.guideId;
+      if (cur === gid) { say(gid, code + ' is already linked to this guide.'); return; }
+      if (cur && linkAsk[gid] !== code) { linkAsk[gid] = code; say(gid, code + ' (' + t2.clientName + ') already has ' + (t2.guide.name || 'another guide') + '. Press the button again to replace them.'); return; }
+      var c = r.contract || {};
+      t2.guide = Object.assign({}, t2.guide, { guideId: gid, name: guideName(r), base: r.base || '', languages: (r.languages || []).slice(), whatsapp: c.whatsapp ? ((c.cc ? c.cc + ' ' : '') + c.whatsapp) : '', email: c.email || '', instagram: c.instagram || '' });
+      linkAsk = {};
+      saveTrip(t2).then(function (ok) { linkMsg = {}; toast(ok ? guideName(r) + ' is now the guide for ' + code + '.' : 'Could not save. Try again.'); render(); });
+    });
     function detail(r) {
       var x = r.rate || {}, lo = num(x.low), hi = num(x.high), cur = x.cur || 'USD';
       var low = lo === '' ? '' : cur + ' ' + lo, high = hi === '' ? '' : cur + ' ' + hi;
       if (r.category === 'operator') { var oc2 = r.contract || {}; return dl([['Based in', r.base], ['Countries they operate in', countriesOf(r)], ['What they offer', r.offers || []], ['Languages', r.languages || []], ['Cars', r.fleet], ['Guides', r.guide_src], ['Currency', cur], ['Guide rate per day', money1(r, 'guide')], ['Car rate per day (up to 6 people)', money1(r, 'car')], ['Contract', ({ none: 'No contract yet', sent: 'Sent, waiting for signature', signed: 'Signed' })[oc2.status || 'none']], ['Signed on', dstr(oc2.signed)], ['Ends on', dstr(oc2.expires)], ['Notes', r.notes]].concat(contactPairs(r))); }
-      if (r.category === 'guide') { var c = r.contract || {}; return dl([['Company', r.company], ['Based in', r.base], ['Countries they cover', countriesOf(r)], ['What they offer', r.offers || []], ['Languages', r.languages || []], ['Currency', (r.rate || {}).cur || 'USD'], ['Daily rate (drives the car himself)', money1(r, 'day')], ['Daily external rate (another driver needed)', money1(r, 'ext')], ['Car rate per day (up to 6 people)', money1(r, 'car')], ['Contract', ({ none: 'No contract yet', sent: 'Sent, waiting for signature', signed: 'Signed' })[c.status || 'none']], ['Signed on', dstr(c.signed)], ['Ends on', dstr(c.expires)], ['Notes', r.notes]].concat(contactPairs(r))) + (usedBy(r) ? '<p class="hint" style="margin:10px 0 0">Used in ' + usedBy(r) + (usedBy(r) === 1 ? ' cost' : ' costs') + ' on the Payments page.</p>' : '') + '<div class="gd-box" data-gd="' + esc(r.id) + '"></div>'; }
+      if (r.category === 'guide') { var c = r.contract || {}; return tripsBlock(r) + dl([['Company', r.company], ['Based in', r.base], ['Countries they cover', countriesOf(r)], ['What they offer', r.offers || []], ['Languages', r.languages || []], ['Currency', (r.rate || {}).cur || 'USD'], ['Daily rate (drives the car himself)', money1(r, 'day')], ['Daily external rate (another driver needed)', money1(r, 'ext')], ['Car rate per day (up to 6 people)', money1(r, 'car')], ['Contract', ({ none: 'No contract yet', sent: 'Sent, waiting for signature', signed: 'Signed' })[c.status || 'none']], ['Signed on', dstr(c.signed)], ['Ends on', dstr(c.expires)], ['Notes', r.notes]].concat(contactPairs(r))) + (usedBy(r) ? '<p class="hint" style="margin:10px 0 0">Used in ' + usedBy(r) + (usedBy(r) === 1 ? ' cost' : ' costs') + ' on the Payments page.</p>' : '') + '<div class="gd-box" data-gd="' + esc(r.id) + '"></div>'; }
       if (r.category === 'hotel') return dl([['Country', r.country], ['Location', r.location], ['Style', r.tier], ['Meals', r.meal], ['Price is', r.basis || 'per room per night'], ['Low season', low], ['High season', high], ['Where you read it', r.source], ['Date checked', dstr(r.checked)], ['Notes', r.notes]].concat(contactPairs(r)));
       return dl([['Country', r.country], ['Kind', r.kind], ['Fee type', r.type], ['Price is', r.basis || 'per person'], ['Low season', low], ['High season', high], ['Where you read it', r.source], ['Date checked', dstr(r.checked)], ['Notes', r.notes]].concat(contactPairs(r)));
     }

@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261223l">
+  <link rel="stylesheet" href="portal.css?v=20261223m">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -50,6 +50,7 @@
           <div>
             <div class="count"><b id="count-n">0</b><span id="count-l"></span></div>
             <div class="stats" id="stats"></div>
+            <p class="trip-code" id="h-code" hidden></p>
           </div>
           <div class="ready">
             <div class="ring"><svg viewBox="0 0 112 112" aria-hidden="true"><circle class="bg" cx="56" cy="56" r="46"/><circle class="fg" id="ring-fg" cx="56" cy="56" r="46"/></svg><strong id="ring-n">0%</strong></div>
@@ -137,10 +138,10 @@
     </div>
   </main>
 
-  <script src="vendor/supabase.js?v=1797934973"></script>
+  <script src="vendor/supabase.js?v=1797935395"></script>
   <script src="config.js?v=20261117a"></script>
-  <script src="i18n.js?v=20261221c"></script>
-  <script src="portal.js?v=20261223l"></script>
+  <script src="i18n.js?v=20261223m"></script>
+  <script src="portal.js?v=20261223m"></script>
   <script src="whatsnew.js?v=20261221a"></script>
   <script>
   portalStart('any').then(function () {
@@ -164,6 +165,7 @@
     var nDays = trip.days.length, nights = Math.max(0, nDays - 1);
     var end = addDays(trip.start, nDays - 1);
     var target = du > 0 ? du : 0;
+    if (trip.code) { $('h-code').hidden = false; $('h-code').innerHTML = esc(t('Trip code')) + ' <b>' + esc(trip.code) + '</b>'; }
     $('count-l').textContent = du > 0 ? t('days until your safari begins on {date}', { date: fmt(parseISO(trip.start), { day: 'numeric', month: 'long', year: 'numeric' }) })
       : (du >= -(nDays - 1) ? t('You are on safari. Enjoy every moment.') : t('Welcome back. We hope it was unforgettable.'));
     var n = $('count-n'), reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

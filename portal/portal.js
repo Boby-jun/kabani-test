@@ -185,6 +185,16 @@ function deleteTrip(id) {
   return sb.from('trips').delete().eq('id', id).then(function (r) { if (!r.error) { delete DB.trips[id]; delete DB.todos[id]; DB.ids = DB.ids.filter(function (x) { return x !== id; }); } return !r.error; });
 }
 
+/* Trip reference code, e.g. KS-2703-IND = departure March 2027 + first letters of the client's first name. Fixed once saved; Rafael can edit it. */
+function codeBase(t) {
+  var n = String(t.firstName || t.clientName || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z]/g, '').toUpperCase();
+  var d = String(t.start || '').replace(/-/g, '').slice(2, 6) || '0000';
+  return 'KS-' + d + '-' + (n + 'XXX').slice(0, 3);
+}
+function normCode(c) { return String(c || '').toUpperCase().replace(/\s+/g, '').replace(/[^A-Z0-9-]/g, ''); }
+function codeTaken(code, id) { code = normCode(code); return Object.keys((typeof DB !== 'undefined' && DB.trips) || {}).some(function (k) { return k !== id && normCode(DB.trips[k].code) === code; }); }
+function makeCode(t) { var b = codeBase(t), c = b, i = 2; while (codeTaken(c, t.id)) c = b + '-' + (i++); return c; }
+function tripByCode(code) { code = normCode(code); if (!code) return null; var k = Object.keys(DB.trips).filter(function (x) { return normCode(DB.trips[x].code) === code; })[0]; return k ? DB.trips[k] : null; }
 /* A new, mostly empty trip with the standard checklist, included and excluded lists. */
 function newTrip(o) {
   var slug = String(o.clientName || 'trip').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'trip';
@@ -192,6 +202,7 @@ function newTrip(o) {
   var t = clone(TRIP_TEMPLATE);
   t.id = id; t.clientName = o.clientName; t.firstName = String(o.clientName || '').split(/\s|&/)[0];
   t.email = String(o.email || '').trim().toLowerCase(); t.title = o.title; t.start = o.start || '';
+  if (String(o.clientName || '').trim()) t.code = makeCode(t);
   return applyRules(t);
 }
 /* What the client tells their guide (stored in the client's own progress record as __info; the guide reads it). Practical things only: no medical history. */
