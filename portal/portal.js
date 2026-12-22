@@ -128,7 +128,7 @@ function watchActivity() {
   });
   setInterval(function () { if (idleExpired()) expireSession(); }, 30000);
 }
-function signOut() { return sb.auth.signOut().catch(function () {}).then(function () { try { localStorage.removeItem(ACT_KEY); localStorage.removeItem(KEEP_KEY); } catch (e) {} clearFlag(); location.href = 'index.html?out=1'; }); }
+function signOut() { return sb.auth.signOut().catch(function () {}).then(function () { try { localStorage.removeItem(ACT_KEY); localStorage.removeItem(KEEP_KEY); localStorage.removeItem('kabani_portal_role'); } catch (e) {} clearFlag(); location.href = 'index.html?out=1'; }); }
 function bindSignOut() {
   [].forEach.call(document.querySelectorAll('[data-signout]'), function (a) {
     a.addEventListener('click', function (e) { e.preventDefault(); if (confirm(t('Sign out? You will need a new code to come back.'))) signOut(); });

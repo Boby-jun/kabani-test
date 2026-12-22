@@ -1097,3 +1097,16 @@ small.gp-code { display: block; font-variant-numeric: tabular-nums; letter-spaci
 @media (hover: hover) and (pointer: fine) { .step:hover:not(:disabled) { background: var(--sand, #f1e7d6); } }
 .step-n { min-width: 2ch; text-align: center; font-size: 24px; font-weight: 600; color: var(--dark); font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .step { transition: none; } }
+
+/* first login screen: who is logging in? */
+.role-grid { display: grid; gap: 14px; }
+.role { display: flex; align-items: center; gap: 16px; width: 100%; padding: 18px 20px; text-align: left; background: #fff; color: var(--dark); border: 2px solid var(--dark); border-radius: 0; font: inherit; cursor: pointer; transition: background .15s, transform .1s; }
+.role:focus-visible { outline: 3px solid var(--ochre); outline-offset: 2px; }
+.role:active { transform: scale(0.985); }
+.role-ic { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--sand, #f1e7d6); }
+.role-ic svg { width: 24px; height: 24px; }
+.role-t { display: grid; gap: 2px; }
+.role-t b { font-size: 20px; font-weight: 600; }
+.role-t small { font-size: 15px; line-height: 1.4; color: var(--muted); }
+@media (hover: hover) and (pointer: fine) { .role:hover { background: var(--sand, #f1e7d6); } }
+@media (prefers-reduced-motion: reduce) { .role { transition: none; } }
