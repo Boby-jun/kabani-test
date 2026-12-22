@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261223t">
+  <link rel="stylesheet" href="portal.css?v=20261223u">
   <link rel="stylesheet" href="guide-docs.css?v=20261222a">
 </head>
 <body>
@@ -32,7 +32,7 @@
     <div class="wrap" id="app" style="padding-top:88px"></div>
   </main>
 
-  <script src="vendor/supabase.js?v=1797936721"></script>
+  <script src="vendor/supabase.js?v=1797936851"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261223r"></script>
   <script src="whatsnew.js?v=20261223r"></script>
@@ -151,8 +151,7 @@
     function renderTrip(t) {
       var id = t.id; $('back-all').hidden = false;
       $('nav').innerHTML = '<a href="#overview">Overview</a>' + (updatesOf(t).length ? '<a href="#updates">Last updates</a>' : '') + '<a href="#contact">Client contact</a><a href="#details">Departure details</a><a href="#tasks">Your tasks</a><a href="#itinerary">Itinerary</a>' + (whatsNewHtml() ? '<a href="#whatsnew">What\'s new</a>' : '');
-      var places = {}; t.days.forEach(function (d) { String(d.place || '').split(' to ').forEach(function (p) { if (p) places[p] = 1; }); });
-      var nD = t.days.length, stats = [[nD, nD === 1 ? 'day' : 'days'], [Math.max(0, nD - 1), nD === 2 ? 'night' : 'nights'], [t.countries || 1, (t.countries || 1) === 1 ? 'country' : 'countries'], [Object.keys(places).length, 'places']];
+      var nD = t.days.length, stats = [[nD, nD === 1 ? 'day' : 'days'], [Math.max(0, nD - 1), nD === 2 ? 'night' : 'nights'], [t.countries || 1, (t.countries || 1) === 1 ? 'country' : 'countries']];
       var st = infoState(id) || {}, shared = isShared(t);
       var phone = String(st.whatsapp || t.phone || '').trim(), wa = phone.replace(/[^0-9]/g, '');
       var oc = t.contact || {}, ocTel = String(oc.whatsapp || '').replace(/[^+0-9]/g, '');

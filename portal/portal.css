@@ -78,15 +78,15 @@ h3 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
 .ring strong { position: absolute; inset: 0; display: grid; place-items: center; font-size: 28px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .ready h3 { font-size: 22px; }
 .ready p { font-size: 15px; color: var(--muted); margin-top: 4px; }
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
 .stat { border: 2px solid rgba(255,255,255,0.35); padding: 14px 16px; background: rgba(26,51,68,0.55); }
 .stat b { display: block; font-size: 34px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
 .stat span { font-size: 14px; color: rgba(255,255,255,0.78); }
-/* Four across needs about 480px for "countries". With less room (phones, or the client page's half column) they go two by two, figure and word on one line. */
+/* Narrow phones and the client page's half column: tighter boxes so "countries" still fits three across. */
 :has(> .stats) { container: stats / inline-size; }
-@container stats (max-width: 479px) {
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .stat { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; padding: 12px 14px; }
+@container stats (max-width: 359px) {
+  .stats { gap: 8px; }
+  .stat { padding: 12px 10px; }
 }
 .stamps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 36px; }
 .stamp { text-align: center; padding: 18px 10px 16px; border: 2px dashed rgba(45,45,45,0.45); background: transparent; color: var(--muted); transition: background .3s, border-color .3s; }
@@ -1089,12 +1089,11 @@ small.gp-code { display: block; font-variant-numeric: tabular-nums; letter-spaci
 
 /* a small +/- counter: label, then [-]  2 travellers  [+] */
 .field > .lbl { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tan-text); line-height: 18px; }
-.stepper { display: inline-flex; align-items: center; gap: 14px; justify-self: start; }
+.stepper { display: inline-flex; align-items: center; gap: 18px; justify-self: start; }
 .step { width: 44px; height: 44px; padding: 0; display: inline-grid; place-items: center; background: #fff; color: var(--dark); border: 2px solid var(--dark); border-radius: 0; font: inherit; font-size: 24px; line-height: 1; cursor: pointer; transition: background .15s, transform .1s; }
 .step:active:not(:disabled) { transform: scale(0.94); }
 .step:focus-visible { outline: 3px solid var(--ochre); outline-offset: 2px; }
 .step:disabled { opacity: 0.35; cursor: default; }
 @media (hover: hover) and (pointer: fine) { .step:hover:not(:disabled) { background: var(--sand, #f1e7d6); } }
-.step-n { min-width: 7.5em; font-size: 16px; color: var(--muted); }
-.step-n b { margin-right: 2px; font-size: 24px; font-weight: 600; color: var(--dark); font-variant-numeric: tabular-nums; }
+.step-n { min-width: 2ch; text-align: center; font-size: 24px; font-weight: 600; color: var(--dark); font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .step { transition: none; } }
