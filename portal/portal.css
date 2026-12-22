@@ -1162,3 +1162,11 @@ small.gp-code { display: block; font-variant-numeric: tabular-nums; letter-spaci
 
 /* Guide login: access code box */
 #gcode { text-transform: uppercase; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+
+/* admin: guide trips page */
+.gt-guide { margin-top: 22px; }
+.gt-head { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.gt-head h2 { margin: 0; }
+.gt-head p { margin: 4px 0 0; }
+.gt-prog { min-width: 110px; }
+.gt-prog span { display: block; font-size: 13px; margin-bottom: 4px; }

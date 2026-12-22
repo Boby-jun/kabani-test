@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-lang-fixed="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Guide trips — Kabani Safaris</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="portal.css?v=20261224f">
+</head>
+<body>
+  <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+  <div class="sidebar-backdrop"></div>
+  <aside class="sidebar" id="site-menu">
+    <button class="sidebar-close" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+    <a class="sidebar-logo" href="admin.html">Kabani <span>Safaris</span></a>
+    <div class="sidebar-sub">Admin</div>
+    <nav class="sidebar-nav" id="nav">
+      <a href="admin.html">Client trips</a>
+      <a href="guide-trips.html" class="active" aria-current="page">Guide trips</a>
+      <a href="payments.html">Payments</a>
+      <a href="guides.html">Database</a>
+      <a href="todo.html">To-do</a>
+    </nav>
+    <a class="sidebar-web" href="https://boby-jun.github.io/kabani-test/" data-icon="arrow-left">Back to website</a>
+    <div class="sidebar-foot">Signed in as admin<br><span id="who"></span><br><a href="index.html" data-signout>Sign out</a></div>
+  </aside>
+
+  <main>
+    <div class="wrap">
+
+      <section id="gtrips">
+        <div class="sec-head"><h1 style="font-size:clamp(34px,4.4vw,54px)">Guide trips</h1><p class="lede">Every guide and the trips they run. Edit a trip or a guide, or open the guide's own portal to see exactly what they see.</p></div>
+
+        <div class="card">
+          <div class="form-grid">
+            <div class="field"><label for="q-text">Guide, client or trip</label><input id="q-text" type="search" autocomplete="off" placeholder="Name or title"></div>
+            <div class="field"><label for="q-dep">Departure</label>
+              <select id="q-dep"><option value="any">Any date</option><option value="up">Upcoming</option><option value="past">Already departed</option></select></div>
+          </div>
+          <div class="filter-foot"><span class="todo-count" id="f-count" aria-live="polite"></span><button class="btn ghost small" type="button" id="q-clear">Clear filters</button></div>
+        </div>
+
+        <div id="g-list"></div>
+        <p class="fine" id="g-none" hidden></p>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="vendor/supabase.js?v=1797951140"></script>
+  <script src="config.js?v=20261117a"></script>
+  <script src="i18n.js?v=20261224f"></script>
+  <script src="finance.js?v=20261209a"></script>
+  <script src="portal.js?v=20261224f"></script>
+  <script>
+  portalStart('admin').then(function () { return financeLoad(); }).then(function () {
+    return sb.from('guide_access').select('guide_id,created_at,last_used_at').then(function (r) { return r.error ? {} : r.data.reduce(function (m, x) { m[x.guide_id] = x; return m; }, {}); });
+  }).then(function (ACCESS) {
+    bindSignOut();
+    var $ = function (id) { return document.getElementById(id); };
+    $('who').textContent = DB.email;
+    var shortDate = { day: 'numeric', month: 'short', year: 'numeric' };
+    function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+    function gname(g) { return [g.first, g.last].filter(Boolean).join(' ') || g.name || 'Guide'; }
+    function bar(done, total, cls) { var p = total ? Math.round(done / total * 100) : 0; return '<div class="gt-prog"><span>' + done + ' of ' + total + '</span><div class="bar ' + cls + '" role="progressbar" aria-valuenow="' + p + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + p + '%"></i></div></div>'; }
+
+    var trips = tripIds().map(loadTripById).filter(Boolean);
+    var guides = Object.keys(FIN.guides).map(function (k) { return FIN.guides[k]; }).sort(function (a, b) { return gname(a).localeCompare(gname(b)); });
+    var noGuide = trips.filter(function (t) { return !(t.guide && t.guide.guideId && FIN.guides[t.guide.guideId]); }).length;
+
+    function tripRow(t) {
+      var todo = DB.todos[t.id] || {}, tasks = guideTasksOf(t), doneT = tasks.filter(function (k) { return todo.__gt && todo.__gt[k.id]; }).length;
+      var bks = t.bookings || [], ticked = bks.filter(function (b) { return guideTick(b, todo); }).length;
+      var du = t.start ? daysUntil(t.start) : null, when = du == null ? '' : du < 0 ? 'Departed' : du === 0 ? 'Today' : 'In ' + plural(du, 'day');
+      return '<tr><td><b style="font-weight:500">' + esc(t.clientName) + '</b>' + (t.code ? '<small class="sub code">' + esc(t.code) + '</small>' : '') + '</td><td>' + esc(t.title) + '</td>' +
+        '<td>' + (t.start ? fmt(parseISO(t.start), shortDate) : 'No date') + '<small class="sub">' + when + '</small></td>' +
+        '<td>' + (tasks.length ? bar(doneT, tasks.length, 'gold') : '<small class="sub">No tasks</small>') + '</td>' +
+        '<td>' + (bks.length ? bar(ticked, bks.length, 'green') : '<small class="sub">No bookings</small>') + '</td>' +
+        '<td><span class="row"><a class="btn small ghost" href="admin.html?trip=' + encodeURIComponent(t.id) + '">Edit</a><a class="btn small ghost" href="guide.html?guide=' + encodeURIComponent(t.guide.guideId) + '&trip=' + encodeURIComponent(t.id) + '">View as guide</a><a class="btn small ghost" href="trip.html?trip=' + encodeURIComponent(t.id) + '">View as client</a></span></td></tr>';
+    }
+    function render() {
+      var q = $('q-text').value.trim().toLowerCase(), dep = $('q-dep').value, filtering = !!q || dep !== 'any', html = '', shownTrips = 0, shownGuides = 0;
+      guides.forEach(function (g) {
+        var mine = trips.filter(function (t) { return t.guide && t.guide.guideId === g.id; });
+        var nameHit = q && gname(g).toLowerCase().indexOf(q) >= 0;
+        var rows = mine.filter(function (t) {
+          if (q && !nameHit && (t.clientName + ' ' + t.title + ' ' + (t.code || '')).toLowerCase().indexOf(q) < 0) return false;
+          var past = t.start && daysUntil(t.start) < 0;
+          return dep === 'any' || (dep === 'past' ? past : !past);
+        }).sort(function (a, b) { return String(a.start || '9999').localeCompare(String(b.start || '9999')); });
+        if (filtering && !rows.length) return;
+        shownGuides++; shownTrips += rows.length;
+        var a = ACCESS[g.id], chip = a ? '<span class="chip ok">Access code made</span>' : '<span class="chip wait">No access code yet</span>';
+        html += '<div class="card gt-guide"><div class="gt-head"><div><h2>' + esc(gname(g)) + '</h2><p class="fine">' + esc([g.base, plural(mine.length, 'trip')].filter(Boolean).join(' · ')) + '</p></div>' +
+          '<div class="row">' + chip + '<a class="btn small ghost" href="guides.html?guide=' + encodeURIComponent(g.id) + '">Edit guide</a><a class="btn small ghost" href="guide.html?guide=' + encodeURIComponent(g.id) + '">Open guide portal</a></div></div>' +
+          (rows.length ? '<div class="table-wrap trips-wrap"><table class="table"><thead><tr><th>Client</th><th>Trip</th><th>Departure</th><th>Guide tasks</th><th>Bookings ticked</th><th><span class="sr">Actions</span></th></tr></thead><tbody>' + rows.map(tripRow).join('') + '</tbody></table></div>'
+            : '<p class="hint">No trips linked to this guide yet. Pick the guide in a trip, under Tour guide.</p>') + '</div>';
+      });
+      $('g-list').innerHTML = html;
+      $('f-count').textContent = plural(shownGuides, 'guide') + ' · ' + plural(shownTrips, 'trip');
+      var none = $('g-none');
+      if (!guides.length) { none.hidden = false; none.textContent = 'No guides in the Database yet.'; }
+      else if (noGuide && !filtering) { none.hidden = false; none.innerHTML = plural(noGuide, 'client trip') + ' without a guide yet. <a href="admin.html">Go to client trips</a>.'; }
+      else none.hidden = true;
+    }
+    $('q-text').addEventListener('input', render); $('q-dep').addEventListener('change', render);
+    $('q-clear').addEventListener('click', function () { $('q-text').value = ''; $('q-dep').value = 'any'; render(); });
+    render();
+  });
+  </script>
+<script src="/kabani-test/test-banner.js"></script>
+</body>
+</html>
