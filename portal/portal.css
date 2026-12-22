@@ -1024,3 +1024,6 @@ fieldset.person .field input, fieldset.person .field textarea, fieldset.person .
 .gp-person { padding: 16px 20px; background: #fff; border: 2px solid var(--dark); }
 .gp-person h4 { margin: 0 0 8px; font-size: 18px; font-weight: 600; }
 .gp-person .gp-row:first-child { padding-top: 0; }
+
+.gp-phase { margin: 22px 0 4px; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tan-text); }
+.gp-phase:first-child { margin-top: 14px; }

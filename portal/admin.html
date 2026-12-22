@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261223h">
+  <link rel="stylesheet" href="portal.css?v=20261223i">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -29,7 +29,7 @@
         <div class="nav-trip-list" id="trip-menu-list" hidden>
           <a href="#client">Client and trip</a>
           <a href="#guide-sec">Tour guide</a>
-          <a href="#guide-tasks">Other guide tasks</a>
+          <a href="#guide-tasks">Guide to-do list</a>
           <a href="#days">Itinerary days</a>
           <a href="#money">Price and payments</a>
           <a href="#bookings">Bookings</a>
@@ -113,7 +113,7 @@
       </section>
 
       <section id="guide-tasks">
-        <div class="sec-head"><h2>Other tasks for the guide</h2><p class="lede">Optional. The guide's main to-do list is already this trip's bookings (see "Bookings" above): when the guide ticks a booking, your client sees it as confirmed. Anything else you want the guide to do goes here, with an optional due date. They tick each task when it is done, and you see the same ticks here.</p></div>
+        <div class="sec-head"><h2>To-do list for the guide</h2><p class="lede">Optional. The guide has two lists. The first is this trip's bookings (see "Bookings" above): when the guide ticks a booking, your client sees it as confirmed. The second is this to-do list. It fills in by itself for every trip with a guide, and the dates follow the departure date. Edit, remove or add tasks for this trip as you like. They tick each task when it is done, and you see the same ticks here.</p></div>
         <div class="card">
           <div id="gt-rows"></div>
           <div class="row" style="gap:12px;flex-wrap:wrap;margin-top:14px"><button class="btn ghost small" type="button" id="gt-add" data-icon="plus">Add a task</button><button class="btn ghost small" type="button" id="gt-usual">Add the usual tasks</button></div>
@@ -246,10 +246,10 @@
     </form>
   </dialog>
 
-  <script src="vendor/supabase.js?v=1797932200"></script>
+  <script src="vendor/supabase.js?v=1797932961"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261221c"></script>
-  <script src="portal.js?v=20261223h"></script>
+  <script src="portal.js?v=20261223i"></script>
   <script src="finance.js?v=20261209a"></script>
   <script>
   portalStart('admin').then(function () { return financeLoad(); }).then(function () {
@@ -385,7 +385,7 @@
       trip.guide = trip.guide || {};
       var g = trip.guide, c = r.contact || {};
       g.guideId = r.id; g.name = gName(r); g.base = r.base || ''; g.languages = (r.languages || []).slice(); g.whatsapp = gWhats(r); g.email = c.email || ''; g.instagram = c.instagram || '';
-      fillGuide(); closePick(); $('g-pick').focus(); mark(); toast('Guide details filled in from the Database.');
+      fillGuide(); renderGT(); closePick(); $('g-pick').focus(); mark(); toast('Guide details filled in from the Database.');
     });
     function fillGuide() {
       var g = trip.guide || {}, db = g.guideId && FIN.guides && FIN.guides[g.guideId];
@@ -437,8 +437,8 @@
       (b.bookings || []).forEach(function (x) { var o = (a.bookings || []).filter(function (y) { return y.name === x.name; })[0]; if (x.status === 'confirmed' && !(o && o.status === 'confirmed')) out.push('Confirmed: ' + x.name + '.'); });
       var ga = a.guide || {}, gb = b.guide || {};
       if (gb.share && !ga.share) out.push('You and the client can now contact each other. Their phone number and email are in "Client contact".');
-      var ta = {}; (a.guideTasks || []).forEach(function (k) { ta[k.id] = k; });
-      (b.guideTasks || []).forEach(function (k) { var o = ta[k.id]; if (!o) out.push('New task: ' + k.title + '.'); else if ((o.due || '') !== (k.due || '') && k.due) out.push('New due date for "' + k.title + '": ' + dFmt(k.due + 'T12:00:00') + '.'); });
+      var ta = {}; guideTasksOf(a).forEach(function (k) { ta[k.id] = k; });
+      guideTasksOf(b).forEach(function (k) { var o = ta[k.id]; if (!o) out.push('New task: ' + k.title + '.'); else if (o.rel ? false : (o.due || '') !== (k.due || '') && k.due) out.push('New due date for "' + k.title + '": ' + dFmt(k.due + 'T12:00:00') + '.'); });
       if (JSON.stringify([a.included, a.excluded]) !== JSON.stringify([b.included, b.excluded])) out.push('What is included in the trip was updated.');
       return out;
     }
@@ -474,20 +474,20 @@
       var id = b.closest('li').getAttribute('data-uid'); trip.guideUpdates = (trip.guideUpdates || []).filter(function (u) { return u.id !== id; }); renderGU(); mark();
     });
     /* ---------- tasks for the guide ---------- */
-    var USUAL_TASKS = ['Say hello to the client on WhatsApp', 'Confirm the pickup place and time', 'Check dietary needs with every lodge', 'Check the vehicle: service, tyres, fuel, first-aid kit', 'Confirm park permits and entry times', 'Send Kabani Safaris a short update after each day'];
     function renderGT() {
+      if (!Array.isArray(trip.guideTasks) && guideTasksOf(trip).length) trip.guideTasks = clone(GUIDE_TASKS_DEFAULT);
       var done = (DB.todos[trip.id] || {}).__gt || {}, rows = trip.guideTasks || [];
       $('gt-rows').innerHTML = rows.length ? rows.map(function (k, i) {
-        return '<div class="gt-row" data-i="' + i + '"><div class="field"><label>Task</label><input data-gk="title" value="' + esc(k.title) + '"></div><div class="field"><label>Due</label><input data-gk="due" type="date" value="' + esc(k.due || '') + '"></div><span class="chip' + (done[k.id] ? ' ok' : '') + '">' + (done[k.id] ? 'Done' : 'Open') + '</span><button type="button" class="btn ghost small" data-grm aria-label="Remove task ' + (i + 1) + '">Remove</button></div>';
+        return '<div class="gt-row" data-i="' + i + '"><div class="field"><label>Task</label><input data-gk="title" value="' + esc(k.title) + '"></div><div class="field"><label>Due</label><input data-gk="due" type="date" value="' + esc(taskDue(trip, k)) + '">' + (k.rel ? '<small class="fine">' + esc(taskWhen(k)) + '. Moves with the departure date.</small>' : '') + '</div><span class="chip' + (done[k.id] ? ' ok' : '') + '">' + (done[k.id] ? 'Done' : 'Open') + '</span><button type="button" class="btn ghost small" data-grm aria-label="Remove task ' + (i + 1) + '">Remove</button></div>';
       }).join('') : '<p class="hint" style="margin:0">No tasks yet. Add your own, or start from the usual list.</p>';
     }
     function newTask(title) { return { id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: title || '', due: '' }; }
     $('gt-add').addEventListener('click', function () { trip.guideTasks = (trip.guideTasks || []).concat([newTask('')]); renderGT(); mark(); var r = $('gt-rows').querySelectorAll('[data-gk=title]'); if (r.length) r[r.length - 1].focus(); });
     $('gt-usual').addEventListener('click', function () {
-      var have = (trip.guideTasks || []).map(function (k) { return k.title; });
-      trip.guideTasks = (trip.guideTasks || []).concat(USUAL_TASKS.filter(function (x) { return have.indexOf(x) < 0; }).map(newTask)); renderGT(); mark();
+      var have = (trip.guideTasks || []).map(function (k) { return k.id; });
+      trip.guideTasks = (trip.guideTasks || []).concat(clone(GUIDE_TASKS_DEFAULT).filter(function (x) { return have.indexOf(x.id) < 0; })); renderGT(); mark();
     });
-    $('gt-rows').addEventListener('input', function (e) { var r = e.target.closest('.gt-row'); if (!r || !e.target.dataset.gk) return; trip.guideTasks[+r.dataset.i][e.target.dataset.gk] = e.target.value; mark(); });
+    $('gt-rows').addEventListener('input', function (e) { var r = e.target.closest('.gt-row'); if (!r || !e.target.dataset.gk) return; var k = trip.guideTasks[+r.dataset.i]; k[e.target.dataset.gk] = e.target.value; if (e.target.dataset.gk === 'due') delete k.rel; mark(); });
     $('gt-rows').addEventListener('click', function (e) { var b = e.target.closest('[data-grm]'); if (!b) return; trip.guideTasks.splice(+b.closest('.gt-row').dataset.i, 1); renderGT(); mark(); });
     function fillFields() {
       fillGuide(); renderUpdates(); renderGU(); renderGT();

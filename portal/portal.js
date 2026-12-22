@@ -324,6 +324,39 @@ function todoStats(t, todo) {
   t.checklist.forEach(function (g) { g.items.forEach(function (i) { total++; if (todo[i.id]) done++; }); });
   return { total: total, done: done };
 }
+/* The guide's to-do list. Due dates follow the trip: "days" counts from the first day ('start') or the last day ('end'),
+   so the dates move by themselves when the departure moves. A trip with a guide gets this list automatically until Rafael edits it. */
+var GUIDE_TASKS_DEFAULT = [
+  { id: 'd1', title: 'Read the itinerary and the client\'s departure details (flights, food, special needs, preferences)', rel: { ref: 'start', days: -35 } },
+  { id: 'd2', title: 'Check the dietary needs and allergies with every lodge and camp', rel: { ref: 'start', days: -21 } },
+  { id: 'd3', title: 'Confirm the park permits and entry times', rel: { ref: 'start', days: -14 } },
+  { id: 'd4', title: 'Check the vehicle: service, tyres, spare wheel, fuel, first-aid kit, water, charging cables', rel: { ref: 'start', days: -7 } },
+  { id: 'd5', title: 'Prepare cash or mobile money for small expenses, if you think it might be useful', rel: { ref: 'start', days: -7 } },
+  { id: 'd6', title: 'Contact the client: say hello, confirm the pickup place and time, check their flight, and share the weather and road conditions for the first days', rel: { ref: 'start', days: -4 } },
+  { id: 'd7', title: 'Tell Kabani Safaris straight away about any change, delay or problem', rel: { ref: 'start', days: 0 } },
+  { id: 'd8', title: 'Send the photos to the client', rel: { ref: 'end', days: 2 } },
+  { id: 'd9', title: 'Post the photos and tag Kabani Safaris', rel: { ref: 'end', days: 3 } },
+  { id: 'd10', title: 'Send Kabani Safaris your receipts and final expenses', rel: { ref: 'end', days: 3 } },
+  { id: 'd11', title: 'Note what could be improved for the next group', rel: { ref: 'end', days: 3 } }
+];
+function guideTasksOf(t) { return Array.isArray(t.guideTasks) ? t.guideTasks : (t.guide && (t.guide.guideId || t.guide.name) ? GUIDE_TASKS_DEFAULT : []); }
+function tripEndISO(t) { return t.start && t.days && t.days.length ? toISO(addDays(t.start, t.days.length - 1)) : t.start || ''; }
+function taskDue(t, k) {
+  if (k.rel && t.start) { var base = k.rel.ref === 'end' ? tripEndISO(t) : t.start; return toISO(addDays(base, k.rel.days)); }
+  return k.due || '';
+}
+function taskWhen(k) {
+  if (!k.rel) return '';
+  var n = Math.abs(k.rel.days), e = k.rel.ref === 'end';
+  if (!e && k.rel.days === 0) return 'on the first day';
+  return n + (n === 1 ? ' day ' : ' days ') + (e ? 'after the trip' : k.rel.days < 0 ? 'before departure' : 'after departure');
+}
+/* which part of the trip a task belongs to */
+function taskPhase(t, k) {
+  if (k.rel) return k.rel.ref === 'end' ? 'after' : k.rel.days >= 0 ? 'during' : 'before';
+  var d = k.due; if (!d || !t.start) return 'before';
+  return d < t.start ? 'before' : d <= tripEndISO(t) ? 'during' : 'after';
+}
 /* a booking counts as confirmed when Kabani Safaris confirmed it OR the tour guide ticked it in the guide portal (kept in the client's progress record as __bk) */
 function bookingKey(b) { return String(b.id || b.name || ''); }
 function guideTick(b, todo) { return !!(todo && todo.__bk && todo.__bk[bookingKey(b)]); }

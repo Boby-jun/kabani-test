@@ -9,7 +9,8 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261223h">
+  <link rel="stylesheet" href="portal.css?v=20261223i">
+  <link rel="stylesheet" href="guide-docs.css?v=20261222a">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -31,11 +32,12 @@
     <div class="wrap" id="app" style="padding-top:88px"></div>
   </main>
 
-  <script src="vendor/supabase.js?v=1797932200"></script>
+  <script src="vendor/supabase.js?v=1797932961"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261221c"></script>
-  <script src="whatsnew.js?v=20261223h"></script>
-  <script src="portal.js?v=20261223h"></script>
+  <script src="whatsnew.js?v=20261223i"></script>
+  <script src="portal.js?v=20261223i"></script>
+  <script src="guide-docs.js?v=20261222a"></script>
   <script>
   /* GUIDE PORTAL, FIRST DRAFT.
      A guide sees the trips they lead: dates, the whole itinerary, the client's contact details, what the client
@@ -49,7 +51,8 @@
     var qs = new URLSearchParams(location.search);
 
     /* which guide? In this draft you pick one; later it is the signed-in guide, matched by their email. */
-    var all = tripIds().map(loadTripById).filter(function (t) { return t && t.guide && t.guide.guideId; });
+    if (!DB.admin) document.querySelector('.admin-bar').hidden = true;
+    var all = (DB.admin ? tripIds() : []).map(loadTripById).filter(function (t) { return t && t.guide && t.guide.guideId; });
     var guides = {}; all.forEach(function (t) { guides[t.guide.guideId] = t.guide.name; });
     var gid = qs.get('guide') && guides[qs.get('guide')] ? qs.get('guide') : Object.keys(guides)[0];
     var mine = all.filter(function (t) { return t.guide.guideId === gid; });
@@ -105,7 +108,7 @@
         try { localStorage.setItem(key, String(Date.now())); } catch (e) {}
       });
     }
-    function tasksOf(t) { return t.guideTasks || []; }
+    function tasksOf(t) { return guideTasksOf(t); }
     /* the guide's main to-do list is the trip's bookings: ticking one shows it as confirmed on the client's page */
     function bookingsOf(t) { return (t.bookings || []).filter(function (b) { return String(b.name || '').trim(); }); }
     function openCount(t) { return bookingsOf(t).filter(function (b) { return !bookingOk(b, DB.todos[t.id]); }).length + tasksOf(t).filter(function (k) { return !doneOf(t.id)[k.id]; }).length; }
@@ -113,8 +116,23 @@
     function doneOf(id) { return (DB.todos[id] || {}).__gt || {}; }
 
     /* ---------- list of trips ---------- */
+    function mountDocs() {
+      GuideDocs.mountGuide($('gd-slot'), {
+        guideId: DB.admin ? gid : '', me: DB.email.toLowerCase(),
+        empty: DB.admin ? '' : '<div class="card"><p>Nothing to sign yet. Kabani Safaris will share your agreement here.</p></div>',
+        onPaint: function (n) {
+          if (!n || $('nav').querySelector('[href="#agreement"]')) return;
+          var a = document.createElement('a'); a.href = '#agreement'; a.textContent = 'Your agreement'; $('nav').insertBefore(a, $('nav').querySelector('[href="#whatsnew"]'));
+        }
+      });
+    }
     function renderList() {
       $('back-all').hidden = true;
+      if (!DB.admin) {   /* trips stay hidden from real guides until the database can send them a copy without prices */
+        $('nav').innerHTML = '';
+        $('app').innerHTML = '<div class="sec-head"><h1 style="font-size:clamp(30px,4vw,44px)">Your guide portal</h1><p class="lede">Your documents with Kabani Safaris.</p></div><div id="gd-slot" class="gd-solo"></div>';
+        mountDocs(); return;
+      }
       $('nav').innerHTML = '<a href="#trips">My trips</a>' + (whatsNewHtml() ? '<a href="#whatsnew">What\'s new</a>' : '');
       var up = mine.slice().sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); });
       $('app').innerHTML = swap + '<div class="sec-head" id="trips"><h1 style="font-size:clamp(30px,4vw,44px)">Your trips</h1><p class="lede">The safaris you lead for Kabani Safaris, soonest first. Open a trip to see the client, the itinerary and what to do before you travel.</p></div>' +
@@ -123,8 +141,9 @@
           return '<a class="card gp-trip" href="guide.html?guide=' + esc(gid) + '&trip=' + esc(t.id) + '"><div><b>' + esc(t.clientName) + '</b><span>' + esc(t.title) + '</span><small>' + esc(when(t)) + ' · ' + esc(countdown(t)) + '</small></div>' +
             '<div class="gp-chips"><span class="chip' + (!totalCount(t) ? '' : open ? ' wait' : ' ok') + '">' + (!totalCount(t) ? 'No tasks yet' : open ? open + (open === 1 ? ' task to do' : ' tasks to do') : 'Tasks done') + '</span><span class="chip">' + infoCount(t) + ' of ' + infoTotal(t) + ' departure details</span></div></a>';
         }).join('') + '</div>' : '<div class="card"><p>No trips are assigned to you yet.</p></div>') +
-        '<p class="fine" style="margin-top:28px">You never see prices or payments here. Client contact details are shared with you for the trips you lead only.</p>' + whatsNewHtml();
+        '<p class="fine" style="margin:28px 0">You never see prices or payments here. Client contact details are shared with you for the trips you lead only.</p><div id="gd-slot"></div>' + whatsNewHtml();
       paintIcons();
+      mountDocs();
     }
 
     /* ---------- one trip ---------- */
@@ -158,9 +177,9 @@
 
         '<section id="details"><div class="sec-head"><h2>Prepared by the client</h2><p class="lede">Flights, food, needs and preferences, filled in by the client in their portal. ' + n + ' of ' + infoTotal(t) + ' answered' + (n < infoTotal(t) ? '. Ask about the rest when you get in touch.' : '.') + '</p></div><div class="card">' + rows + (st.at ? '<p class="fine" style="margin-top:12px">Last updated by the client on ' + esc(fmt(new Date(st.at), long)) + '.</p>' : '') + '</div></section>' +
 
-        '<section id="tasks"><div class="sec-head"><h2>Your tasks</h2><p class="lede">Your to-do list is the bookings of this trip. Tick a booking once you have confirmed it: your client then sees it as confirmed in their portal.</p></div>' +
+        '<section id="tasks"><div class="sec-head"><h2>Your tasks</h2><p class="lede">Two lists. First the bookings of this trip: tick a booking once you have confirmed it, and your client sees it as confirmed in their portal. Then your to-do list, with dates that follow the departure date.</p></div>' +
         '<div class="card"><div class="todo-head"><h3>Bookings to confirm</h3><span class="todo-count" id="bk-count"></span></div><div class="bar gold" role="progressbar" aria-label="Booking progress" id="bk-bar"><i></i></div><div id="bk-list"></div></div>' +
-        (tasks.length ? '<div class="card" style="margin-top:28px"><div class="todo-head"><h3>Other tasks</h3><span class="todo-count" id="gt-count"></span></div><div class="bar gold" role="progressbar" aria-label="Task progress" id="gt-bar"><i></i></div><div id="gt-list"></div></div>' : '') + '</section>' +
+        (tasks.length ? '<div class="card" style="margin-top:28px"><div class="todo-head"><h3>Your to-do list</h3><span class="todo-count" id="gt-count"></span></div><div class="bar gold" role="progressbar" aria-label="Task progress" id="gt-bar"><i></i></div><div id="gt-list"></div></div>' : '') + '</section>' +
 
         '<section id="itinerary"><div class="sec-head"><h2>The itinerary, day by day</h2><p class="lede">The same programme the client sees.</p></div><div class="timeline">' +
         t.days.map(function (d, i) {
@@ -193,9 +212,14 @@
         var d = doneOf(id), c = tasks.filter(function (k) { return d[k.id]; }).length;
         $('gt-count').textContent = tasks.length ? c + ' of ' + tasks.length + ' done' : '';
         $('gt-bar').firstElementChild.style.width = (tasks.length ? Math.round(c / tasks.length * 100) : 0) + '%';
-        $('gt-list').innerHTML = tasks.length ? tasks.map(function (k) {
-          var late = k.due && !d[k.id] && daysUntil(k.due) < 0, soon = k.due && !d[k.id] && !late && daysUntil(k.due) <= 3;
-          return '<button type="button" class="todo' + (d[k.id] ? ' done' : '') + '" data-tid="' + esc(k.id) + '" aria-pressed="' + (!!d[k.id]) + '"><span class="box">' + icon('check') + '</span><span><b>' + esc(k.title) + '</b><small>' + (k.due ? (late ? 'Overdue, was due ' : 'Due ') + esc(fmt(parseISO(k.due), { day: 'numeric', month: 'long' })) : 'No deadline') + '</small></span>' + (late ? '<span class="chip" style="background:var(--alert);border-color:var(--alert-dark);color:#fff">Overdue</span>' : soon ? '<span class="chip wait">Soon</span>' : '') + '</button>';
+        var phases = [['before', 'Before you travel'], ['during', 'During the trip'], ['after', 'After the trip']];
+        $('gt-list').innerHTML = tasks.length ? phases.map(function (ph) {
+          var items = tasks.filter(function (k) { return taskPhase(t, k) === ph[0]; }).sort(function (a, b) { return String(taskDue(t, a)).localeCompare(String(taskDue(t, b))); });
+          if (!items.length) return '';
+          return '<h4 class="gp-phase">' + ph[1] + '</h4>' + items.map(function (k) {
+            var due = taskDue(t, k), late = due && !d[k.id] && daysUntil(due) < 0, soon = due && !d[k.id] && !late && daysUntil(due) <= 3;
+            return '<button type="button" class="todo' + (d[k.id] ? ' done' : '') + '" data-tid="' + esc(k.id) + '" aria-pressed="' + (!!d[k.id]) + '"><span class="box">' + icon('check') + '</span><span><b>' + esc(k.title) + '</b><small>' + (due ? (late ? 'Overdue, was due ' : 'Due ') + esc(fmt(parseISO(due), { day: 'numeric', month: 'long' })) + (k.rel ? ' · ' + taskWhen(k) : '') : 'No deadline') + '</small></span>' + (late ? '<span class="chip" style="background:var(--alert);border-color:var(--alert-dark);color:#fff">Overdue</span>' : soon ? '<span class="chip wait">Soon</span>' : '') + '</button>';
+          }).join('');
         }).join('') : '<p style="padding:14px 4px;color:var(--muted)">No tasks yet. Kabani Safaris will add them before the trip.</p>';
       }
       paintTasks();

@@ -3,7 +3,7 @@
    No sign-in, no server, no emails. Edits stay on this device.
    ?demo-reset  puts the sample data back.   ?real=1  switches to the real test database (sign-in needed).   ?real=0  back to demo. */
 (function () {
-  var SEEDV = '2026-12-22-bookings';
+  var SEEDV = '2026-12-22-todo';
   var qs = location.search;
   try {
     if (/[?&]real=1\b/.test(qs)) localStorage.setItem('kabani_real', '1');
@@ -18,6 +18,17 @@
   var KEY = 'kabani_demo_db_v1', db = null;
   function iso(days) { var d = new Date(Date.now() + days * 864e5); return d.toISOString().slice(0, 10); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  /* a tiny one-page PDF so the sample agreement can really be downloaded (plain ASCII, no brackets in the title) */
+  function samplePdf(title) {
+    var text = 'BT /F1 18 Tf 60 780 Td (' + title + ') Tj 0 -30 Td /F1 11 Tf (Sample file for the demo. Not a real contract.) Tj ET';
+    var objs = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>', '<< /Length ' + text.length + ' >>\nstream\n' + text + '\nendstream'];
+    var out = '%PDF-1.4\n', off = [];
+    objs.forEach(function (o, i) { off.push(out.length); out += (i + 1) + ' 0 obj\n' + o + '\nendobj\n'; });
+    var x = out.length;
+    out += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n' + off.map(function (n) { return ('000000000' + n).slice(-10) + ' 00000 n \n'; }).join('') + 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + x + '\n%%EOF';
+    return 'data:application/pdf;base64,' + btoa(out);
+  }
 
   function seed() {
     function trip(name, email, title, startIn, price, pays, guide, days) {
@@ -43,15 +54,26 @@
         [d('Kigali', 'Day 1: Arrival', 'City tour and dinner.', 'Sample Hotel')])
     ];
     trips[0].updates = [3, 9, 20].map(function (n, i) { return { id: 'u-' + i, date: new Date(Date.now() - n * 86400000).toISOString(), text: ['Payment received: Down payment.', 'Day 2 (Bwindi) was updated.', 'Confirmed: Sample Forest Camp.'][i] }; });
-    trips[0].phone = '+41 79 000 00 00'; trips[0].bookings = [{ id: 'b1', name: 'Sample Lodge, Entebbe', detail: 'Night 1, bed and breakfast', status: 'pending', kind: 'stay' }, { id: 'b2', name: 'Sample Forest Camp, Bwindi', detail: 'Night 2, full board', status: 'pending', kind: 'stay' }, { id: 'b3', name: 'Gorilla permit, Bwindi', detail: 'Day 2 trek', status: 'confirmed', kind: 'other' }]; trips[0].guideUpdates = [2, 6, 12].map(function (n, i) { return { id: 'gu-' + i, date: new Date(Date.now() - n * 86400000).toISOString(), text: ['New task: Check dietary needs with every lodge.', 'Day 2 (Bwindi) was updated.', 'You and the client can now contact each other. Their phone number and email are in "Client contact".'][i] }; }); trips[1].travellers = 2; trips[1].phone = '+49 151 000 000 00'; trips[0].guideTasks = [{ id: 'k1', title: 'Say hello to the client on WhatsApp', due: iso(60) }, { id: 'k2', title: 'Confirm the pickup place and time', due: iso(55) }, { id: 'k3', title: 'Check dietary needs with every lodge', due: iso(-2) }];
+    trips[0].phone = '+41 79 000 00 00'; trips[0].bookings = [{ id: 'b1', name: 'Sample Lodge, Entebbe', detail: 'Night 1, bed and breakfast', status: 'pending', kind: 'stay' }, { id: 'b2', name: 'Sample Forest Camp, Bwindi', detail: 'Night 2, full board', status: 'pending', kind: 'stay' }, { id: 'b3', name: 'Gorilla permit, Bwindi', detail: 'Day 2 trek', status: 'confirmed', kind: 'other' }]; trips[0].guideUpdates = [2, 6, 12].map(function (n, i) { return { id: 'gu-' + i, date: new Date(Date.now() - n * 86400000).toISOString(), text: ['New task: Check dietary needs with every lodge.', 'Day 2 (Bwindi) was updated.', 'You and the client can now contact each other. Their phone number and email are in "Client contact".'][i] }; }); trips[1].travellers = 2; trips[1].phone = '+49 151 000 000 00';
     trips[0].id = 'indre-demo'; trips[1].id = 'maya-demo'; trips[2].id = 'lukas-demo';
     var rows = trips.map(function (t) { return { id: t.id, client_email: t.email, data: t, updated_at: new Date().toISOString() }; });
     var td = function (id, title, note, group, priority, pos, topic) { return { id: id, data: { title: title, note: note, link: '', group: group, topic: topic || '', pos: pos, priority: priority, done: false, added: iso(-1) } }; };
     return {
       admins: [{ email: 'demo@example.com' }],
+      /* sample guide agreements: Kofi still has to sign, Amina has sent hers back */
+      guide_documents: [
+        { id: 'gd-1', guide_id: 'g-1', guide_email: 'kofi@example.com', title: 'Field Partner Agreement (sample)', created_at: iso(-3) + 'T09:00:00Z' },
+        { id: 'gd-2', guide_id: 'g-2', guide_email: 'amina@example.com', title: 'Field Partner Agreement (sample)', created_at: iso(-9) + 'T09:00:00Z' }
+      ],
+      guide_document_files: [
+        { id: 'f-1', document_id: 'gd-1', kind: 'original', path: 'gd-1/original/sample.pdf', name: 'Sample agreement.pdf', uploaded_by: 'demo@example.com', uploaded_at: iso(-3) + 'T09:00:00Z' },
+        { id: 'f-2', document_id: 'gd-2', kind: 'original', path: 'gd-2/original/sample.pdf', name: 'Sample agreement.pdf', uploaded_by: 'demo@example.com', uploaded_at: iso(-9) + 'T09:00:00Z' },
+        { id: 'f-3', document_id: 'gd-2', kind: 'signed', path: 'gd-2/signed/sample.pdf', name: 'Sample agreement signed.pdf', uploaded_by: 'amina@example.com', uploaded_at: iso(-2) + 'T14:30:00Z' }
+      ],
+      files: { 'gd-1/original/sample.pdf': samplePdf('Sample agreement'), 'gd-2/original/sample.pdf': samplePdf('Sample agreement'), 'gd-2/signed/sample.pdf': samplePdf('Sample agreement, signed') },
       trips: rows,
-      trip_progress: [{ trip_id: 'maya-demo', state: { __info: { at: new Date(Date.now() - 86400000).toISOString(), people: [{ name: 'Maya', diet: 'Vegetarian', allergies: 'None', needs: '', languages: 'English, German' }, { name: '', diet: 'Does not eat fish', allergies: '', needs: 'Does not like the sun: shade and a hat stops, please', languages: 'English' }], arrival: 'Lufthansa LH 590, 29 August, arriving 07:55', departure: '', notes: 'A relaxed pace.', interests: 'Big cats and photography', occasion: '', whatsapp: '+49 151 000 000 00' } } }, { trip_id: 'indre-demo', state: { __info: { at: new Date().toISOString(), diet: 'Vegetarian', allergies: 'None', languages: 'English, French', interests: 'Gorillas and birds', occasion: '', notes: 'Slow mornings if possible, and a quiet lodge room for the first night.', arrival: 'Kenya Airways KQ 412, 1 March, arriving 08:40', departure: 'Brussels Airlines SN 462, 2 March, leaving 22:15', needs: 'Step-free access to the lodge room', whatsapp: '+41 79 000 00 00' }, __gt: { k1: true } } }],
-      guides: [{ id: 'g-1', data: { name: 'Kofi Mensah', first: 'Kofi', last: 'Mensah', company: 'Mensah Safaris Ltd', base: 'Kampala, Uganda', countries: ['Uganda', 'Tanzania', 'Kenya'], offers: ['Wildlife safari', 'Gorilla trekking', 'Chimpanzee trekking'], languages: ['English', 'French', 'Luganda', 'Swahili'], contact: { cc: '+256', ccn: 'Uganda', whatsapp: '700 000 000', email: 'kofi@example.com', instagram: 'instagram.com/sample_guide' }, rate: { cur: 'EUR', day: 150, ext: 190, car: 120 }, contract: { status: 'none', signed: '', expires: '' }, notes: '' } }, { id: 'g-2', data: { name: 'Amina Wekesa', first: 'Amina', last: 'Wekesa', base: 'Nairobi, Kenya', countries: ['Kenya', 'Tanzania'], offers: ['Wildlife safari', 'Photography safari', 'Adventure safari'], languages: ['English', 'Swahili'], contact: { cc: '+254', ccn: 'Kenya', whatsapp: '712 000 000', email: 'amina@example.com', instagram: '' }, rate: { cur: 'USD', day: 140, ext: 175, car: 130 }, contract: { status: 'none', signed: '', expires: '' }, notes: '' } }],
+      trip_progress: [{ trip_id: 'maya-demo', state: { __info: { at: new Date(Date.now() - 86400000).toISOString(), people: [{ name: 'Maya', diet: 'Vegetarian', allergies: 'None', needs: '', languages: 'English, German' }, { name: '', diet: 'Does not eat fish', allergies: '', needs: 'Does not like the sun: shade and a hat stops, please', languages: 'English' }], arrival: 'Lufthansa LH 590, 29 August, arriving 07:55', departure: '', notes: 'A relaxed pace.', interests: 'Big cats and photography', occasion: '', whatsapp: '+49 151 000 000 00' } } }, { trip_id: 'indre-demo', state: { __info: { at: new Date().toISOString(), diet: 'Vegetarian', allergies: 'None', languages: 'English, French', interests: 'Gorillas and birds', occasion: '', notes: 'Slow mornings if possible, and a quiet lodge room for the first night.', arrival: 'Kenya Airways KQ 412, 1 March, arriving 08:40', departure: 'Brussels Airlines SN 462, 2 March, leaving 22:15', needs: 'Step-free access to the lodge room', whatsapp: '+41 79 000 00 00' }, __gt: { d1: true } } }],
+      guides: [{ id: 'g-1', data: { name: 'Kofi Mensah', first: 'Kofi', last: 'Mensah', company: 'Mensah Safaris Ltd', base: 'Kampala, Uganda', countries: ['Uganda', 'Tanzania', 'Kenya'], offers: ['Wildlife safari', 'Gorilla trekking', 'Chimpanzee trekking'], languages: ['English', 'French', 'Luganda', 'Swahili'], contact: { cc: '+256', ccn: 'Uganda', whatsapp: '700 000 000', email: 'kofi@example.com', instagram: 'instagram.com/sample_guide' }, rate: { cur: 'EUR', day: 150, ext: 190, car: 120 }, contract: { status: 'sent', signed: '', expires: '' }, notes: '' } }, { id: 'g-2', data: { name: 'Amina Wekesa', first: 'Amina', last: 'Wekesa', base: 'Nairobi, Kenya', countries: ['Kenya', 'Tanzania'], offers: ['Wildlife safari', 'Photography safari', 'Adventure safari'], languages: ['English', 'Swahili'], contact: { cc: '+254', ccn: 'Kenya', whatsapp: '712 000 000', email: 'amina@example.com', instagram: '' }, rate: { cur: 'USD', day: 140, ext: 175, car: 130 }, contract: { status: 'sent', signed: '', expires: '' }, notes: '' } }],
       trip_costs: [
         { id: 'c-1', trip_id: 'indre-demo', data: { supplier: 'Kofi Mensah', supplierId: 'g-1', label: 'Guide fee', currency: 'EUR', amount: 5000, pays: [
           { id: 'p-1', amount: 2500, due: iso(-100), paid: true, paidOn: iso(-100), rate: 0.93, rateManual: true },
@@ -101,6 +123,9 @@
           row = clone(row); var i = -1;
           rows.forEach(function (r, n) { if (String(r[key]) === String(row[key])) i = n; });
           row.updated_at = new Date().toISOString();
+          /* what the real database fills in by itself */
+          if (table === 'guide_documents' && !row.created_at) row.created_at = row.updated_at;
+          if (table === 'guide_document_files') { row.id = 'f-' + Math.random().toString(36).slice(2, 9); row.uploaded_by = session.user.email; row.uploaded_at = row.updated_at; }
           if (i >= 0) rows[i] = Object.assign(rows[i], row); else rows.push(row);
         });
         save(); return { data: null, error: null };
@@ -108,6 +133,7 @@
       if (mode === 'update') { rows.filter(hit).forEach(function (r) { Object.assign(r, clone(payload)); }); save(); return { data: null, error: null }; }
       if (mode === 'delete') {
         db[table] = rows.filter(function (r) { return !hit(r); });
+        if (table === 'guide_documents') { var goneDocs = {}; rows.filter(hit).forEach(function (r) { goneDocs[r.id] = 1; }); db.guide_document_files = db.guide_document_files.filter(function (f) { return !goneDocs[f.document_id]; }); }
         if (table === 'trips') { var gone = {}; rows.filter(hit).forEach(function (r) { gone[r.id] = 1; }); db.trip_costs = db.trip_costs.filter(function (c) { return !gone[c.trip_id]; }); db.trip_progress = db.trip_progress.filter(function (p) { return !gone[p.trip_id]; }); }
         save(); return { data: null, error: null };
       }
@@ -147,7 +173,26 @@
         };
       },
       functions: { invoke: function () { return Promise.resolve({ data: null, error: { message: 'Demo mode: translation is not available here.' } }); } },
-      storage: { from: function () { return { createSignedUrls: function () { return Promise.resolve({ data: [], error: null }); }, createSignedUrl: function () { return Promise.resolve({ data: null, error: null }); } }; } }
+      storage: { from: function () {
+        return {
+          createSignedUrls: function () { return Promise.resolve({ data: [], error: null }); },
+          createSignedUrl: function (path) { var u = (load().files || {})[path]; return Promise.resolve({ data: u ? { signedUrl: u } : null, error: null }); },
+          /* files live in this browser only, so the demo takes small ones */
+          upload: function (path, file) {
+            if (file.size > 1500000) return Promise.resolve({ data: null, error: { message: 'Demo mode: choose a file under 1.5 MB.' } });
+            return new Promise(function (done) {
+              var rd = new FileReader();
+              rd.onload = function () {
+                load().files = load().files || {}; db.files[path] = rd.result;
+                try { localStorage.setItem(KEY, JSON.stringify(db)); done({ data: { path: path }, error: null }); }
+                catch (e) { delete db.files[path]; done({ data: null, error: { message: 'Demo mode: this browser is full. Use ?demo-reset.' } }); }
+              };
+              rd.readAsDataURL(file);
+            });
+          },
+          remove: function (paths) { paths.forEach(function (p) { delete (load().files || {})[p]; }); save(); return Promise.resolve({ data: [], error: null }); }
+        };
+      } }
     };
   }
   window.supabase = { createClient: client };

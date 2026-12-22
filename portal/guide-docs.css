@@ -1,0 +1,32 @@
+/* Guide agreement files (guides.html and guide.html) */
+.gd-box { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.gd-label { margin: 0 0 10px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tan-text, #7A4A1D); }
+.gd-doc { margin-bottom: 14px; padding: 14px 16px; background: #fff; border: 2px solid var(--dark); }
+.gd-doc .hint { margin: 8px 0; }
+.gd-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+.gd-head h3 { margin: 0; }
+.gd-files { list-style: none; margin: 10px 0 14px; padding: 0; }
+.gd-files li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+.gd-files li > span { min-width: 0; }
+.gd-files b { display: block; font-size: 15px; overflow-wrap: anywhere; }
+.gd-files small { display: block; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.gd-pick { position: relative; cursor: pointer; }
+.gd-pick input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.gd-pick:focus-within { outline: 3px solid var(--ochre); outline-offset: 2px; }
+.gd-msg { display: block; margin-top: 8px; font-size: 14px; color: var(--alert-dark, #7E2414); }
+.gd-msg:empty { display: none; }
+.gd-new .hint { margin-top: 12px; }
+.gd-new .field input[type="file"] { padding: 9px 10px; font-size: 14px; }
+.gd-more summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.db-chip { flex-wrap: wrap; gap: 6px; }
+.gd-card { margin-bottom: 28px; }
+.gd-solo > section { margin-top: 0; padding-top: 0; }
+.gd-done { margin: 14px 0 0; }
+.gd-again { margin-top: 16px; }
+.gd-steps { margin: 18px 0 0; padding-left: 22px; }
+.gd-steps li { margin-bottom: 20px; }
+.gd-steps li:last-child { margin-bottom: 0; }
+.gd-steps li > b { display: block; margin-bottom: 8px; }
+.gd-steps li > span { display: block; margin-bottom: 10px; color: var(--muted); max-width: 62ch; }
+.gd-steps li > span.gd-msg { margin: 8px 0 0; color: var(--alert-dark, #7E2414); }
+.gd-steps li > span.gd-msg:empty { display: none; }

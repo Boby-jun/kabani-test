@@ -54,7 +54,7 @@
     </div>
   </div>
 
-  <script src="vendor/supabase.js?v=1797932200"></script>
+  <script src="vendor/supabase.js?v=1797932961"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261124a"></script>
   <script src="portal.js?v=20261207c"></script>
@@ -75,7 +75,14 @@
 
       function route() {
         $('lede').textContent = t('Signing you in…');
-        sb.rpc('is_admin').then(function (r) { location.replace(r.data === true ? 'admin.html' : 'trip.html'); });
+        sb.rpc('is_admin').then(function (r) {
+          if (r.data === true) { location.replace('admin.html'); return; }
+          /* a guide with a shared agreement and no trip of their own lands on the guide portal */
+          Promise.all([sb.from('trips').select('id'), sb.from('guide_documents').select('id')]).then(function (rs) {
+            var guide = !(rs[0].data || []).length && (rs[1].data || []).length;
+            location.replace(guide ? 'guide.html' : 'trip.html');
+          }, function () { location.replace('trip.html'); });
+        });
       }
       function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = label; }
       function startCooldown() {

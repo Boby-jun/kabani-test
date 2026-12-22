@@ -14,6 +14,7 @@ window.WHATS_NEW = [
 
 /* What's new for tour guides: shown in the guide portal (English only for now), newest first, same rules as above. */
 window.GUIDE_WHATS_NEW = [
+  { date: '2026-12-22', t: 'Sign your agreement here', d: 'Under "Your agreement": download it, sign it and upload the signed copy.' },
   { date: '2026-12-22', t: 'Last updates for each trip', d: 'Open "Last updates" on a trip to see every change since your last visit: itinerary, dates, new tasks, confirmations and when the client updated their details.' },
   { date: '2026-12-22', t: 'Departure details from your clients', d: 'Flights, food, special needs and preferences now appear under "Prepared by the client", and the main ones at the top of each trip.' },
   { date: '2026-12-22', t: 'Your tasks', d: 'Kabani Safaris can give you a to-do list for each trip, with due dates. Tick each task when it is done.' }
