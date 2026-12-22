@@ -3,11 +3,14 @@
    No sign-in, no server, no emails. Edits stay on this device.
    ?demo-reset  puts the sample data back.   ?real=1  switches to the real test database (sign-in needed).   ?real=0  back to demo. */
 (function () {
+  var SEEDV = '2026-12-22-people2';
   var qs = location.search;
   try {
     if (/[?&]real=1\b/.test(qs)) localStorage.setItem('kabani_real', '1');
     if (/[?&]real=0\b/.test(qs)) localStorage.removeItem('kabani_real');
     if (/[?&]demo-reset\b/.test(qs)) localStorage.removeItem('kabani_demo_db_v1');
+    /* when the sample data changes, bump SEEDV so every browser starts again from the new samples */
+    if (localStorage.getItem('kabani_demo_seedv') !== SEEDV) { localStorage.removeItem('kabani_demo_db_v1'); localStorage.setItem('kabani_demo_seedv', SEEDV); }
   } catch (e) {}
   var real = false; try { real = localStorage.getItem('kabani_real') === '1'; } catch (e) {}
   if (real) { document.write('<script src="vendor/supabase-real.js"><\/script>'); return; }
@@ -47,7 +50,7 @@
     return {
       admins: [{ email: 'demo@example.com' }],
       trips: rows,
-      trip_progress: [{ trip_id: 'indre-demo', state: { __info: { at: new Date().toISOString(), diet: 'Vegetarian', allergies: 'None', languages: 'English, French', interests: 'Gorillas and birds', occasion: '', notes: 'Slow mornings if possible, and a quiet lodge room for the first night.', arrival: 'Kenya Airways KQ 412, 1 March, arriving 08:40', departure: 'Brussels Airlines SN 462, 2 March, leaving 22:15', needs: 'Step-free access to the lodge room', whatsapp: '+41 79 000 00 00' }, __gt: { k1: true } } }],
+      trip_progress: [{ trip_id: 'maya-demo', state: { __info: { at: new Date(Date.now() - 86400000).toISOString(), people: [{ name: 'Maya', diet: 'Vegetarian', allergies: 'None', needs: '', languages: 'English, German' }, { name: '', diet: 'Does not eat fish', allergies: '', needs: 'Does not like the sun: shade and a hat stops, please', languages: 'English' }], arrival: 'Lufthansa LH 590, 29 August, arriving 07:55', departure: '', notes: 'A relaxed pace.', interests: 'Big cats and photography', occasion: '', whatsapp: '+49 151 000 000 00' } } }, { trip_id: 'indre-demo', state: { __info: { at: new Date().toISOString(), diet: 'Vegetarian', allergies: 'None', languages: 'English, French', interests: 'Gorillas and birds', occasion: '', notes: 'Slow mornings if possible, and a quiet lodge room for the first night.', arrival: 'Kenya Airways KQ 412, 1 March, arriving 08:40', departure: 'Brussels Airlines SN 462, 2 March, leaving 22:15', needs: 'Step-free access to the lodge room', whatsapp: '+41 79 000 00 00' }, __gt: { k1: true } } }],
       guides: [{ id: 'g-1', data: { name: 'Kofi Mensah', first: 'Kofi', last: 'Mensah', company: 'Mensah Safaris Ltd', base: 'Kampala, Uganda', countries: ['Uganda', 'Tanzania', 'Kenya'], offers: ['Wildlife safari', 'Gorilla trekking', 'Chimpanzee trekking'], languages: ['English', 'French', 'Luganda', 'Swahili'], contact: { cc: '+256', ccn: 'Uganda', whatsapp: '700 000 000', email: 'kofi@example.com', instagram: 'instagram.com/sample_guide' }, rate: { cur: 'EUR', day: 150, ext: 190, car: 120 }, contract: { status: 'none', signed: '', expires: '' }, notes: '' } }, { id: 'g-2', data: { name: 'Amina Wekesa', first: 'Amina', last: 'Wekesa', base: 'Nairobi, Kenya', countries: ['Kenya', 'Tanzania'], offers: ['Wildlife safari', 'Photography safari', 'Adventure safari'], languages: ['English', 'Swahili'], contact: { cc: '+254', ccn: 'Kenya', whatsapp: '712 000 000', email: 'amina@example.com', instagram: '' }, rate: { cur: 'USD', day: 140, ext: 175, car: 130 }, contract: { status: 'none', signed: '', expires: '' }, notes: '' } }],
       trip_costs: [
         { id: 'c-1', trip_id: 'indre-demo', data: { supplier: 'Kofi Mensah', supplierId: 'g-1', label: 'Guide fee', currency: 'EUR', amount: 5000, pays: [

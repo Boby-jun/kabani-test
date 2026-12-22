@@ -1011,3 +1011,16 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .gp-glance dd { margin: 4px 0 0; font-size: 16px; line-height: 1.4; }
 .gp-locked { display: flex; gap: 16px; align-items: flex-start; }
 .gp-locked p { margin: 4px 0 0; color: var(--muted); }
+
+/* people cards (client "Prepare your departure" + guide view) */
+.form-grid .field.full, .form-grid .people, .form-grid .ab-add { grid-column: 1 / -1; }
+.people { display: grid; gap: 16px; }
+fieldset.person { min-width: 0; margin: 0; padding: 16px 20px 18px; border: 2px solid var(--dark); background: #fff; }
+fieldset.person legend { padding: 0 8px; font-size: 17px; font-weight: 600; }
+fieldset.person .form-grid { margin-bottom: 4px; }
+fieldset.person .field input, fieldset.person .field textarea, fieldset.person .ms-btn { background: var(--cream, #fdfaf4); }
+.ab-add { margin: 4px 0 6px; }
+.gp-people { display: grid; gap: 16px; }
+.gp-person { padding: 16px 20px; background: #fff; border: 2px solid var(--dark); }
+.gp-person h4 { margin: 0 0 8px; font-size: 18px; font-weight: 600; }
+.gp-person .gp-row:first-child { padding-top: 0; }

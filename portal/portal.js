@@ -196,30 +196,25 @@ function newTrip(o) {
 }
 /* What the client tells their guide (stored in the client's own progress record as __info; the guide reads it). Practical things only: no medical history. */
 var CLIENT_INFO = [
-  { k: 'party', g: 'About you', many: true, label: 'Who is travelling', ph: 'First names, and the ages of any children' },
-  { k: 'languages', g: 'About you', label: 'Languages you speak', labelN: 'Languages spoken in your group', multi: true },
-  { k: 'occasion', g: 'About you', label: 'A celebration on this trip?', ph: 'A birthday, an anniversary…' },
+  { k: 'diet', g: 'About you', person: true, label: 'Dietary requirements', ph: 'Vegetarian, halal, no pork, no fish…' },
+  { k: 'allergies', g: 'About you', person: true, label: 'Food allergies', ph: 'Peanuts, shellfish… or none' },
+  { k: 'needs', g: 'About you', person: true, area: true, label: 'Special needs', ph: 'Step-free access, does not like the sun, extra time… (no medical details, please)' },
+  { k: 'languages', g: 'About you', person: true, multi: true, label: 'Languages spoken' },
   { k: 'arrival', g: 'Your flights', label: 'Arrival flight', ph: 'Airline, flight number, date and time. For example KQ 412, 1 March, 08:40' },
   { k: 'departure', g: 'Your flights', label: 'Departure flight', ph: 'Airline, flight number, date and time' },
-  { k: 'diet', g: 'Food', label: 'Dietary requirements', ph: 'Vegetarian, halal, no pork…', phN: 'Say who eats what: vegetarian, halal, no pork…' },
-  { k: 'allergies', g: 'Food', label: 'Food allergies', ph: 'Peanuts, shellfish… or none', phN: 'Peanuts, shellfish… and who has them, or none' },
-  { k: 'needs', g: 'Special needs and preferences', label: 'Special needs', ph: 'Step-free access, extra time, a quiet room… (no medical details, please)', area: true },
-  { k: 'notes', g: 'Special needs and preferences', label: 'Preferences during the trip', ph: 'Early starts or slow mornings, a relaxed pace, photography stops, a favourite animal…', area: true },
-  { k: 'interests', g: 'Special needs and preferences', label: 'What you love most', ph: 'Birds, big cats, photography, culture…' },
+  { k: 'notes', g: 'Preferences', label: 'Preferences during the trip', ph: 'Early starts or slow mornings, a relaxed pace, photography stops, a favourite animal…', area: true },
+  { k: 'interests', g: 'Preferences', label: 'What you love most', ph: 'Birds, big cats, photography, culture…' },
+  { k: 'occasion', g: 'Preferences', label: 'A celebration on this trip?', ph: 'A birthday, an anniversary…' },
   { k: 'whatsapp', g: 'Reaching you', label: 'Best number for WhatsApp', ph: '+41 79 000 00 00', contact: true }
 ];
 var CLIENT_LANGS = ['English', 'French', 'Spanish', 'Italian', 'German', 'Portuguese', 'Dutch', 'Swedish', 'Danish', 'Norwegian', 'Polish', 'Russian', 'Arabic', 'Mandarin', 'Japanese', 'Hindi', 'Swahili'];
-/* the field list adapted to the party size: one traveller reads "About yourself", two or more "About your group" (guide = wording for the guide's view) */
-function clientInfoFields(n, guide) {
-  var many = (+n || 1) > 1;
-  return CLIENT_INFO.filter(function (f) { return !f.many || many; }).map(function (f) {
-    var c = {}; for (var p in f) c[p] = f[p];
-    if (many && f.labelN) c.label = f.labelN;
-    if (many && f.phN) c.ph = f.phN;
-    if (f.g === 'About you') c.g = guide ? (many ? 'About the group' : 'About the client') : (many ? 'About your group' : 'About yourself');
-    return c;
-  });
-}
+/* the answers that belong to ONE person: a group fills them in once per traveller (info.people), a single traveller once (flat keys) */
+var PERSON_KEYS = ['diet', 'allergies', 'needs', 'languages'];
+/* the shared (not per-person) fields */
+function clientInfoShared() { return CLIENT_INFO.filter(function (f) { return !f.person; }); }
+/* a group = the admin set 2+ travellers, or the client added people */
+function isGroupTrip(trip, info) { return (+(trip && trip.travellers) || 1) > 1 || !!(info && info.people && info.people.length > 1); }
+
 var TRIP_TEMPLATE = {
   clientName: '', firstName: '', email: '', title: '', subtitle: 'Your private safari, day by day.', start: '', countries: 1, price: 0,
   guide: { name: '', base: '', bio: '', languages: [] },

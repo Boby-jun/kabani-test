@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261223e">
+  <link rel="stylesheet" href="portal.css?v=20261223f">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -137,10 +137,10 @@
     </div>
   </main>
 
-  <script src="vendor/supabase.js"></script>
+  <script src="vendor/supabase.js?v=1797928867"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261221c"></script>
-  <script src="portal.js?v=20261223e"></script>
+  <script src="portal.js?v=20261223f"></script>
   <script src="whatsnew.js?v=20261221a"></script>
   <script>
   portalStart('any').then(function () {
@@ -197,38 +197,73 @@
         '</div><p class="guide-lines">' + (g.whatsapp ? '<span><b>WhatsApp</b> ' + esc(g.whatsapp) + '</span>' : '') + (g.email ? '<span><b>' + t('Email') + '</b> ' + esc(g.email) + '</span>' : '') + '</p></div>');
     }
 
-    /* about your group: what the client tells the guide, kept in the client's own progress record */
+    /* prepare your departure: what the client tells the guide, kept in the client's own progress record.
+       One traveller: "About yourself". Two or more: "About your group", one card per person (Client 1, Client 2…). */
     (function () {
-      var saved = todo.__info || {};
-      var lastG = '', fields = clientInfoFields(trip.travellers);
-      var savedLangs = String(saved.languages || '').split(/\s*,\s*/).filter(Boolean), langOther = savedLangs.filter(function (l) { return CLIENT_LANGS.indexOf(l) < 0; }).join(', ');
-      function langLabel() { var on = [].map.call($('about-fields').querySelectorAll('[data-lang]:checked'), function (c) { return c.value; }); return !on.length ? t('Choose') : on.length <= 3 ? on.join(', ') : t('{n} selected', { n: on.length }); }
-      $('about-fields').innerHTML = fields.map(function (f) {
-        var id = 'ab-' + f.k, ph = ' placeholder="' + esc(t(f.ph || '')) + '"', head = f.g !== lastG ? '<h3 class="ab-group">' + esc(t(f.g)) + '</h3>' : ''; lastG = f.g;
-        if (f.multi) {
-          return head + '<div class="field ms" id="ab-lang-box"><span class="ms-l">' + esc(t(f.label)) + '</span><button type="button" class="ms-btn" data-ms aria-haspopup="true" aria-expanded="false"><span data-ms-t></span><i class="db-chev" aria-hidden="true"></i></button><div class="ms-pop" hidden>' +
-            CLIENT_LANGS.map(function (n) { return '<label class="ms-o"><input type="checkbox" data-lang value="' + esc(n) + '"' + (savedLangs.indexOf(n) >= 0 ? ' checked' : '') + '><span class="ms-sq" aria-hidden="true"></span><span class="ms-t">' + esc(t(n)) + '</span></label>'; }).join('') + '</div></div>' +
-            '<div class="field"><label for="ab-lang-other">' + esc(t('Another language')) + '</label><input id="ab-lang-other" placeholder="' + esc(t('Any other language')) + '" value="' + esc(langOther) + '"></div>';
-        }
-        var v = esc(saved[f.k] || (f.k === 'whatsapp' ? trip.phone || '' : '')), hint = f.k === 'whatsapp' && trip.phone && !saved.whatsapp ? '<small class="fine">' + t('We took this number from your booking. Change it if another one suits you better.') + '</small>' : '';
-        return head + '<div class="field' + (f.area ? ' full' : '') + '"' + (f.area ? ' style="grid-column:1/-1"' : '') + '><label for="' + id + '">' + esc(t(f.label)) + '</label>' + (f.area ? '<textarea id="' + id + '" data-k="' + f.k + '" rows="3"' + ph + '>' + v + '</textarea>' : '<input id="' + id + '" data-k="' + f.k + '"' + ph + ' value="' + v + '"' + (f.k === 'whatsapp' ? ' type="tel" inputmode="tel"' : '') + '>') + hint + '</div>';
-      }).join('');
-      /* the language list is a pop-up with tick squares (same look as the admin Database) */
-      var lb = $('ab-lang-box');
-      if (lb) {
-        var lbtn = lb.querySelector('.ms-btn'), lpop = lb.querySelector('.ms-pop');
-        lbtn.firstChild.textContent = langLabel();
-        function closeLang() { lbtn.setAttribute('aria-expanded', 'false'); lpop.hidden = true; }
-        lbtn.addEventListener('click', function () { var open = lbtn.getAttribute('aria-expanded') === 'true'; lbtn.setAttribute('aria-expanded', String(!open)); lpop.hidden = open; });
-        lpop.addEventListener('change', function () { lbtn.firstChild.textContent = langLabel(); });
-        document.addEventListener('click', function (e) { if (!e.target.closest('#ab-lang-box')) closeLang(); });
-        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && lbtn.getAttribute('aria-expanded') === 'true') { closeLang(); lbtn.focus(); } });
+      var saved = todo.__info || {}, group = isGroupTrip(trip, saved), people;
+      if (saved.people && saved.people.length) people = saved.people.map(function (p) { var c = {}; for (var k in p) c[k] = p[k]; return c; });
+      else { var first = {}; PERSON_KEYS.forEach(function (k) { first[k] = saved[k] || ''; }); people = [first]; }
+      while (group && people.length < (+trip.travellers || 1)) people.push({});
+      var shared = clientInfoShared();
+      var fld = function (id, label, inner, cls) { return '<div class="field' + (cls ? ' ' + cls : '') + '"><label for="' + id + '">' + esc(label) + '</label>' + inner + '</div>'; };
+
+      function langBox(i, p) {
+        var on = String(p.languages || '').split(/\s*,\s*/).filter(Boolean), other = on.filter(function (l) { return CLIENT_LANGS.indexOf(l) < 0; }).join(', ');
+        var chosen = on.filter(function (l) { return CLIENT_LANGS.indexOf(l) >= 0; });
+        return '<div class="field ms"><span class="ms-l">' + esc(t(group ? 'Languages spoken' : 'Languages you speak')) + '</span><button type="button" class="ms-btn" data-ms aria-haspopup="true" aria-expanded="false"><span data-ms-t>' + esc(msText(chosen)) + '</span><i class="db-chev" aria-hidden="true"></i></button><div class="ms-pop" hidden>' +
+          CLIENT_LANGS.map(function (n) { return '<label class="ms-o"><input type="checkbox" data-lang value="' + esc(n) + '"' + (chosen.indexOf(n) >= 0 ? ' checked' : '') + '><span class="ms-sq" aria-hidden="true"></span><span class="ms-t">' + esc(t(n)) + '</span></label>'; }).join('') + '</div></div>' +
+          fld('ab-' + i + '-other', t('Another language'), '<input id="ab-' + i + '-other" data-other placeholder="' + esc(t('Any other language')) + '" value="' + esc(other) + '">');
       }
-      $('about-form').addEventListener('submit', function (e) {
+      function msText(on) { return !on.length ? t('Choose') : on.length <= 3 ? on.map(function (x) { return t(x); }).join(', ') : t('{n} selected', { n: on.length }); }
+      function personHtml(i, p) {
+        var inner = (group ? fld('ab-' + i + '-name', t('Name'), '<input id="ab-' + i + '-name" data-p="name" placeholder="' + esc(t('Client {n}', { n: i + 1 })) + '" value="' + esc(p.name || '') + '">', 'full') : '') +
+          fld('ab-' + i + '-diet', t('Dietary requirements'), '<input id="ab-' + i + '-diet" data-p="diet" placeholder="' + esc(t('Vegetarian, halal, no pork, no fish…')) + '" value="' + esc(p.diet || '') + '">') +
+          fld('ab-' + i + '-allergies', t('Food allergies'), '<input id="ab-' + i + '-allergies" data-p="allergies" placeholder="' + esc(t('Peanuts, shellfish… or none')) + '" value="' + esc(p.allergies || '') + '">') +
+          fld('ab-' + i + '-needs', t('Special needs'), '<textarea id="ab-' + i + '-needs" data-p="needs" rows="2" placeholder="' + esc(t('Step-free access, does not like the sun, extra time… (no medical details, please)')) + '">' + esc(p.needs || '') + '</textarea>', 'full') +
+          langBox(i, p);
+        if (!group) return '<div class="person form-grid" data-i="0">' + inner + '</div>';
+        return '<fieldset class="person" data-i="' + i + '"><legend>' + esc(p.name || t('Client {n}', { n: i + 1 })) + '</legend><div class="form-grid">' + inner + '</div>' + (people.length > 1 ? '<button type="button" class="btn ghost small" data-rm="' + i + '">' + esc(t('Remove {name}', { name: p.name || t('Client {n}', { n: i + 1 }) })) + '</button>' : '') + '</fieldset>';
+      }
+      function readPeople() {
+        return [].map.call($('about-fields').querySelectorAll('.person'), function (b) {
+          var o = {}; [].forEach.call(b.querySelectorAll('[data-p]'), function (el) { o[el.getAttribute('data-p')] = el.value.trim(); });
+          var on = [].map.call(b.querySelectorAll('[data-lang]:checked'), function (c) { return c.value; }), other = b.querySelector('[data-other]').value.trim();
+          o.languages = on.concat(other ? [other] : []).join(', '); return o;
+        });
+      }
+      function render() {
+        var lastG = '', html = '<h3 class="ab-group">' + esc(t(group ? 'About your group' : 'About yourself')) + '</h3>';
+        html += '<div class="people" id="ab-people">' + people.map(personHtml).join('') + '</div>';
+        html += group ? '<div class="ab-add"><button type="button" class="btn ghost small" id="ab-addp">' + esc(t('Add a traveller')) + '</button></div>' : '<div class="ab-add"><button type="button" class="btn ghost small" id="ab-addp">' + esc(t('Travelling with someone? Add another traveller')) + '</button></div>';
+        shared.forEach(function (f) {
+          var head = f.g !== lastG ? '<h3 class="ab-group">' + esc(t(f.g)) + '</h3>' : ''; lastG = f.g;
+          var v = esc(saved[f.k] || (f.k === 'whatsapp' ? trip.phone || '' : '')), id = 'ab-' + f.k, ph = ' placeholder="' + esc(t(f.ph || '')) + '"';
+          var hint = f.k === 'whatsapp' && trip.phone && !saved.whatsapp ? '<small class="fine">' + t('We took this number from your booking. Change it if another one suits you better.') + '</small>' : '';
+          html += head + '<div class="field' + (f.area ? ' full' : '') + '"' + (f.area ? ' style="grid-column:1/-1"' : '') + '><label for="' + id + '">' + esc(t(f.label)) + '</label>' + (f.area ? '<textarea id="' + id + '" data-k="' + f.k + '" rows="3"' + ph + '>' + v + '</textarea>' : '<input id="' + id + '" data-k="' + f.k + '"' + ph + ' value="' + v + '"' + (f.k === 'whatsapp' ? ' type="tel" inputmode="tel"' : '') + '>') + hint + '</div>';
+        });
+        $('about-fields').innerHTML = html;
+      }
+      render();
+      var form = $('about-form');
+      function closeMs(except) { [].forEach.call(form.querySelectorAll('.ms-btn[aria-expanded="true"]'), function (b) { if (b !== except) { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.hidden = true; } }); }
+      form.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-ms]');
+        if (b) { var open = b.getAttribute('aria-expanded') === 'true'; closeMs(b); b.setAttribute('aria-expanded', String(!open)); b.nextElementSibling.hidden = open; return; }
+        if (e.target.closest('#ab-addp')) { people = readPeople(); group = true; people.push({}); render(); var last = form.querySelectorAll('.person'); var n = last[last.length - 1].querySelector('[data-p=name]'); if (n) n.focus(); return; }
+        var rm = e.target.closest('[data-rm]');
+        if (rm) { people = readPeople(); people.splice(+rm.getAttribute('data-rm'), 1); render(); }
+      });
+      form.addEventListener('change', function (e) { if (e.target.hasAttribute('data-lang')) { var box = e.target.closest('.ms'), on = [].map.call(box.querySelectorAll('[data-lang]:checked'), function (c) { return c.value; }); box.querySelector('[data-ms-t]').textContent = msText(on); } });
+      form.addEventListener('input', function (e) { if (e.target.getAttribute('data-p') === 'name') { var lg = e.target.closest('.person').querySelector('legend'); lg.textContent = e.target.value.trim() || t('Client {n}', { n: +e.target.closest('.person').getAttribute('data-i') + 1 }); } });
+      document.addEventListener('click', function (e) { if (!e.target.closest('.ms')) closeMs(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = form.querySelector('.ms-btn[aria-expanded="true"]'); if (o) { closeMs(); o.focus(); } } });
+      form.addEventListener('submit', function (e) {
         e.preventDefault();
         var info = {}; for (var p in saved) info[p] = saved[p]; info.at = new Date().toISOString();
         [].forEach.call($('about-fields').querySelectorAll('[data-k]'), function (el) { info[el.getAttribute('data-k')] = el.value.trim(); });
-        if (lb) { var on = [].map.call($('about-fields').querySelectorAll('[data-lang]:checked'), function (c) { return c.value; }), other = $('ab-lang-other').value.trim(); info.languages = on.concat(other ? [other] : []).join(', '); }
+        var ppl = readPeople();
+        if (group) { info.people = ppl; PERSON_KEYS.forEach(function (k) { delete info[k]; }); }
+        else { delete info.people; PERSON_KEYS.forEach(function (k) { info[k] = ppl[0][k] || ''; }); }
         todo.__info = info; $('about-msg').textContent = t('Saving…');
         saveTodo(todo).then(function (ok) { $('about-msg').textContent = ok ? t('Saved. Your guide can see this.') : t('Could not save. Check your connection and try again.'); });
       });
