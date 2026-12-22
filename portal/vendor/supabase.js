@@ -119,7 +119,13 @@
       var key = pk(table);
       function hit(r) { return filters.every(function (f) { return String(r[f[0]]) === String(f[1]); }); }
       if (mode === 'select') {
-        var out = clone(rows.filter(hit));
+        var seen = rows;
+        /* like supabase/guide-documents.sql: a guide sees only their own agreements and files */
+        if (guideMail && /^guide_document/.test(table)) {
+          var own = {}; db.guide_documents.forEach(function (d) { if (d.guide_email === guideMail) own[d.id] = 1; });
+          seen = rows.filter(function (r) { return own[table === 'guide_documents' ? r.id : r.document_id]; });
+        }
+        var out = clone(seen.filter(hit));
         return single ? { data: out[0] || null, error: null } : { data: out, error: null };
       }
       if (mode === 'upsert' || mode === 'insert') {
