@@ -1077,3 +1077,8 @@ small.gp-code { display: block; font-variant-numeric: tabular-nums; letter-spaci
 .db-link input { width: 220px; min-height: 48px; padding: 10px 14px; background: #fff; border: 2px solid var(--dark); border-radius: 0; text-transform: uppercase; }
 .db-link input:focus { outline: 3px solid var(--ochre); outline-offset: 0; }
 .db-link-msg { flex-basis: 100%; margin: 0; font-size: 14px; color: var(--muted); }
+
+/* fields keep their label on top and their box at its normal height, whatever the neighbour in the row holds */
+.field { align-content: start; }
+.field > .fine, .field > small.fine { margin-top: 0; }
+.form-grid > .field { min-width: 0; }
