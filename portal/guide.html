@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261223z">
+  <link rel="stylesheet" href="portal.css?v=20261224a">
   <link rel="stylesheet" href="guide-docs.css?v=20261222a">
 </head>
 <body>
@@ -32,11 +32,11 @@
     <div class="wrap" id="app" style="padding-top:88px"></div>
   </main>
 
-  <script src="vendor/supabase.js?v=1797939039"></script>
+  <script src="vendor/supabase.js?v=1797939948"></script>
   <script src="config.js?v=20261117a"></script>
-  <script src="i18n.js?v=20261223z"></script>
-  <script src="whatsnew.js?v=20261223z"></script>
-  <script src="portal.js?v=20261223z"></script>
+  <script src="i18n.js?v=20261224a"></script>
+  <script src="whatsnew.js?v=20261224a"></script>
+  <script src="portal.js?v=20261224a"></script>
   <script src="guide-docs.js?v=20261222a"></script>
   <script>
   /* GUIDE PORTAL, FIRST DRAFT.
@@ -120,6 +120,15 @@
       });
     }
     function tasksOf(t) { return guideTasksOf(t); }
+    /* Kabani Safaris office contacts, at the bottom of every guide page */
+    function officeFoot(t) {
+      var oc = (t && t.contact) || TRIP_TEMPLATE.contact || {}, tel = String(oc.whatsapp || '').replace(/[^0-9]/g, ''), mail = String(oc.email || '');
+      if (!tel && !mail) return '';
+      return '<section id="office" class="gp-foot"><div class="card"><h2>Need help? Contact Kabani Safaris</h2><p>Questions about a trip, a change, a delay or anything on the road: we are here.</p><div class="guide-actions gp-actions">' +
+        (tel ? '<a class="btn" href="https://wa.me/' + tel + '" target="_blank" rel="noopener">' + icon('chat') + 'WhatsApp</a><a class="btn ghost" href="tel:+' + tel + '">' + icon('phone') + 'Call</a>' : '') +
+        (mail ? '<a class="btn ghost" href="mailto:' + esc(mail) + '">' + icon('mail') + 'Email</a>' : '') + '</div>' +
+        '<dl class="gp-lines">' + (oc.whatsapp ? '<dt>WhatsApp and phone</dt><dd>' + esc(oc.whatsapp) + '</dd>' : '') + (mail ? '<dt>Email</dt><dd>' + esc(mail) + '</dd>' : '') + '<dt>Website</dt><dd><a href="' + esc(WEBSITE) + '" target="_blank" rel="noopener">' + esc(WEBSITE.replace(/^https?:\/\//, '')) + '</a></dd></dl></div></section>';
+    }
     /* a real guide ticks through the database function (it can move that one tick and nothing else); the admin preview saves as before */
     function saveTick(id, s, kind, key, on) {
       if (DB.admin) return saveTodo(s, id);
@@ -154,7 +163,7 @@
           return '<a class="card gp-trip" href="guide.html?guide=' + esc(gid) + '&trip=' + esc(t.id) + '"><div><b>' + esc(t.clientName) + '</b><span>' + esc(t.title) + '</span><small>' + esc(when(t)) + ' · ' + esc(countdown(t)) + '</small>' + ((guideCode(t) || t.code) ? '<small class="gp-code">' + esc(guideCode(t) || t.code) + '</small>' : '') + '</div>' +
             '<div class="gp-chips"><span class="chip' + (!totalCount(t) ? '' : open ? ' wait' : ' ok') + '">' + (!totalCount(t) ? 'No tasks yet' : open ? open + (open === 1 ? ' task to do' : ' tasks to do') : 'Tasks done') + '</span><span class="chip">' + infoCount(t) + ' of ' + infoTotal(t) + ' departure details</span></div></a>';
         }).join('') + '</div>' : '<div class="card"><p>No trips are assigned to you yet.</p></div>') +
-        '<p class="fine" style="margin:28px 0">You never see prices or payments here. Client contact details are shared with you for the trips you lead only.</p><div id="gd-slot"></div>' + whatsNewHtml();
+        '<p class="fine" style="margin:28px 0">You never see prices or payments here. Client contact details are shared with you for the trips you lead only.</p><div id="gd-slot"></div>' + whatsNewHtml() + officeFoot(null);
       paintIcons();
       mountDocs();
     }
@@ -199,7 +208,7 @@
         t.days.map(function (d, i) {
           return '<details class="day"' + (i === 0 ? ' open' : '') + '><summary><span class="day-no">Day ' + (i + 1) + '</span><span><span class="day-title">' + esc(d.title) + '</span><span class="day-date">' + esc(fmt(addDays(t.start, i), { weekday: 'long', day: 'numeric', month: 'long' })) + ' · ' + esc(d.place) + '</span></span>' + icon('chevron') + '</summary>' +
             '<div class="day-body"><p>' + esc(d.desc) + '</p><div class="day-meta"><div>' + icon('bed') + '<span><small>Stay</small>' + esc(d.stay) + '</span></div><div>' + icon('meal') + '<span><small>Meals</small>' + esc(d.meals) + '</span></div></div></div></details>';
-        }).join('') + '</div></section>' + whatsNewHtml();
+        }).join('') + '</div></section>' + whatsNewHtml() + officeFoot(t);
 
       bindUpdates(t);
       var bks = bookingsOf(t);
