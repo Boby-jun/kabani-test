@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Login: three ways to show Client and Guide</title>
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="portal.css?v=20261223w">
+  <style>
+    body { background: var(--cream); padding: 40px 24px 80px; }
+    .wrap-o { max-width: 1280px; margin: 0 auto; }
+    .wrap-o > h1 { font-size: clamp(28px, 3.4vw, 40px); margin: 0 0 6px; }
+    .wrap-o > p { margin: 0 0 32px; color: var(--muted); }
+    .opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; align-items: start; }
+    @media (max-width: 1000px) { .opts { grid-template-columns: 1fr; max-width: 460px; } }
+    .opt { background: var(--off-white); border: 2px solid var(--dark); padding: 30px 26px 34px; }
+    .opt-tag { display: inline-block; margin-bottom: 16px; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tan-text); }
+    .opt h2 { font-size: 30px; margin: 0 0 4px; }
+    .opt .lede { font-size: 17px; margin: 0 0 22px; }
+    .opt button { font: inherit; cursor: pointer; }
+    .opt button:focus-visible { outline: 3px solid var(--ochre); outline-offset: 2px; }
+    .opt button svg { width: 28px; height: 28px; }
+
+    /* A: two square tiles side by side */
+    .va { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .va button { display: grid; justify-items: center; align-content: center; gap: 14px; min-height: 176px; padding: 18px 10px; background: #fff; color: var(--dark); border: 2px solid var(--dark); border-radius: 0; transition: background .15s, transform .1s; }
+    .va .ic { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: var(--cream); }
+    .va .ic svg { width: 30px; height: 30px; }
+    .va b { font-size: 22px; font-weight: 600; }
+
+    /* B: two full-width rows with an arrow */
+    .vb { display: grid; gap: 12px; }
+    .vb button { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 76px; padding: 0 22px; background: #fff; color: var(--dark); border: 2px solid var(--dark); border-radius: 0; text-align: left; transition: background .15s, transform .1s; }
+    .vb b { font-size: 22px; font-weight: 600; }
+    .vb .ar { display: inline-grid; place-items: center; transition: transform .2s var(--ease); }
+    .vb .ar svg { width: 26px; height: 26px; }
+
+    /* C: two solid bars, light text, one gold icon each */
+    .vc { display: grid; gap: 12px; }
+    .vc button { display: flex; align-items: center; gap: 18px; width: 100%; min-height: 84px; padding: 0 24px; background: var(--navy-dark); color: var(--cream); border: 2px solid var(--navy-dark); border-radius: 0; text-align: left; transition: background .15s, transform .1s; }
+    .vc .ic { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--ochre); color: var(--ochre); }
+    .vc .ic svg { width: 24px; height: 24px; }
+    .vc b { font-size: 22px; font-weight: 600; }
+
+    .opt button:active { transform: scale(0.985); }
+    @media (hover: hover) and (pointer: fine) {
+      .va button:hover, .vb button:hover { background: var(--tan-pale); }
+      .vb button:hover .ar { transform: translateX(5px); }
+      .vc button:hover { background: var(--navy); border-color: var(--navy); }
+    }
+    @media (prefers-reduced-motion: reduce) { .opt button, .vb .ar { transition: none; } }
+    .picked { margin-top: 16px; min-height: 22px; font-size: 15px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap-o">
+    <h1>Login: Client or Guide</h1>
+    <p>Three ways to show the two boxes. Tap one to feel it.</p>
+    <div class="opts">
+
+      <section class="opt" aria-labelledby="ta">
+        <span class="opt-tag" id="ta">A · Two tiles</span>
+        <h2>Log in</h2>
+        <p class="lede">Who is logging in?</p>
+        <div class="va">
+          <button type="button" data-p="Client"><span class="ic" data-icon="user" aria-hidden="true"></span><b>Client</b></button>
+          <button type="button" data-p="Guide"><span class="ic" data-icon="route" aria-hidden="true"></span><b>Guide</b></button>
+        </div>
+        <p class="picked" aria-live="polite"></p>
+      </section>
+
+      <section class="opt" aria-labelledby="tb">
+        <span class="opt-tag" id="tb">B · Two rows with an arrow</span>
+        <h2>Log in</h2>
+        <p class="lede">Who is logging in?</p>
+        <div class="vb">
+          <button type="button" data-p="Client"><b>Client</b><span class="ar" data-icon="arrow" aria-hidden="true"></span></button>
+          <button type="button" data-p="Guide"><b>Guide</b><span class="ar" data-icon="arrow" aria-hidden="true"></span></button>
+        </div>
+        <p class="picked" aria-live="polite"></p>
+      </section>
+
+      <section class="opt" aria-labelledby="tc">
+        <span class="opt-tag" id="tc">C · Two dark bars</span>
+        <h2>Log in</h2>
+        <p class="lede">Who is logging in?</p>
+        <div class="vc">
+          <button type="button" data-p="Client"><span class="ic" data-icon="user" aria-hidden="true"></span><b>Client</b></button>
+          <button type="button" data-p="Guide"><span class="ic" data-icon="route" aria-hidden="true"></span><b>Guide</b></button>
+        </div>
+        <p class="picked" aria-live="polite"></p>
+      </section>
+
+    </div>
+  </div>
+  <script src="vendor/supabase.js?v=1797937739"></script>
+  <script src="config.js?v=20261117a"></script>
+  <script src="i18n.js?v=20261223w"></script>
+  <script src="portal.js?v=20261223w"></script>
+  <script>
+    [].forEach.call(document.querySelectorAll('.opt button'), function (b) {
+      b.addEventListener('click', function () { b.closest('.opt').querySelector('.picked').textContent = 'You chose ' + b.getAttribute('data-p') + '. The email step would come next.'; });
+    });
+  </script>
+<script src="/kabani-test/test-banner.js"></script>
+</body>
+</html>
