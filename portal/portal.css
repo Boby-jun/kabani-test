@@ -1067,11 +1067,16 @@ small.gp-code { display: block; font-variant-numeric: tabular-nums; letter-spaci
 .db-trip:first-of-type { border-top: 0; }
 .db-trip code { font: inherit; font-weight: 600; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
 .db-trip span { color: var(--muted); }
-.db-trip a { margin-left: auto; }
-.db-link { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; margin-top: 12px; }
-.db-link input { width: 220px; min-height: 48px; padding: 10px 14px; background: #fff; border: 2px solid var(--dark); border-radius: 0; text-transform: uppercase; }
-.db-link input:focus { outline: 3px solid var(--ochre); outline-offset: 0; }
-.db-link-msg { flex-basis: 100%; margin: 0; font-size: 14px; color: var(--muted); }
+.db-trip-act { display: flex; gap: 10px; margin-left: auto; }
+/* the trip dropdown and its button: two boxes of the same size */
+.db-link { display: grid; grid-template-columns: repeat(2, minmax(0, 320px)); gap: 10px; margin-top: 12px; }
+.db-link .cs-btn { min-height: 40px; height: 100%; padding: 0 12px; font-size: 14px; }
+.db-link .cs-btn span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.db-link .cs-pop { right: auto; width: max-content; min-width: 100%; max-width: min(560px, 80vw); }
+.db-link > .hint, .db-link-msg { grid-column: 1 / -1; margin: 0; }
+.db-link-msg { font-size: 14px; color: var(--muted); }
+.db-link-msg:empty { display: none; }
+@media (max-width: 640px) { .db-link { grid-template-columns: minmax(0, 1fr); } .db-link .btn, .db-link .cs-btn { min-height: 44px; } }
 
 /* fields keep their label on top and their box at its normal height, whatever the neighbour in the row holds */
 .field { align-content: start; }

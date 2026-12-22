@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261224a">
+  <link rel="stylesheet" href="portal.css?v=20261224b">
 </head>
 <body class="login-body">
   <div class="login-art">
@@ -68,10 +68,10 @@
     </div>
   </div>
 
-  <script src="vendor/supabase.js?v=1797940741"></script>
+  <script src="vendor/supabase.js?v=1797940832"></script>
   <script src="config.js?v=20261117a"></script>
-  <script src="i18n.js?v=20261224a"></script>
-  <script src="portal.js?v=20261224a"></script>
+  <script src="i18n.js?v=20261224b"></script>
+  <script src="portal.js?v=20261224b"></script>
   <script>
     // background video: small file on phones, none if the visitor prefers less motion or saves data
     (function () {
@@ -179,7 +179,7 @@
           if (r.error && (r.error.status === 429 || /rate|limit|seconds/i.test(r.error.message || ''))) { waitThenRetry(r.error.message); return; }
           /* The same answer whether or not the address has a trip, so nobody can probe who our clients are. */
           $('email-form').hidden = true; $('code-form').hidden = false;
-          $('lede').textContent = t('If {email} has a trip with us, a code is on its way. It can take a minute.', { email: email });
+          $('lede').textContent = getRole() === 'guide' ? t('If {email} is on our guide list, a code is on its way. It can take a minute.', { email: email }) : t('If {email} has a trip with us, a code is on its way. It can take a minute.', { email: email });
           startCooldown(); $('code').focus();
         });
       });

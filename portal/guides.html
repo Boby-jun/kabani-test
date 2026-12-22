@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261224a">
+  <link rel="stylesheet" href="portal.css?v=20261224b">
   <link rel="stylesheet" href="guide-docs.css?v=20261222b">
 </head>
 <body>
@@ -45,10 +45,10 @@
     </div>
   </main>
 
-  <script src="vendor/supabase.js?v=1797940741"></script>
+  <script src="vendor/supabase.js?v=1797940832"></script>
   <script src="config.js?v=20261117a"></script>
-  <script src="i18n.js?v=20261224a"></script>
-  <script src="portal.js?v=20261224a"></script>
+  <script src="i18n.js?v=20261224b"></script>
+  <script src="portal.js?v=20261224b"></script>
   <script src="finance.js?v=20261209a"></script>
   <script src="guide-docs.js?v=20261222b"></script>
   <script>
@@ -186,17 +186,24 @@
       return [r.country, r.kind, r.type].filter(Boolean).join(' · ');
     }
     function dl(pairs) { var rows = pairs.filter(function (p) { return p[1] !== '' && p[1] != null && !(Array.isArray(p[1]) && !p[1].length); }); return rows.length ? '<dl class="db-dl">' + rows.map(function (p) { return '<div><dt>' + esc(p[0]) + '</dt><dd>' + esc(Array.isArray(p[1]) ? p[1].join(', ') : p[1]) + '</dd></div>'; }).join('') + '</dl>' : '<p class="hint" style="margin:0">Nothing filled in yet. Press Edit.</p>'; }
-    /* ---------- trips linked to a guide, and linking by trip code ---------- */
-    var linkMsg = {}, linkAsk = {};
+    /* ---------- trips linked to a guide, and linking one that has no guide yet ---------- */
+    var linkMsg = {};
     function guideName(r) { return [r.first, r.last].filter(Boolean).join(' ') || r.name || ''; }
     function tripsOf(r) { return Object.keys(DB.trips).map(function (k) { return DB.trips[k]; }).filter(function (t) { return t.guide && t.guide.guideId === r.id; }).sort(function (a, b) { return String(a.start || '').localeCompare(String(b.start || '')); }); }
+    function tripDay(t) { return t.start ? fmt(parseISO(t.start), { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
+    function freeTrips() { return Object.keys(DB.trips).map(function (k) { return DB.trips[k]; }).filter(function (t) { return !(t.guide && t.guide.guideId); }).sort(function (a, b) { return String(a.start || '').localeCompare(String(b.start || '')); }); }
     function tripsBlock(r) {
-      var list = tripsOf(r), id = esc(r.id);
+      var list = tripsOf(r), free = freeTrips(), id = esc(r.id);
       return '<div class="db-trips"><h4>Trips with this guide</h4>' + (list.length ? list.map(function (t) {
         return '<div class="db-trip"><code>' + esc(guideCode(t) || t.code || 'No code yet') + '</code><b style="font-weight:500">' + esc(t.clientName) + '</b><span>' + esc(t.title) + (t.start ? ' · ' + esc(fmt(parseISO(t.start), { day: 'numeric', month: 'short', year: 'numeric' })) : '') + '</span>' +
-          '<button type="button" class="btn ghost small" data-unlink="' + esc(t.id) + '" data-g="' + id + '">Unlink</button><a class="btn ghost small" href="admin.html?trip=' + encodeURIComponent(t.id) + '">Open trip</a></div>';
+          '<div class="db-trip-act"><button type="button" class="btn ghost small" data-unlink="' + esc(t.id) + '" data-g="' + id + '">Unlink</button><a class="btn ghost small" href="admin.html?trip=' + encodeURIComponent(t.id) + '">Open trip</a></div></div>';
       }).join('') : '<p class="hint" style="margin:0">No trips yet.</p>') +
-        '<div class="db-link"><input data-linkcode="' + id + '" aria-label="Trip code to link" placeholder="Trip code or number, e.g. KB-0001-UG-IND or 0001" autocapitalize="characters" spellcheck="false"><button type="button" class="btn ghost small" data-link="' + id + '">Link this guide to a trip</button><p class="db-link-msg" data-linkmsg="' + id + '" aria-live="polite">' + esc(linkMsg[r.id] || '') + '</p></div></div>';
+        '<div class="db-link">' + (free.length
+          ? '<select data-linktrip="' + id + '" aria-label="Trip to link"><option value="">Choose a trip</option>' + free.map(function (t) {
+              return '<option value="' + esc(t.id) + '">' + esc([t.clientName, t.title, tripDay(t), t.code].filter(Boolean).join(' · ')) + '</option>';
+            }).join('') + '</select><button type="button" class="btn ghost small" data-link="' + id + '">Link this guide to a trip</button>'
+          : '<p class="hint">Every trip already has a guide. Unlink one first to move it.</p>') +
+        '<p class="db-link-msg" data-linkmsg="' + id + '" aria-live="polite">' + esc(linkMsg[r.id] || '') + '</p></div></div>';
     }
     function say(gid, m) { linkMsg[gid] = m; var el = document.querySelector('[data-linkmsg="' + gid + '"]'); if (el) el.textContent = m; }
     document.addEventListener('click', function (e) {
@@ -208,15 +215,10 @@
         return;
       }
       if (!ln) return;
-      var gid = ln.getAttribute('data-link'), r = FIN.guides[gid], inp = document.querySelector('[data-linkcode="' + gid + '"]'), code = normCode(inp.value), t2 = tripByCode(code);
-      if (!code) { say(gid, 'Type the trip code first.'); return; }
-      if (!t2) { say(gid, 'No trip has the code ' + code + '. You can type just the number, for example 0001.'); return; }
-      var cur = t2.guide && t2.guide.guideId;
-      if (cur === gid) { say(gid, code + ' is already linked to this guide.'); return; }
-      if (cur && linkAsk[gid] !== code) { linkAsk[gid] = code; say(gid, code + ' (' + t2.clientName + ') already has ' + (t2.guide.name || 'another guide') + '. Press the button again to replace them.'); return; }
-      var c = r.contract || {};
+      var gid = ln.getAttribute('data-link'), r = FIN.guides[gid], pick = document.querySelector('[data-linktrip="' + gid + '"]'), t2 = pick && DB.trips[pick.value];
+      if (!t2) { say(gid, 'Choose a trip from the list first.'); return; }
+      var c = r.contact || {}, code = t2.code || t2.clientName;
       t2.guide = Object.assign({}, t2.guide, { guideId: gid, name: guideName(r), base: r.base || '', languages: (r.languages || []).slice(), whatsapp: c.whatsapp ? ((c.cc ? c.cc + ' ' : '') + c.whatsapp) : '', email: c.email || '', instagram: c.instagram || '' });
-      linkAsk = {};
       saveTrip(t2).then(function (ok) { linkMsg = {}; toast(ok ? guideName(r) + ' is now the guide for ' + code + '.' : 'Could not save. Try again.'); render(); });
     });
     function detail(r) {
