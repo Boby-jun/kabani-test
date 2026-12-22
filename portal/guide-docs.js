@@ -207,7 +207,8 @@ var GuideDocs = (function () {
   }
 
   /* ---------- the admin's view, inside a guide card of the Database page ---------- */
-  function mail(g) { var e = String((g.contact || {}).email || '').trim().toLowerCase(); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : ''; }
+  function mail(g) { var e = String((g.contact || {}).email || '').trim().toLowerCase(); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : (g.id ? 'guide-' + String(g.id).toLowerCase() + '@guides.kabanisafaris.com' : ''); }
+  function shownAs(e) { return /@guides\.kabanisafaris\.com$/.test(e) ? 'their access code' : e; }
   function toCheck(g) { return docs.some(function (d) { return d.guide_id === g.id && pending(d).length; }); }
   function adminDoc(d, g) {
     var signed = of(d, 'signed'), waiting = pending(d), email = g ? mail(g) : '';
@@ -219,8 +220,8 @@ var GuideDocs = (function () {
       return fileRow(f, what, true);
     }).join('');
     return '<div class="gd-doc"><div class="gd-head"><b>' + esc(d.title) + '</b>' + chip + '</div>' +
-      '<p class="hint">Shared with ' + esc(d.guide_email) + ' on ' + esc(day(d.created_at)) + '.</p>' +
-      (email && email !== d.guide_email ? '<p class="hint">This card now has ' + esc(email) + '. <button type="button" class="btn ghost small" data-gdx-email="' + esc(g.id) + '">Move their access to it</button></p>' : '') +
+      '<p class="hint">Shared with ' + esc(shownAs(d.guide_email)) + ' on ' + esc(day(d.created_at)) + '.</p>' +
+      (email && email !== d.guide_email ? '<p class="hint">This card now has ' + esc(shownAs(email)) + '. <button type="button" class="btn ghost small" data-gdx-email="' + esc(g.id) + '">Move their access to it</button></p>' : '') +
       '<ul class="gd-files">' + rows + '</ul>' +
       '<div class="row">' + (waiting.length && g ? '<button type="button" class="btn green small" data-gdx-review="' + esc(d.id) + '">Review signed copy</button>' : '') +
       (g ? picker('Add a new version to sign', 'ghost', 'data-gdx-add="original" data-doc="' + esc(d.id) + '"') + picker('File a signed copy', 'ghost', 'data-gdx-add="signed" data-doc="' + esc(d.id) + '"') : '') +

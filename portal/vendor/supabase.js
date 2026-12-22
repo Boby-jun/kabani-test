@@ -167,7 +167,7 @@
 
   /* the same rules as supabase/guide-portal.sql: a guide gets a trimmed copy and can only tick bookings and tasks */
   function guideRpc(name, a) {
-    var d = load(), mine = d.guides.filter(function (g) { return String(((g.data || {}).contact || {}).email || '').toLowerCase() === guideMail; }).map(function (g) { return g.id; });
+    var d = load(), mine = d.guides.filter(function (g) { return (String(((g.data || {}).contact || {}).email || '').trim().toLowerCase() || ('guide-' + String(g.id).toLowerCase() + '@guides.kabanisafaris.com')) === guideMail; }).map(function (g) { return g.id; });
     function ownTrips() { return d.trips.filter(function (t) { return t.data.guide && mine.indexOf(t.data.guide.guideId) >= 0; }); }
     if (name === 'guide_trips') {
       return { error: null, data: ownTrips().map(function (t) {
@@ -199,7 +199,7 @@
     return crypto.subtle.digest('SHA-256', new TextEncoder().encode('guide-code:' + n)).then(function (buf) {
       var h = Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''), d = load();
       var acc = (d.guide_access || []).filter(function (a) { return a.code_hash === h; })[0];
-      var g = acc && d.guides.filter(function (x) { return x.id === acc.guide_id; })[0], email = g && String(((g.data || {}).contact || {}).email || '').trim().toLowerCase();
+      var g = acc && d.guides.filter(function (x) { return x.id === acc.guide_id; })[0], email = g && (String(((g.data || {}).contact || {}).email || '').trim().toLowerCase() || ('guide-' + String(g.id).toLowerCase() + '@guides.kabanisafaris.com'));
       if (!email) return { data: { ok: false, reason: 'invalid' }, error: null };
       acc.last_used_at = new Date().toISOString(); save();
       try { localStorage.setItem('kabani_demo_guide', email); } catch (e) {}
