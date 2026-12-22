@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261223n">
+  <link rel="stylesheet" href="portal.css?v=20261223o">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -84,7 +84,8 @@
             <div class="field"><label for="f-email">Sign-in email</label><input id="f-email" type="email" inputmode="email"></div>
             <div class="field"><label for="f-phone">Sign-in phone (optional)</label><input id="f-phone" type="tel" inputmode="tel" placeholder="+41 79 000 00 00"></div>
             <div class="field"><label for="f-title">Trip title</label><input id="f-title"></div>
-            <div class="field"><label for="f-code">Trip code</label><input id="f-code" autocapitalize="characters" spellcheck="false" placeholder="KS-2703-IND"><small class="fine" id="f-code-h" style="margin-top:0">The reference you, your client and the guide can quote. It stays the same if you move the departure.</small></div>
+            <div class="field"><label for="f-code">Trip code</label><input id="f-code" autocapitalize="characters" spellcheck="false" placeholder="KB-0001-UG-IND"><small class="fine" id="f-code-h" style="margin-top:0"></small></div>
+            <div class="field ms" id="f-country-box"><span class="ms-l">Country</span><button type="button" class="ms-btn" id="f-country-btn" aria-haspopup="true" aria-expanded="false"><span id="f-country-t">Choose</span><i class="db-chev" aria-hidden="true"></i></button><div class="ms-pop" id="f-country-pop" hidden></div><small class="fine" style="margin-top:0">Used in the trip code. Two or more countries show as MC.</small></div>
             <div class="field"><label for="f-start">Departure (first day)</label><input id="f-start" type="date"></div>
             <div class="field"><label for="f-trav">Number of travellers</label><input id="f-trav" type="number" min="1" max="30" step="1" inputmode="numeric" placeholder="1"><small class="fine">1 = "About yourself". 2 or more = "About your group", with one card per person (Client 1, Client 2…).</small></div>
           </div>
@@ -247,10 +248,10 @@
     </form>
   </dialog>
 
-  <script src="vendor/supabase.js?v=1797935498"></script>
+  <script src="vendor/supabase.js?v=1797935589"></script>
   <script src="config.js?v=20261117a"></script>
-  <script src="i18n.js?v=20261223n"></script>
-  <script src="portal.js?v=20261223n"></script>
+  <script src="i18n.js?v=20261223o"></script>
+  <script src="portal.js?v=20261223o"></script>
   <script src="finance.js?v=20261209a"></script>
   <script>
   portalStart('admin').then(function () { return financeLoad(); }).then(function () {
@@ -288,7 +289,7 @@
         var t = x.t, open = editorOpen && x.id === trip.id;
         var late = x.al.filter(function (a) { return a.s.level === 'late'; }).length, soon = x.al.length - late;
         var when = x.du < 0 ? 'Departed' : x.du === 0 ? 'Today' : 'In ' + plural(x.du, 'day');
-        return '<tr' + (open ? ' class="is-open"' : '') + '><td><b style="font-weight:500">' + esc(t.clientName) + '</b>' + (t.code ? '<small class="sub">' + esc(t.code) + '</small>' : '') + '</td><td>' + esc(t.title) + '</td>' +
+        return '<tr' + (open ? ' class="is-open"' : '') + '><td><b style="font-weight:500">' + esc(t.clientName) + '</b>' + (t.code ? '<small class="sub">' + esc(t.code) + (guideCode(t) ? ' · ' + esc(guideCode(t)) : '') + '</small>' : '') + '</td><td>' + esc(t.title) + '</td>' +
           '<td>' + (t.start ? fmt(parseISO(t.start), shortDate) : 'No date') + '<small class="sub">' + when + '</small></td>' +
           '<td><div class="rd"><b class="rd-total" title="Overall readiness">' + x.r + '%</b>' + topicBars(x.rd, false) + '</div></td>' +
           '<td class="dl">' + ((late || soon) ? '<div class="dl-chips">' + (late ? '<span class="chip late"><i class="dot"></i>' + late + ' late</span>' : '') + (soon ? '<span class="chip soon"><i class="dot"></i>' + soon + ' soon</span>' : '') + '</div>' : '') + '</td>' +
@@ -386,7 +387,7 @@
       trip.guide = trip.guide || {};
       var g = trip.guide, c = r.contact || {};
       g.guideId = r.id; g.name = gName(r); g.base = r.base || ''; g.languages = (r.languages || []).slice(); g.whatsapp = gWhats(r); g.email = c.email || ''; g.instagram = c.instagram || '';
-      fillGuide(); renderGT(); closePick(); $('g-pick').focus(); mark(); toast('Guide details filled in from the Database.');
+      fillGuide(); renderGT(); paintCodes(); closePick(); $('g-pick').focus(); mark(); toast('Guide details filled in from the Database.');
     });
     function fillGuide() {
       var g = trip.guide || {}, db = g.guideId && FIN.guides && FIN.guides[g.guideId];
@@ -495,7 +496,8 @@
       fillGuide(); renderUpdates(); renderGU(); renderGT();
       $('g-see').href = 'guide.html?trip=' + encodeURIComponent(trip.id || '') + (trip.guide && trip.guide.guideId ? '&guide=' + encodeURIComponent(trip.guide.guideId) : '');
       Object.keys(map).forEach(function (id) { $(id).value = trip[map[id]] || ''; });
-      $('f-code').value = trip.code || ''; $('f-code-h').textContent = CODE_HINT; $('f-code-h').style.color = '';
+      if (!Array.isArray(trip.countryList)) trip.countryList = guessCountries(trip);
+      $('f-code').value = trip.code || ''; paintCountry(); paintCodes(); setCountryBtn(false);
       $('f-phone').value = trip.phone || ''; $('f-trav').value = trip.travellers || 1; $('f-price').value = trip.price;
       $('f-finaldays').value = finalDays(trip); $('f-warndays').value = finalWarn(trip);
     }
@@ -506,11 +508,28 @@
         mark();
       });
     });
-    var CODE_HINT = 'The reference you, your client and the guide can quote. It stays the same if you move the departure.';
+    var CODE_HINT = 'The number never changes, even if you move the departure.';
+    function paintCodes() {
+      var h = $('f-code-h'), gc = guideCode(trip), clash = trip.code && codeTaken(trip.code, trip.id);
+      h.textContent = clash ? 'Another trip already has this number. Choose a different code.' : CODE_HINT + (gc ? ' Your guide sees it as ' + gc + '.' : ''); h.style.color = clash ? 'var(--alert-dark)' : '';
+    }
+    function paintCountry() {
+      var l = trip.countryList || [];
+      $('f-country-t').textContent = !l.length ? 'Choose' : l.length <= 2 ? l.join(', ') : l.length + ' selected';
+      $('f-country-pop').innerHTML = COUNTRIES.map(function (c) { return '<label class="ms-o"><input type="checkbox" data-country value="' + c[0] + '"' + (l.indexOf(c[0]) >= 0 ? ' checked' : '') + '><span class="ms-sq" aria-hidden="true"></span><span class="ms-t">' + c[0] + '<small>' + c[1] + '</small></span></label>'; }).join('');
+    }
+    function setCountryBtn(open) { $('f-country-btn').setAttribute('aria-expanded', String(open)); $('f-country-pop').hidden = !open; }
+    $('f-country-btn').addEventListener('click', function (e) { e.stopPropagation(); setCountryBtn($('f-country-pop').hidden); });
+    $('f-country-pop').addEventListener('click', function (e) { e.stopPropagation(); });
+    document.addEventListener('click', function () { setCountryBtn(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('f-country-pop').hidden) { setCountryBtn(false); $('f-country-btn').focus(); } });
+    $('f-country-pop').addEventListener('change', function () {
+      trip.countryList = [].map.call($('f-country-pop').querySelectorAll('[data-country]:checked'), function (c) { return c.value; });
+      if (trip.code && !trip.codeManual) { trip.code = makeCode(trip); $('f-code').value = trip.code; }
+      paintCountry(); paintCodes(); mark();
+    });
     $('f-code').addEventListener('input', function () {
-      var c = normCode(this.value), h = $('f-code-h'); trip.code = c;
-      var clash = c && codeTaken(c, trip.id); h.textContent = clash ? 'Another trip already has this code. Choose a different one.' : CODE_HINT; h.style.color = clash ? 'var(--alert-dark)' : '';
-      mark();
+      trip.code = normCode(this.value); trip.codeManual = true; paintCodes(); mark();
     });
     $('f-code').addEventListener('blur', function () { this.value = trip.code || ''; });
     $('f-phone').addEventListener('input', function () { trip.phone = this.value; mark(); });
@@ -1044,7 +1063,13 @@
     window.addEventListener('scroll', onScroll, { passive: true });
 
     /* ---------- start ---------- */
-    DB.ids.forEach(function (id) { var t0 = DB.trips[id]; if (t0 && !t0.code) { t0.code = makeCode(Object.assign({ id: id }, t0)); saveTrip(t0); } });
+    var seenNo = {};
+    DB.ids.forEach(function (id) {
+      var t0 = DB.trips[id]; if (!t0) return;
+      var n0 = codeNumber(t0.code), old = !n0 || seenNo[n0];
+      if (old) { if (!Array.isArray(t0.countryList)) t0.countryList = guessCountries(t0); t0.code = makeCode(Object.assign({}, t0, { id: id, code: '' })); saveTrip(t0); n0 = codeNumber(t0.code); }
+      seenNo[n0] = 1;
+    });
     renderTable(); setNav();
     var wanted = new URLSearchParams(location.search).get('trip');
     if (wanted && loadTripById(wanted)) openTrip(wanted);

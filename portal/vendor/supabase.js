@@ -3,7 +3,7 @@
    No sign-in, no server, no emails. Edits stay on this device.
    ?demo-reset  puts the sample data back.   ?real=1  switches to the real test database (sign-in needed).   ?real=0  back to demo. */
 (function () {
-  var SEEDV = '2026-12-22-code2';
+  var SEEDV = '2026-12-22-code3';
   var qs = location.search;
   try {
     if (/[?&]real=1\b/.test(qs)) localStorage.setItem('kabani_real', '1');

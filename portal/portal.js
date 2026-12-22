@@ -185,16 +185,45 @@ function deleteTrip(id) {
   return sb.from('trips').delete().eq('id', id).then(function (r) { if (!r.error) { delete DB.trips[id]; delete DB.todos[id]; DB.ids = DB.ids.filter(function (x) { return x !== id; }); } return !r.error; });
 }
 
-/* Trip reference code, e.g. KS-2703-IND = departure March 2027 + first letters of the client's first name. Fixed once saved; Rafael can edit it. */
-function codeBase(t) {
-  var n = String(t.firstName || t.clientName || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z]/g, '').toUpperCase();
-  var d = String(t.start || '').replace(/-/g, '').slice(2, 6) || '0000';
-  return 'KS-' + d + '-' + (n + 'XXX').slice(0, 3);
+/* Trip reference code, e.g. KB-0001-UG-IND: KB + running number + country + first 3 letters of the client's first name.
+   The number never changes. The guide sees the same code ending in the guide's name letters, e.g. KB-0001-UG-KEN. */
+var COUNTRIES = [['Uganda', 'UG'], ['Kenya', 'KE'], ['Tanzania', 'TZ'], ['Rwanda', 'RW'], ['Burundi', 'BI'], ['Mozambique', 'MZ'], ['Ethiopia', 'ET']];
+function allTrips() { return (typeof DB !== 'undefined' && DB.trips) || {}; }
+function guessCountries(t) {
+  function find(txt) { txt = String(txt || '').toLowerCase(); return COUNTRIES.map(function (c) { return c[0]; }).filter(function (n) { return txt.indexOf(n.toLowerCase()) >= 0; }); }
+  var f = find(t.title); if (f.length) return f;
+  return find([t.subtitle].concat((t.days || []).map(function (d) { return [d.place, d.title, d.desc].join(' '); })).join(' '));
 }
+function countryCode(t) {
+  var l = Array.isArray(t.countryList) ? t.countryList : guessCountries(t);
+  if (!l.length) return 'XX'; if (l.length > 1) return 'MC';
+  var c = COUNTRIES.filter(function (x) { return x[0] === l[0]; })[0]; return c ? c[1] : 'XX';
+}
+function nameLetters(s) { return (String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z]/g, '').toUpperCase() + 'XXX').slice(0, 3); }
 function normCode(c) { return String(c || '').toUpperCase().replace(/\s+/g, '').replace(/[^A-Z0-9-]/g, ''); }
-function codeTaken(code, id) { code = normCode(code); return Object.keys((typeof DB !== 'undefined' && DB.trips) || {}).some(function (k) { return k !== id && normCode(DB.trips[k].code) === code; }); }
-function makeCode(t) { var b = codeBase(t), c = b, i = 2; while (codeTaken(c, t.id)) c = b + '-' + (i++); return c; }
-function tripByCode(code) { code = normCode(code); if (!code) return null; var k = Object.keys(DB.trips).filter(function (x) { return normCode(DB.trips[x].code) === code; })[0]; return k ? DB.trips[k] : null; }
+function codeNumber(code) { var m = /^KB-(\d+)/.exec(normCode(code)); return m ? ('0000' + m[1]).slice(-4) : ''; }
+function nextCodeNumber(excludeId) {
+  var mx = 0, T = allTrips(); Object.keys(T).forEach(function (k) { if (k === excludeId) return; var n = codeNumber(T[k].code); if (n) mx = Math.max(mx, +n); });
+  return ('0000' + (mx + 1)).slice(-4);
+}
+function makeCode(t) { return 'KB-' + (codeNumber(t.code) || nextCodeNumber(t.id)) + '-' + countryCode(t) + '-' + nameLetters(t.firstName || t.clientName); }
+/* a code is taken when another trip has the same running number (or, for a hand-made code, the same text) */
+function codeTaken(code, id) {
+  var n = codeNumber(code), c = normCode(code), T = allTrips();
+  return Object.keys(T).some(function (k) { return k !== id && (n ? codeNumber(T[k].code) === n : normCode(T[k].code) === c); });
+}
+/* find a trip from a full code, a guide-side code, "KB-0001" or just "0001" */
+function tripByCode(input) {
+  var T = allTrips(), c = normCode(input), m = /^(?:KB-)?(\d{1,4})(?:-|$)/.exec(c), n = m ? ('0000' + m[1]).slice(-4) : '';
+  var k = Object.keys(T).filter(function (x) { return n ? codeNumber(T[x].code) === n : (c && normCode(T[x].code) === c); })[0];
+  return k ? T[k] : null;
+}
+/* the code as the guide sees it: same number and country, ending in the guide's name letters */
+function guideCode(t) {
+  var g = t.guide || {}, nm = String(g.name || '').trim().split(/\s+/)[0];
+  if (!t.code || !nm) return '';
+  return normCode(t.code).replace(/-[A-Z0-9]+$/, '-' + nameLetters(nm));
+}
 /* A new, mostly empty trip with the standard checklist, included and excluded lists. */
 function newTrip(o) {
   var slug = String(o.clientName || 'trip').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'trip';
