@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261223g">
+  <link rel="stylesheet" href="portal.css?v=20261223h">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -31,11 +31,11 @@
     <div class="wrap" id="app" style="padding-top:88px"></div>
   </main>
 
-  <script src="vendor/supabase.js?v=1797928957"></script>
+  <script src="vendor/supabase.js?v=1797932200"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261221c"></script>
-  <script src="whatsnew.js?v=20261223g"></script>
-  <script src="portal.js?v=20261223g"></script>
+  <script src="whatsnew.js?v=20261223h"></script>
+  <script src="portal.js?v=20261223h"></script>
   <script>
   /* GUIDE PORTAL, FIRST DRAFT.
      A guide sees the trips they lead: dates, the whole itinerary, the client's contact details, what the client
@@ -106,6 +106,10 @@
       });
     }
     function tasksOf(t) { return t.guideTasks || []; }
+    /* the guide's main to-do list is the trip's bookings: ticking one shows it as confirmed on the client's page */
+    function bookingsOf(t) { return (t.bookings || []).filter(function (b) { return String(b.name || '').trim(); }); }
+    function openCount(t) { return bookingsOf(t).filter(function (b) { return !bookingOk(b, DB.todos[t.id]); }).length + tasksOf(t).filter(function (k) { return !doneOf(t.id)[k.id]; }).length; }
+    function totalCount(t) { return bookingsOf(t).length + tasksOf(t).length; }
     function doneOf(id) { return (DB.todos[id] || {}).__gt || {}; }
 
     /* ---------- list of trips ---------- */
@@ -115,9 +119,9 @@
       var up = mine.slice().sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); });
       $('app').innerHTML = swap + '<div class="sec-head" id="trips"><h1 style="font-size:clamp(30px,4vw,44px)">Your trips</h1><p class="lede">The safaris you lead for Kabani Safaris, soonest first. Open a trip to see the client, the itinerary and what to do before you travel.</p></div>' +
         (up.length ? '<div class="gp-list">' + up.map(function (t) {
-          var open = tasksOf(t).filter(function (k) { return !doneOf(t.id)[k.id]; }).length;
+          var open = openCount(t);
           return '<a class="card gp-trip" href="guide.html?guide=' + esc(gid) + '&trip=' + esc(t.id) + '"><div><b>' + esc(t.clientName) + '</b><span>' + esc(t.title) + '</span><small>' + esc(when(t)) + ' · ' + esc(countdown(t)) + '</small></div>' +
-            '<div class="gp-chips"><span class="chip' + (!tasksOf(t).length ? '' : open ? ' wait' : ' ok') + '">' + (!tasksOf(t).length ? 'No tasks yet' : open ? open + (open === 1 ? ' task to do' : ' tasks to do') : 'Tasks done') + '</span><span class="chip">' + infoCount(t) + ' of ' + infoTotal(t) + ' departure details</span></div></a>';
+            '<div class="gp-chips"><span class="chip' + (!totalCount(t) ? '' : open ? ' wait' : ' ok') + '">' + (!totalCount(t) ? 'No tasks yet' : open ? open + (open === 1 ? ' task to do' : ' tasks to do') : 'Tasks done') + '</span><span class="chip">' + infoCount(t) + ' of ' + infoTotal(t) + ' departure details</span></div></a>';
         }).join('') + '</div>' : '<div class="card"><p>No trips are assigned to you yet.</p></div>') +
         '<p class="fine" style="margin-top:28px">You never see prices or payments here. Client contact details are shared with you for the trips you lead only.</p>' + whatsNewHtml();
       paintIcons();
@@ -154,7 +158,9 @@
 
         '<section id="details"><div class="sec-head"><h2>Prepared by the client</h2><p class="lede">Flights, food, needs and preferences, filled in by the client in their portal. ' + n + ' of ' + infoTotal(t) + ' answered' + (n < infoTotal(t) ? '. Ask about the rest when you get in touch.' : '.') + '</p></div><div class="card">' + rows + (st.at ? '<p class="fine" style="margin-top:12px">Last updated by the client on ' + esc(fmt(new Date(st.at), long)) + '.</p>' : '') + '</div></section>' +
 
-        '<section id="tasks"><div class="sec-head"><h2>Your tasks</h2><p class="lede">What Kabani Safaris would like you to do before and during this trip. Tick each one when it is done.</p></div><div class="card"><div class="todo-head"><h3>Before you travel</h3><span class="todo-count" id="gt-count"></span></div><div class="bar gold" role="progressbar" aria-label="Task progress" id="gt-bar"><i></i></div><div id="gt-list"></div></div></section>' +
+        '<section id="tasks"><div class="sec-head"><h2>Your tasks</h2><p class="lede">Your to-do list is the bookings of this trip. Tick a booking once you have confirmed it: your client then sees it as confirmed in their portal.</p></div>' +
+        '<div class="card"><div class="todo-head"><h3>Bookings to confirm</h3><span class="todo-count" id="bk-count"></span></div><div class="bar gold" role="progressbar" aria-label="Booking progress" id="bk-bar"><i></i></div><div id="bk-list"></div></div>' +
+        (tasks.length ? '<div class="card" style="margin-top:28px"><div class="todo-head"><h3>Other tasks</h3><span class="todo-count" id="gt-count"></span></div><div class="bar gold" role="progressbar" aria-label="Task progress" id="gt-bar"><i></i></div><div id="gt-list"></div></div>' : '') + '</section>' +
 
         '<section id="itinerary"><div class="sec-head"><h2>The itinerary, day by day</h2><p class="lede">The same programme the client sees.</p></div><div class="timeline">' +
         t.days.map(function (d, i) {
@@ -163,7 +169,27 @@
         }).join('') + '</div></section>' + whatsNewHtml();
 
       bindUpdates(t);
+      var bks = bookingsOf(t);
+      function paintBk() {
+        var st0 = DB.todos[id] || {}, bk = st0.__bk || {}, c = bks.filter(function (b) { return bookingOk(b, st0); }).length;
+        $('bk-count').textContent = bks.length ? c + ' of ' + bks.length + ' confirmed' : '';
+        $('bk-bar').firstElementChild.style.width = (bks.length ? Math.round(c / bks.length * 100) : 0) + '%';
+        $('bk-list').innerHTML = bks.length ? bks.map(function (b) {
+          var key = bookingKey(b), byAdmin = b.status === 'confirmed', tk = bk[key], done = byAdmin || !!tk;
+          var sub = byAdmin ? 'Already confirmed by Kabani Safaris' : tk && tk.at ? 'Confirmed by you on ' + fmt(new Date(tk.at), { day: 'numeric', month: 'long' }) : (b.detail ? b.detail : (b.kind === 'stay' ? 'Stay' : 'Activity or service'));
+          return '<button type="button" class="todo' + (done ? ' done' : '') + '" data-bk="' + esc(key) + '" aria-pressed="' + done + '"' + (byAdmin ? ' disabled' : '') + '><span class="box">' + icon('check') + '</span><span><b>' + esc(b.name) + '</b><small>' + esc(sub) + '</small></span></button>';
+        }).join('') : '<p style="padding:14px 4px;color:var(--muted)">No bookings yet. Kabani Safaris will add them as the trip takes shape.</p>';
+      }
+      paintBk();
+      $('bk-list').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-bk]'); if (!b || b.disabled) return;
+        var key = b.getAttribute('data-bk'), s = loadTodoById(id); s.__bk = s.__bk || {};
+        if (s.__bk[key]) delete s.__bk[key]; else s.__bk[key] = { at: new Date().toISOString() };
+        saveTodo(s, id).then(function (ok) { if (!ok) toast('Could not save your tick. Check your connection and try again.'); });
+        paintBk();
+      });
       function paintTasks() {
+        if (!$('gt-list')) return;
         var d = doneOf(id), c = tasks.filter(function (k) { return d[k.id]; }).length;
         $('gt-count').textContent = tasks.length ? c + ' of ' + tasks.length + ' done' : '';
         $('gt-bar').firstElementChild.style.width = (tasks.length ? Math.round(c / tasks.length * 100) : 0) + '%';
@@ -173,7 +199,7 @@
         }).join('') : '<p style="padding:14px 4px;color:var(--muted)">No tasks yet. Kabani Safaris will add them before the trip.</p>';
       }
       paintTasks();
-      $('gt-list').addEventListener('click', function (e) {
+      if ($('gt-list')) $('gt-list').addEventListener('click', function (e) {
         var b = e.target.closest('[data-tid]'); if (!b) return;
         var s = loadTodoById(id); s.__gt = s.__gt || {}; s.__gt[b.getAttribute('data-tid')] = !s.__gt[b.getAttribute('data-tid')];
         saveTodo(s, id).then(function (ok) { if (!ok) toast('Could not save your tick. Check your connection and try again.'); });

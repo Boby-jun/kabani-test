@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261223g">
+  <link rel="stylesheet" href="portal.css?v=20261223h">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -29,7 +29,7 @@
         <div class="nav-trip-list" id="trip-menu-list" hidden>
           <a href="#client">Client and trip</a>
           <a href="#guide-sec">Tour guide</a>
-          <a href="#guide-tasks">Guide tasks</a>
+          <a href="#guide-tasks">Other guide tasks</a>
           <a href="#days">Itinerary days</a>
           <a href="#money">Price and payments</a>
           <a href="#bookings">Bookings</a>
@@ -113,7 +113,7 @@
       </section>
 
       <section id="guide-tasks">
-        <div class="sec-head"><h2>Tasks for the guide</h2><p class="lede">The to-do list the guide sees on their portal for this trip. They tick each task when it is done, and you see the same ticks here.</p></div>
+        <div class="sec-head"><h2>Other tasks for the guide</h2><p class="lede">Optional. The guide's main to-do list is already this trip's bookings (see "Bookings" above): when the guide ticks a booking, your client sees it as confirmed. Anything else you want the guide to do goes here, with an optional due date. They tick each task when it is done, and you see the same ticks here.</p></div>
         <div class="card">
           <div id="gt-rows"></div>
           <div class="row" style="gap:12px;flex-wrap:wrap;margin-top:14px"><button class="btn ghost small" type="button" id="gt-add" data-icon="plus">Add a task</button><button class="btn ghost small" type="button" id="gt-usual">Add the usual tasks</button></div>
@@ -246,10 +246,10 @@
     </form>
   </dialog>
 
-  <script src="vendor/supabase.js?v=1797928957"></script>
+  <script src="vendor/supabase.js?v=1797932200"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261221c"></script>
-  <script src="portal.js?v=20261223g"></script>
+  <script src="portal.js?v=20261223h"></script>
   <script src="finance.js?v=20261209a"></script>
   <script>
   portalStart('admin').then(function () { return financeLoad(); }).then(function () {
@@ -716,6 +716,7 @@
           '<div class="field"><label for="' + x + 'd">Details shown to client</label><input id="' + x + 'd" data-k="detail" value="' + esc(b.detail) + '"></div>' +
           '<div class="field"><label for="' + x + 'k">Type</label><select id="' + x + 'k" data-k="kind"><option value="stay"' + (b.kind === 'stay' ? ' selected' : '') + '>Stay</option><option value="other"' + (b.kind !== 'stay' ? ' selected' : '') + '>Other</option></select></div>' +
           '<label class="check"><input type="checkbox" data-k="status"' + (b.status === 'confirmed' ? ' checked' : '') + '> Confirmed</label>' +
+          (b.status !== 'confirmed' && guideTick(b, DB.todos[trip.id]) ? '<span class="chip ok" title="The guide ticked this booking. The client already sees it as confirmed by the guide.">' + icon('check') + 'Ticked by the guide</span>' : '') +
           '<button type="button" class="icon-btn rm-book" aria-label="Remove ' + esc(b.name) + '">' + icon('x') + '</button></div>';
       }).join('');
     }

@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261223g">
+  <link rel="stylesheet" href="portal.css?v=20261223h">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -137,10 +137,10 @@
     </div>
   </main>
 
-  <script src="vendor/supabase.js?v=1797928957"></script>
+  <script src="vendor/supabase.js?v=1797932200"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261221c"></script>
-  <script src="portal.js?v=20261223g"></script>
+  <script src="portal.js?v=20261223h"></script>
   <script src="whatsnew.js?v=20261221a"></script>
   <script>
   portalStart('any').then(function () {
@@ -272,7 +272,8 @@
 
     /* last updates: a dated record of what changed in this trip; "new" = since the visitor last opened the list */
     (function () {
-      var ups = (trip.updates || []).slice().sort(function (x, y) { return String(y.date).localeCompare(String(x.date)); });
+      var gb = []; (trip.bookings || []).forEach(function (b) { var tk = guideTick(b, todo) && todo.__bk[bookingKey(b)]; if (tk && tk.at && b.status !== 'confirmed') gb.push({ id: 'gb-' + bookingKey(b), date: tk.at, text: t('Confirmed by your guide: {name}.', { name: b.name }) }); });
+      var ups = (trip.updates || []).concat(gb).sort(function (x, y) { return String(y.date).localeCompare(String(x.date)); });
       if (!ups.length) return;
       var key = 'kabani_seen_' + (trip.id || ''), seen = 0; try { seen = +localStorage.getItem(key) || 0; } catch (e) {}
       var fresh = DB.admin ? 0 : ups.filter(function (u) { return +new Date(u.date) > seen; }).length;
@@ -331,7 +332,7 @@
     /* bookings */
     $('book').innerHTML = trip.bookings.map(function (b) {
       return '<div><span class="badge" style="width:42px;height:42px">' + icon(b.kind === 'stay' ? 'bed' : 'route') + '</span><span><b>' + esc(b.name) + '</b><small>' + esc(b.detail) + '</small></span>' +
-        (b.status === 'confirmed' ? '<span class="chip ok">' + icon('check') + t('Confirmed') + '</span>' : '<span class="chip wait">' + t('Pending') + '</span>') + '</div>';
+        (b.status === 'confirmed' ? '<span class="chip ok">' + icon('check') + t('Confirmed') + '</span>' : guideTick(b, todo) ? '<span class="chip ok">' + icon('check') + t('Confirmed by your guide') + '</span>' : '<span class="chip wait">' + t('Pending') + '</span>') + '</div>';
     }).join('');
 
     /* checklist + progress + stamps */
@@ -350,16 +351,16 @@
       var docs = trip.checklist.filter(function (g) { return g.key === 'docs'; })[0];
       return {
         docs: docs ? docs.items.filter(function (i) { return !todo[i.id]; }).length : 0,
-        stays: trip.bookings.filter(function (b) { return b.kind === 'stay' && b.status !== 'confirmed'; }).length
+        stays: trip.bookings.filter(function (b) { return b.kind === 'stay' && !bookingOk(b, todo); }).length
       };
     }
     function missingFor(key) {
       var payRows = rows('inst'), bookRows = rows('book');
       var unpaid = payRows.filter(function (el, i) { return !trip.payments[i].paid; });
-      var pendingBk = bookRows.filter(function (el, i) { return trip.bookings[i].status !== 'confirmed'; });
+      var pendingBk = bookRows.filter(function (el, i) { return !bookingOk(trip.bookings[i], todo); });
       var open = function (g) { return g.items.map(function (i) { return !todo[i.id] && !(i.dynamic && paidSum(trip) >= trip.price) ? todoEl(i.id) : null; }).filter(Boolean); };
       if (key === 'deposit') return { els: payRows.slice(0, 1).filter(function () { return !trip.payments[0].paid; }), fb: $('inst') };
-      if (key === 'stays') return { els: bookRows.filter(function (el, i) { return trip.bookings[i].kind === 'stay' && trip.bookings[i].status !== 'confirmed'; }), fb: $('book') };
+      if (key === 'stays') return { els: bookRows.filter(function (el, i) { return trip.bookings[i].kind === 'stay' && !bookingOk(trip.bookings[i], todo); }), fb: $('book') };
       if (key === 'docs') { var g = trip.checklist.filter(function (x) { return x.key === 'docs'; })[0]; return { els: g ? open(g) : [], fb: document.querySelector('.group[data-key="docs"]') || $('groups') }; }
       var items = [].concat.apply([], trip.checklist.map(open));
       if (unpaid.length) return { els: unpaid, fb: $('inst'), note: t('Start with the payment.') };

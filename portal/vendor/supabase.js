@@ -3,7 +3,7 @@
    No sign-in, no server, no emails. Edits stay on this device.
    ?demo-reset  puts the sample data back.   ?real=1  switches to the real test database (sign-in needed).   ?real=0  back to demo. */
 (function () {
-  var SEEDV = '2026-12-22-people2';
+  var SEEDV = '2026-12-22-bookings';
   var qs = location.search;
   try {
     if (/[?&]real=1\b/.test(qs)) localStorage.setItem('kabani_real', '1');
@@ -43,7 +43,7 @@
         [d('Kigali', 'Day 1: Arrival', 'City tour and dinner.', 'Sample Hotel')])
     ];
     trips[0].updates = [3, 9, 20].map(function (n, i) { return { id: 'u-' + i, date: new Date(Date.now() - n * 86400000).toISOString(), text: ['Payment received: Down payment.', 'Day 2 (Bwindi) was updated.', 'Confirmed: Sample Forest Camp.'][i] }; });
-    trips[0].phone = '+41 79 000 00 00'; trips[0].guideUpdates = [2, 6, 12].map(function (n, i) { return { id: 'gu-' + i, date: new Date(Date.now() - n * 86400000).toISOString(), text: ['New task: Check dietary needs with every lodge.', 'Day 2 (Bwindi) was updated.', 'You and the client can now contact each other. Their phone number and email are in "Client contact".'][i] }; }); trips[1].travellers = 2; trips[1].phone = '+49 151 000 000 00'; trips[0].guideTasks = [{ id: 'k1', title: 'Say hello to the client on WhatsApp', due: iso(60) }, { id: 'k2', title: 'Confirm the pickup place and time', due: iso(55) }, { id: 'k3', title: 'Check dietary needs with every lodge', due: iso(-2) }];
+    trips[0].phone = '+41 79 000 00 00'; trips[0].bookings = [{ id: 'b1', name: 'Sample Lodge, Entebbe', detail: 'Night 1, bed and breakfast', status: 'pending', kind: 'stay' }, { id: 'b2', name: 'Sample Forest Camp, Bwindi', detail: 'Night 2, full board', status: 'pending', kind: 'stay' }, { id: 'b3', name: 'Gorilla permit, Bwindi', detail: 'Day 2 trek', status: 'confirmed', kind: 'other' }]; trips[0].guideUpdates = [2, 6, 12].map(function (n, i) { return { id: 'gu-' + i, date: new Date(Date.now() - n * 86400000).toISOString(), text: ['New task: Check dietary needs with every lodge.', 'Day 2 (Bwindi) was updated.', 'You and the client can now contact each other. Their phone number and email are in "Client contact".'][i] }; }); trips[1].travellers = 2; trips[1].phone = '+49 151 000 000 00'; trips[0].guideTasks = [{ id: 'k1', title: 'Say hello to the client on WhatsApp', due: iso(60) }, { id: 'k2', title: 'Confirm the pickup place and time', due: iso(55) }, { id: 'k3', title: 'Check dietary needs with every lodge', due: iso(-2) }];
     trips[0].id = 'indre-demo'; trips[1].id = 'maya-demo'; trips[2].id = 'lukas-demo';
     var rows = trips.map(function (t) { return { id: t.id, client_email: t.email, data: t, updated_at: new Date().toISOString() }; });
     var td = function (id, title, note, group, priority, pos, topic) { return { id: id, data: { title: title, note: note, link: '', group: group, topic: topic || '', pos: pos, priority: priority, done: false, added: iso(-1) } }; };
