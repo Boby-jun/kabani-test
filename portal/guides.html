@@ -45,7 +45,7 @@
     </div>
   </main>
 
-  <script src="vendor/supabase.js?v=1797932961"></script>
+  <script src="vendor/supabase.js?v=1797933047"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261124a"></script>
   <script src="portal.js?v=20261207c"></script>
@@ -250,7 +250,7 @@
       var y = window.scrollY; $('db').innerHTML = ['guide', 'operator', 'hotel', 'parkfee'].map(section).join(''); paintIcons($('db')); enhanceAll($('db'));
       [].forEach.call($('db').querySelectorAll('textarea'), function (t) { t.style.height = 'auto'; t.style.height = Math.max(70, t.scrollHeight + 2) + 'px'; });
       window.scrollTo(0, y);
-      GuideDocs.paintAdmin();
+      if (window.GuideDocs) GuideDocs.paintAdmin();
     }
     function refreshCur(el, r) { if (r.category === 'guide' || r.category === 'operator') return; var s = el.querySelector('[data-k=rate_cur]'); if (!s) return; s.innerHTML = curOpts(r); r.rate = r.rate || { cur: 'USD', low: '', high: '' }; r.rate.cur = s.value; enhance(s); }
     function refreshHead(el, r) { var b = el.querySelector('.db-name b'), s = el.querySelector('.db-name small'), m = el.querySelector('.db-sum'); b.textContent = r.name || KINDS[r.category].blank; s.textContent = subline(r); m.textContent = rateText(r, unitOf(r)); var chip = el.querySelector('.db-chip'); if (chip) chip.innerHTML = contractChip(r); }
@@ -439,7 +439,7 @@
       });
     });
     /* agreement files inside each guide card (guide-docs.js) */
-    GuideDocs.initAdmin({
+    if (window.GuideDocs) GuideDocs.initAdmin({
       root: $('db'),
       get: function (id) { return FIN.guides[id]; },
       isDirty: function (id) { return !!dirty[key('guide', id)]; },
