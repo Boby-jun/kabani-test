@@ -1139,7 +1139,7 @@ small.gp-code { display: block; font-variant-numeric: tabular-nums; letter-spaci
 .login-card .msg:empty { min-height: 0; margin: 0; }
 .login-card .login-links { margin-top: 0; }
 .login-card .linkish { min-height: 36px; padding: 4px 0; }
-.login-card #change-role { font-size: 17px; font-weight: 600; color: var(--tan-text); }
+.login-card #change-role, .login-card #g-change-role { font-size: 17px; font-weight: 600; color: var(--tan-text); }
 .login-card .hint { margin-top: 12px; }
 .login-card .hint.login-links { margin-top: 0; }
 #email-form > .login-links:first-of-type { margin-top: 10px; }
@@ -1149,3 +1149,16 @@ small.gp-code { display: block; font-variant-numeric: tabular-nums; letter-spaci
 .gp-foot h2 { font-size: clamp(22px, 2.6vw, 28px); margin: 0 0 6px; }
 .gp-foot p { margin: 0 0 16px; color: var(--muted); }
 .gp-foot .gp-lines a { color: var(--tan-text); overflow-wrap: anywhere; }
+
+/* Guide sign-in access code (Database page, guide card) */
+.ga-box { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.ga-box .hint { margin: 8px 0; }
+.ga-code { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 8px 0 10px; padding: 14px 16px; background: #fff; border: 2px solid var(--dark); }
+.ga-code code { font-size: 20px; font-weight: 600; letter-spacing: 0.06em; overflow-wrap: anywhere; }
+.ga-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.ga-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0 0; }
+.ga-ask span { font-size: 15px; font-weight: 600; }
+.ga-warn { color: var(--alert-dark, #7E2414); }
+
+/* Guide login: access code box */
+#gcode { text-transform: uppercase; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }

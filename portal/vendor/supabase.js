@@ -64,6 +64,11 @@
     return {
       admins: [{ email: 'demo@example.com' }],
       /* sample guide agreements: Kofi still has to sign, Amina has sent hers back */
+      /* sample access codes (shown to nobody): Kofi  KB-KOFI-DEMO-2345   Amina  KB-AMNA-DEMO-6789 */
+      guide_access: [
+        { guide_id: 'g-1', code_hash: '510bec9352457cdeefca218582d653369d5fe240a024c1dc7f1bf1884642286b', created_at: iso(-5) + 'T09:00:00Z', last_used_at: null },
+        { guide_id: 'g-2', code_hash: '0aaa2782a55e88b1651cf2dfa95ac6ce10b9bcee7340156dbe47e40e350ce3e1', created_at: iso(-12) + 'T09:00:00Z', last_used_at: iso(-3) + 'T08:00:00Z' }
+      ],
       guide_documents: [
         { id: 'gd-1', guide_id: 'g-1', guide_email: 'kofi@example.com', title: 'Field Partner Agreement (sample)', created_at: iso(-3) + 'T09:00:00Z' },
         { id: 'gd-2', guide_id: 'g-2', guide_email: 'amina@example.com', title: 'Field Partner Agreement (sample)', created_at: iso(-9) + 'T09:00:00Z' }
@@ -106,7 +111,7 @@
     return db;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
-  function pk(t) { return t === 'trip_progress' ? 'trip_id' : t === 'admins' ? 'email' : 'id'; }
+  function pk(t) { return t === 'trip_progress' ? 'trip_id' : t === 'admins' ? 'email' : t === 'guide_access' ? 'guide_id' : 'id'; }
 
   /* sign-in memory: the portal treats the demo visitor as signed in for 30 days, always */
   try { localStorage.setItem('kabani_portal_last_active', String(Date.now())); localStorage.setItem('kabani_portal_keep', '1'); } catch (e) {}
@@ -114,7 +119,7 @@
   function builder(table, mode, payload) {
     var filters = [], single = false, b = {};
     function run() {
-      var rows = load()[table]; if (guideMail && /^(trips|trip_progress|guides|trip_costs|cost_items|admin_todos)$/.test(table)) return { data: mode === 'select' ? (single ? null : []) : null, error: mode === 'select' ? null : { message: 'Not allowed' } };
+      var rows = load()[table]; if (guideMail && /^(trips|trip_progress|guides|trip_costs|cost_items|admin_todos|guide_access)$/.test(table)) return { data: mode === 'select' ? (single ? null : []) : null, error: mode === 'select' ? null : { message: 'Not allowed' } };
       if (!rows) return { data: null, error: { message: 'Unknown table ' + table } };
       var key = pk(table);
       function hit(r) { return filters.every(function (f) { return String(r[f[0]]) === String(f[1]); }); }
@@ -135,6 +140,7 @@
           row.updated_at = new Date().toISOString();
           /* what the real database fills in by itself */
           if (table === 'guide_documents' && !row.created_at) row.created_at = row.updated_at;
+          if (table === 'guide_access') { row.created_at = row.created_at || row.updated_at; row.last_used_at = null; }
           if (table === 'guide_document_files') { row.id = 'f-' + Math.random().toString(36).slice(2, 9); row.uploaded_by = session.user.email; row.uploaded_at = row.updated_at; }
           if (i >= 0) rows[i] = Object.assign(rows[i], row); else rows.push(row);
         });
@@ -144,6 +150,7 @@
       if (mode === 'delete') {
         db[table] = rows.filter(function (r) { return !hit(r); });
         if (table === 'guide_documents') { var goneDocs = {}; rows.filter(hit).forEach(function (r) { goneDocs[r.id] = 1; }); db.guide_document_files = db.guide_document_files.filter(function (f) { return !goneDocs[f.document_id]; }); }
+        if (table === 'guides') { var goneG = {}; rows.filter(hit).forEach(function (r) { goneG[r.id] = 1; }); db.guide_access = (db.guide_access || []).filter(function (a) { return !goneG[a.guide_id]; }); }
         if (table === 'trips') { var gone = {}; rows.filter(hit).forEach(function (r) { gone[r.id] = 1; }); db.trip_costs = db.trip_costs.filter(function (c) { return !gone[c.trip_id]; }); db.trip_progress = db.trip_progress.filter(function (p) { return !gone[p.trip_id]; }); }
         save(); return { data: null, error: null };
       }
@@ -185,6 +192,21 @@
     save(); return { data: true, error: null };
   }
   var session = { user: { email: guideMail || 'demo@example.com' } };
+  /* the demo version of functions/guide-login: same code rules, no server */
+  function demoGuideLogin(code) {
+    var n = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (n.length < 12 || n.length > 24) return Promise.resolve({ data: { ok: false, reason: 'invalid' }, error: null });
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode('guide-code:' + n)).then(function (buf) {
+      var h = Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''), d = load();
+      var acc = (d.guide_access || []).filter(function (a) { return a.code_hash === h; })[0];
+      var g = acc && d.guides.filter(function (x) { return x.id === acc.guide_id; })[0], email = g && String(((g.data || {}).contact || {}).email || '').trim().toLowerCase();
+      if (!email) return { data: { ok: false, reason: 'invalid' }, error: null };
+      acc.last_used_at = new Date().toISOString(); save();
+      try { localStorage.setItem('kabani_demo_guide', email); } catch (e) {}
+      guideMail = email; session.user.email = email;
+      return { data: { ok: true, token_hash: 'demo', type: 'magiclink', email: email }, error: null };
+    });
+  }
   function client() {
     return {
       auth: {
@@ -210,7 +232,7 @@
           delete: function () { return builder(t, 'delete'); }
         };
       },
-      functions: { invoke: function () { return Promise.resolve({ data: null, error: { message: 'Demo mode: translation is not available here.' } }); } },
+      functions: { invoke: function (name, o) { if (name === 'guide-login') return demoGuideLogin(((o || {}).body || {}).code); return Promise.resolve({ data: null, error: { message: 'Demo mode: translation is not available here.' } }); } },
       storage: { from: function () {
         return {
           createSignedUrls: function () { return Promise.resolve({ data: [], error: null }); },
