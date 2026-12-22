@@ -78,16 +78,10 @@ h3 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
 .ring strong { position: absolute; inset: 0; display: grid; place-items: center; font-size: 28px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .ready h3 { font-size: 22px; }
 .ready p { font-size: 15px; color: var(--muted); margin-top: 4px; }
-.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
-.stat { border: 2px solid rgba(255,255,255,0.35); padding: 14px 16px; background: rgba(26,51,68,0.55); }
-.stat b { display: block; font-size: 34px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.stat { display: flex; align-items: baseline; gap: 8px; border: 2px solid rgba(255,255,255,0.35); padding: 10px 16px; background: rgba(26,51,68,0.55); }
+.stat b { font-size: 26px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
 .stat span { font-size: 14px; color: rgba(255,255,255,0.78); }
-/* Narrow phones and the client page's half column: tighter boxes so "countries" still fits three across. */
-:has(> .stats) { container: stats / inline-size; }
-@container stats (max-width: 359px) {
-  .stats { gap: 8px; }
-  .stat { padding: 12px 10px; }
-}
 .stamps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 36px; }
 .stamp { text-align: center; padding: 18px 10px 16px; border: 2px dashed rgba(45,45,45,0.45); background: transparent; color: var(--muted); transition: background .3s, border-color .3s; }
 .stamp .badge { margin: 0 auto 10px; width: 56px; height: 56px; background: transparent; border: 2px dashed rgba(45,45,45,0.4); color: rgba(45,45,45,0.5); }
@@ -256,7 +250,7 @@ h3 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
   .sidebar-backdrop.show { opacity: 1; pointer-events: auto; }
   body.menu-open { overflow: hidden; }
 }
-@media (max-width: 480px) { .stat b { font-size: 28px; } .stamp { padding: 14px 6px; } }
+@media (max-width: 480px) { .stamp { padding: 14px 6px; } }
 @media (pointer: coarse) { .btn.small { min-height: 44px; } .day summary { min-height: 68px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 
