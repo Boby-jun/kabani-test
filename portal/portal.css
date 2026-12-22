@@ -69,7 +69,7 @@ h3 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
 .count { background: rgba(26,51,68,0.7); border: 2px solid rgba(255,255,255,0.35); padding: 22px 26px; backdrop-filter: blur(6px); }
 .count b { display: block; font-size: clamp(56px, 7vw, 92px); font-weight: 500; line-height: 0.95; letter-spacing: -0.04em; color: var(--ochre); font-variant-numeric: tabular-nums; }
 .count span { display: block; margin-top: 8px; font-size: 17px; color: rgba(255,255,255,0.88); }
-.ready { display: flex; align-items: center; gap: 22px; background: var(--off-white); border: 2px solid var(--dark); box-shadow: 6px 6px 0 var(--dark); color: var(--dark); padding: 20px 24px; }
+.ready { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; background: var(--off-white); border: 2px solid var(--dark); box-shadow: 6px 6px 0 var(--dark); color: var(--dark); padding: 20px 24px; }
 .ring { position: relative; width: 112px; height: 112px; flex: none; }
 .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .ring circle { fill: none; stroke-width: 11; }
@@ -456,7 +456,8 @@ button.stamp:active { transform: scale(0.97); }
 .legend { display: inline-flex; flex-wrap: nowrap; white-space: nowrap; gap: 6px 18px; margin-left: auto; margin-right: 14px; }
 .lg { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 500; color: var(--c); }
 .lg svg { width: 18px; height: 18px; }
-.ready-txt { flex: 1; min-width: 0; }
+/* Below this width the progress bars no longer fit beside the ring, so the text drops under it. */
+.ready-txt { flex: 1 1 186px; min-width: 0; }
 .ready-txt h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; line-height: inherit; text-wrap: initial; }
 .ready-txt .tb { margin-top: 14px; }
 @media (max-width: 768px) {
@@ -1083,3 +1084,5 @@ small.gp-code { display: block; font-variant-numeric: tabular-nums; letter-spaci
 .field > .fine, .field > small.fine { margin-top: 0; }
 .form-grid > .field { min-width: 0; }
 .field input[type="date"], .gt-due input[type="date"] { height: 48px; }
+.field.ms > .ms-l { margin-bottom: 0; letter-spacing: 0.14em; }
+.field.ms { margin-bottom: 14px; }
