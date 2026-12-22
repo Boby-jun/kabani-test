@@ -307,7 +307,7 @@ h3 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
 /* the three actions sit as a small block (two above, one below) so the list fits its card */
 .table td:last-child:not(.empty) { width: 1%; padding-right: 0; white-space: nowrap; vertical-align: middle; }
 .table td:last-child .row { display: grid; grid-template-columns: auto 1fr; gap: 6px; }
-.table td:last-child .row a:last-child { grid-column: 1 / -1; }
+.table td:last-child .row a:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .table td:last-child .btn.small { padding: 0 11px; letter-spacing: 0.05em; }
 .table td .tb { min-width: 112px; }
 .table th, .table td { padding-right: 10px; }

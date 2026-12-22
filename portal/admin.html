@@ -20,7 +20,8 @@
     <a class="sidebar-logo" href="#trips">Kabani <span>Safaris</span></a>
     <div class="sidebar-sub">Admin</div>
     <nav class="sidebar-nav" id="nav">
-      <a href="#trips">All trips</a>
+      <a href="#trips">Client trips</a>
+      <a href="guide.html">Guide trips</a>
       <div class="nav-trip" id="trip-menu" hidden>
         <button type="button" class="nav-trip-btn" id="trip-menu-btn" aria-expanded="false" aria-controls="trip-menu-list">
           <span class="nav-trip-text"><small id="trip-menu-client">This trip</small><b id="trip-menu-sec">Choose a section</b></span>
@@ -255,7 +256,7 @@
     </form>
   </dialog>
 
-  <script src="vendor/supabase.js?v=1797950565"></script>
+  <script src="vendor/supabase.js?v=1797950844"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261224d"></script>
   <script src="portal.js?v=20261224d"></script>
@@ -300,7 +301,7 @@
           '<td>' + (t.start ? fmt(parseISO(t.start), shortDate) : 'No date') + '<small class="sub">' + when + '</small></td>' +
           '<td><div class="rd"><b class="rd-total" title="Overall readiness">' + x.r + '%</b>' + topicBars(x.rd, false) + '</div></td>' +
           '<td class="dl">' + ((late || soon) ? '<div class="dl-chips">' + (late ? '<span class="chip late"><i class="dot"></i>' + late + ' late</span>' : '') + (soon ? '<span class="chip soon"><i class="dot"></i>' + soon + ' soon</span>' : '') + '</div>' : '') + '</td>' +
-          '<td><span class="row"><button type="button" class="btn small' + (open ? ' green' : ' ghost') + '" data-edit="' + x.id + '" aria-expanded="' + open + '">' + (open ? 'Close' : 'Edit') + '</button><a class="btn small ghost" href="payments.html?trip=' + x.id + '&tab=out">Payments</a><a class="btn small ghost" href="trip.html?trip=' + x.id + '">View as client</a></span></td></tr>';
+          '<td><span class="row"><button type="button" class="btn small' + (open ? ' green' : ' ghost') + '" data-edit="' + x.id + '" aria-expanded="' + open + '">' + (open ? 'Close' : 'Edit') + '</button><a class="btn small ghost" href="payments.html?trip=' + x.id + '&tab=out">Payments</a><a class="btn small ghost" href="trip.html?trip=' + x.id + '">View as client</a>' + (t.guide && t.guide.guideId ? '<a class="btn small ghost" href="guide.html?guide=' + encodeURIComponent(t.guide.guideId) + '&trip=' + x.id + '">View as guide</a>' : '') + '</span></td></tr>';
       }).join('') : '<tr><td colspan="6" class="empty">No trips match these filters.</td></tr>';
       $('f-count').textContent = shown.length === rows.length ? plural(rows.length, 'trip') : shown.length + ' of ' + plural(rows.length, 'trip');
     }
