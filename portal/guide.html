@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261223y">
+  <link rel="stylesheet" href="portal.css?v=20261223z">
   <link rel="stylesheet" href="guide-docs.css?v=20261222a">
 </head>
 <body>
@@ -32,11 +32,11 @@
     <div class="wrap" id="app" style="padding-top:88px"></div>
   </main>
 
-  <script src="vendor/supabase.js?v=1797938202"></script>
+  <script src="vendor/supabase.js?v=1797939039"></script>
   <script src="config.js?v=20261117a"></script>
-  <script src="i18n.js?v=20261223r"></script>
-  <script src="whatsnew.js?v=20261223r"></script>
-  <script src="portal.js?v=20261223r"></script>
+  <script src="i18n.js?v=20261223z"></script>
+  <script src="whatsnew.js?v=20261223z"></script>
+  <script src="portal.js?v=20261223z"></script>
   <script src="guide-docs.js?v=20261222a"></script>
   <script>
   /* GUIDE PORTAL, FIRST DRAFT.
@@ -44,7 +44,18 @@
      told us about their group, and a to-do list for the guide. A guide NEVER sees a price, a payment or the
      payment readiness. In this draft the page hides those fields; the real version must not send them at all
      (the database will return a trimmed copy of the trip to a guide). */
+  /* A real guide never reads the trips table: the database hands over a trimmed copy of their own trips (guide_trips). */
+  function loadGuideTrips() {
+    if (DB.admin) return null;
+    return sb.rpc('guide_trips').then(function (r) {
+      if (r.error) throw r.error;
+      DB.trips = {}; DB.todos = {}; DB.ids = [];
+      (r.data || []).forEach(function (row) { row.data.id = row.id; DB.trips[row.id] = row.data; DB.todos[row.id] = row.state || {}; DB.ids.push(row.id); });
+    });
+  }
   portalStart('any').then(function () {
+    return loadGuideTrips();
+  }).then(function () {
     bindSignOut();
     var $ = function (id) { return document.getElementById(id); };
     $('who').textContent = DB.email;
@@ -52,13 +63,13 @@
 
     /* which guide? In this draft you pick one; later it is the signed-in guide, matched by their email. */
     if (!DB.admin) document.querySelector('.admin-bar').hidden = true;
-    var all = (DB.admin ? tripIds() : []).map(loadTripById).filter(function (t) { return t && t.guide && t.guide.guideId; });
+    var all = tripIds().map(loadTripById).filter(function (t) { return t && t.guide && t.guide.guideId; });
     var guides = {}; all.forEach(function (t) { guides[t.guide.guideId] = t.guide.name; });
     var gid = qs.get('guide') && guides[qs.get('guide')] ? qs.get('guide') : Object.keys(guides)[0];
-    var mine = all.filter(function (t) { return t.guide.guideId === gid; });
+    var mine = DB.admin ? all.filter(function (t) { return t.guide.guideId === gid; }) : all;
     $('proto').innerHTML = ' of the guide portal. Viewing as <b>' + esc(guides[gid] || 'a guide') + '</b>';
     var others = Object.keys(guides).filter(function (k) { return k !== gid; }).map(function (k) { return '<a href="guide.html?guide=' + esc(k) + '">' + esc(guides[k]) + '</a>'; });
-    var swap = others.length ? '<p class="fine" style="margin-bottom:18px">Preview as another guide: ' + others.join(', ') + '.</p>' : '';
+    var swap = DB.admin && others.length ? '<p class="fine" style="margin-bottom:18px">Preview as another guide: ' + others.join(', ') + '.</p>' : '';
     var long = { day: 'numeric', month: 'long', year: 'numeric' };
     function endOf(t) { return addDays(t.start, t.days.length - 1); }
     function when(t) { return fmt(parseISO(t.start), { day: 'numeric', month: 'short' }) + ' to ' + fmt(endOf(t), { day: 'numeric', month: 'short', year: 'numeric' }); }
@@ -109,6 +120,12 @@
       });
     }
     function tasksOf(t) { return guideTasksOf(t); }
+    /* a real guide ticks through the database function (it can move that one tick and nothing else); the admin preview saves as before */
+    function saveTick(id, s, kind, key, on) {
+      if (DB.admin) return saveTodo(s, id);
+      DB.todos[id] = clone(s);
+      return sb.rpc('guide_tick', { p_trip_id: id, p_kind: kind, p_key: key, p_on: on }).then(function (r) { if (r.error) console.error(r.error); return !r.error; });
+    }
     /* the guide's main to-do list is the trip's bookings: ticking one shows it as confirmed on the client's page */
     function bookingsOf(t) { return (t.bookings || []).filter(function (b) { return String(b.name || '').trim(); }); }
     function openCount(t) { return bookingsOf(t).filter(function (b) { return !bookingOk(b, DB.todos[t.id]); }).length + tasksOf(t).filter(function (k) { return !doneOf(t.id)[k.id]; }).length; }
@@ -129,11 +146,6 @@
     }
     function renderList() {
       $('back-all').hidden = true;
-      if (!DB.admin) {   /* trips stay hidden from real guides until the database can send them a copy without prices */
-        $('nav').innerHTML = '';
-        $('app').innerHTML = '<div class="sec-head"><h1 style="font-size:clamp(30px,4vw,44px)">Your guide portal</h1><p class="lede">Your documents with Kabani Safaris.</p></div><div id="gd-slot" class="gd-solo"></div>';
-        mountDocs(); return;
-      }
       $('nav').innerHTML = '<a href="#trips">My trips</a>' + (whatsNewHtml() ? '<a href="#whatsnew">What\'s new</a>' : '');
       var up = mine.slice().sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); });
       $('app').innerHTML = swap + '<div class="sec-head" id="trips"><h1 style="font-size:clamp(30px,4vw,44px)">Your trips</h1><p class="lede">The safaris you lead for Kabani Safaris, soonest first. Open a trip to see the client, the itinerary and what to do before you travel.</p></div>' +
@@ -206,7 +218,7 @@
         var b = e.target.closest('[data-bk]'); if (!b || b.disabled) return;
         var key = b.getAttribute('data-bk'), s = loadTodoById(id); s.__bk = s.__bk || {};
         if (s.__bk[key]) delete s.__bk[key]; else s.__bk[key] = { at: new Date().toISOString() };
-        saveTodo(s, id).then(function (ok) { if (!ok) toast('Could not save your tick. Check your connection and try again.'); });
+        saveTick(id, s, 'bk', key, !!s.__bk[key]).then(function (ok) { if (!ok) toast('Could not save your tick. Check your connection and try again.'); });
         paintBk();
       });
       function paintTasks() {
@@ -227,8 +239,8 @@
       paintTasks();
       if ($('gt-list')) $('gt-list').addEventListener('click', function (e) {
         var b = e.target.closest('[data-tid]'); if (!b) return;
-        var s = loadTodoById(id); s.__gt = s.__gt || {}; s.__gt[b.getAttribute('data-tid')] = !s.__gt[b.getAttribute('data-tid')];
-        saveTodo(s, id).then(function (ok) { if (!ok) toast('Could not save your tick. Check your connection and try again.'); });
+        var s = loadTodoById(id), tk = b.getAttribute('data-tid'); s.__gt = s.__gt || {}; s.__gt[tk] = !s.__gt[tk];
+        saveTick(id, s, 'gt', tk, !!s.__gt[tk]).then(function (ok) { if (!ok) toast('Could not save your tick. Check your connection and try again.'); });
         paintTasks();
       });
       paintIcons();
@@ -236,6 +248,9 @@
 
     var want = qs.get('trip'), cur = mine.filter(function (t) { return t.id === want; })[0];
     if (cur) renderTrip(cur); else renderList();
+  }).catch(function (e) {
+    console.error(e);
+    document.getElementById('app').innerHTML = '<div class="card"><p>We could not load your trips. Please refresh the page, or sign in again.</p></div>';
   });
   </script>
 <script src="/kabani-test/test-banner.js"></script>

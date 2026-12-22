@@ -8,10 +8,13 @@
   try {
     if (/[?&]real=1\b/.test(qs)) localStorage.setItem('kabani_real', '1');
     if (/[?&]real=0\b/.test(qs)) localStorage.removeItem('kabani_real');
+    var ag = /[?&]as-guide=([a-z0-9@.]*)/.exec(qs);
+    if (ag) { if (!ag[1] || ag[1] === '0') localStorage.removeItem('kabani_demo_guide'); else localStorage.setItem('kabani_demo_guide', /@/.test(ag[1]) ? ag[1] : (ag[1] === '1' ? 'kofi' : ag[1]) + '@example.com'); }
     if (/[?&]demo-reset\b/.test(qs)) localStorage.removeItem('kabani_demo_db_v1');
     /* when the sample data changes, bump SEEDV so every browser starts again from the new samples */
     if (localStorage.getItem('kabani_demo_seedv') !== SEEDV) { localStorage.removeItem('kabani_demo_db_v1'); localStorage.setItem('kabani_demo_seedv', SEEDV); }
   } catch (e) {}
+  var guideMail = ''; try { guideMail = localStorage.getItem('kabani_demo_guide') || ''; } catch (e) {}
   var real = false; try { real = localStorage.getItem('kabani_real') === '1'; } catch (e) {}
   if (real) { document.write('<script src="vendor/supabase-real.js"><\/script>'); return; }
 
@@ -111,7 +114,8 @@
   function builder(table, mode, payload) {
     var filters = [], single = false, b = {};
     function run() {
-      var rows = load()[table]; if (!rows) return { data: null, error: { message: 'Unknown table ' + table } };
+      var rows = load()[table]; if (guideMail && /^(trips|trip_progress|guides|trip_costs|cost_items|admin_todos)$/.test(table)) return { data: mode === 'select' ? (single ? null : []) : null, error: mode === 'select' ? null : { message: 'Not allowed' } };
+      if (!rows) return { data: null, error: { message: 'Unknown table ' + table } };
       var key = pk(table);
       function hit(r) { return filters.every(function (f) { return String(r[f[0]]) === String(f[1]); }); }
       if (mode === 'select') {
@@ -147,7 +151,34 @@
     return b;
   }
 
-  var session = { user: { email: 'demo@example.com' } };
+
+  /* the same rules as supabase/guide-portal.sql: a guide gets a trimmed copy and can only tick bookings and tasks */
+  function guideRpc(name, a) {
+    var d = load(), mine = d.guides.filter(function (g) { return String(((g.data || {}).contact || {}).email || '').toLowerCase() === guideMail; }).map(function (g) { return g.id; });
+    function ownTrips() { return d.trips.filter(function (t) { return t.data.guide && mine.indexOf(t.data.guide.guideId) >= 0; }); }
+    if (name === 'guide_trips') {
+      return { error: null, data: ownTrips().map(function (t) {
+        var x = t.data, g = x.guide || {}, sh = g.share === true, p = (d.trip_progress.filter(function (r) { return r.trip_id === t.id; })[0] || {}).state || {}, o = {};
+        ['code', 'title', 'start', 'clientName', 'firstName', 'travellers', 'countries', 'countryList', 'contact', 'guideTasks', 'guideUpdates'].forEach(function (k) { if (x[k] != null) o[k] = clone(x[k]); });
+        o.id = t.id; o.guide = { guideId: g.guideId, name: g.name, share: g.share };
+        if (sh) { o.email = t.client_email; if (x.phone) o.phone = x.phone; }
+        o.days = (x.days || []).map(function (y) { return { place: y.place, title: y.title, desc: y.desc, stay: y.stay, meals: y.meals }; });
+        o.bookings = (x.bookings || []).map(function (b) { return { id: b.id, name: b.name, detail: b.detail, status: b.status, kind: b.kind }; });
+        var info = clone(p.__info || {}); if (!sh) delete info.whatsapp;
+        return { id: t.id, data: o, state: { __bk: clone(p.__bk || {}), __gt: clone(p.__gt || {}), __info: info } };
+      }) };
+    }
+    var t = ownTrips().filter(function (r) { return r.id === a.p_trip_id; })[0];
+    if (!t || (a.p_kind !== 'bk' && a.p_kind !== 'gt') || !a.p_key) return { data: null, error: { message: 'Not allowed', code: '42501' } };
+    var known = a.p_kind === 'bk' ? (t.data.bookings || []).some(function (b) { return (b.id || b.name) === a.p_key; }) : (Array.isArray(t.data.guideTasks) ? t.data.guideTasks.some(function (k) { return k.id === a.p_key; }) : /^d[0-9]{1,2}$/.test(a.p_key));
+    if (!known) return { data: null, error: { message: 'Not allowed', code: '42501' } };
+    var row = d.trip_progress.filter(function (r) { return r.trip_id === t.id; })[0];
+    if (!row) { row = { trip_id: t.id, state: {} }; d.trip_progress.push(row); }
+    var f = a.p_kind === 'bk' ? '__bk' : '__gt'; row.state[f] = row.state[f] || {};
+    if (a.p_on) row.state[f][a.p_key] = a.p_kind === 'bk' ? { at: new Date().toISOString() } : true; else delete row.state[f][a.p_key];
+    save(); return { data: true, error: null };
+  }
+  var session = { user: { email: guideMail || 'demo@example.com' } };
   function client() {
     return {
       auth: {
@@ -160,7 +191,8 @@
         updateUser: function () { return Promise.resolve({ data: {}, error: null }); }
       },
       rpc: function (name) {
-        if (name === 'is_admin') return Promise.resolve({ data: true, error: null });
+        if (name === 'is_admin') return Promise.resolve({ data: !guideMail, error: null });
+        if (name === 'guide_trips' || name === 'guide_tick') return Promise.resolve(guideRpc(name, arguments[1] || {}));
         return Promise.resolve({ data: null, error: { message: 'Demo mode: no emails are sent from here.' } });
       },
       from: function (t) {
