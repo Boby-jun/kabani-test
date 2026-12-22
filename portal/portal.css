@@ -1102,3 +1102,12 @@ small.gp-code { display: block; font-variant-numeric: tabular-nums; letter-spaci
 .role:active { transform: scale(0.985); }
 @media (hover: hover) and (pointer: fine) { .role:hover { background: var(--tan-pale); } .role:hover .role-ar { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) { .role, .role-ar { transition: none; } }
+
+/* login: keep the small links and notes close together */
+.login-card .msg:empty { min-height: 0; margin: 0; }
+.login-card .login-links { margin-top: 0; }
+.login-card .linkish { min-height: 36px; padding: 4px 0; }
+.login-card #change-role { font-size: 17px; font-weight: 600; color: var(--tan-text); }
+.login-card .hint { margin-top: 12px; }
+.login-card .hint.login-links { margin-top: 0; }
+#email-form > .login-links:first-of-type { margin-top: 10px; }
