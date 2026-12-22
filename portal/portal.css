@@ -1086,3 +1086,15 @@ small.gp-code { display: block; font-variant-numeric: tabular-nums; letter-spaci
 .field input[type="date"], .gt-due input[type="date"] { height: 48px; }
 .field.ms > .ms-l { margin-bottom: 0; letter-spacing: 0.14em; }
 .field.ms { margin-bottom: 14px; }
+
+/* a small +/- counter: label, then [-]  2 travellers  [+] */
+.field > .lbl { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tan-text); line-height: 18px; }
+.stepper { display: inline-flex; align-items: center; gap: 14px; justify-self: start; }
+.step { width: 44px; height: 44px; padding: 0; display: inline-grid; place-items: center; background: #fff; color: var(--dark); border: 2px solid var(--dark); border-radius: 0; font: inherit; font-size: 24px; line-height: 1; cursor: pointer; transition: background .15s, transform .1s; }
+.step:active:not(:disabled) { transform: scale(0.94); }
+.step:focus-visible { outline: 3px solid var(--ochre); outline-offset: 2px; }
+.step:disabled { opacity: 0.35; cursor: default; }
+@media (hover: hover) and (pointer: fine) { .step:hover:not(:disabled) { background: var(--sand, #f1e7d6); } }
+.step-n { min-width: 7.5em; font-size: 16px; color: var(--muted); }
+.step-n b { margin-right: 2px; font-size: 24px; font-weight: 600; color: var(--dark); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .step { transition: none; } }

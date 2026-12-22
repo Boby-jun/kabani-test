@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261223s">
+  <link rel="stylesheet" href="portal.css?v=20261223t">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -87,7 +87,14 @@
             <div class="field"><label for="f-start">Departure (first day)</label><input id="f-start" type="date"></div>
             <div class="field"><label for="f-code">Trip code</label><input id="f-code" autocapitalize="characters" spellcheck="false" placeholder="KB-0001-UG-IND"><small class="fine" id="f-code-h" style="margin-top:0"></small></div>
             <div class="field ms" id="f-country-box"><span class="ms-l">Country</span><button type="button" class="ms-btn" id="f-country-btn" aria-haspopup="true" aria-expanded="false"><span id="f-country-t">Choose</span><i class="db-chev" aria-hidden="true"></i></button><div class="ms-pop" id="f-country-pop" hidden></div><small class="fine" style="margin-top:0">Used in the trip code. Two or more countries show as MC.</small></div>
-            <div class="field"><label for="f-trav">Number of travellers</label><input id="f-trav" type="number" min="1" max="30" step="1" inputmode="numeric" placeholder="1"><small class="fine">1 = "About yourself". 2 or more = "About your group", with one card per person (Client 1, Client 2…).</small></div>
+            <div class="field"><span class="lbl" id="f-trav-l">Number of travellers</span>
+              <div class="stepper" role="group" aria-labelledby="f-trav-l">
+                <button type="button" class="step" id="f-trav-minus" aria-label="One traveller fewer">&minus;</button>
+                <span class="step-n" aria-live="polite"><b id="f-trav-n">1</b> <span id="f-trav-w">traveller</span></span>
+                <button type="button" class="step" id="f-trav-plus" aria-label="One traveller more">+</button>
+                <input id="f-trav" type="hidden" value="1">
+              </div>
+              <small class="fine">1 = "About yourself". 2 or more = "About your group", with one card per person (Client 1, Client 2&hellip;).</small></div>
           </div>
           <div class="field"><label for="f-sub">One-line summary</label><input id="f-sub"></div>
           <p class="hint" style="margin-top:0">Clients sign in only with a one-time code sent to their email address. They see only the trip whose email address matches. The phone number is for you to reach them and is not used to sign in.</p>
@@ -248,7 +255,7 @@
     </form>
   </dialog>
 
-  <script src="vendor/supabase.js?v=1797936533"></script>
+  <script src="vendor/supabase.js?v=1797936721"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261223r"></script>
   <script src="portal.js?v=20261223r"></script>
@@ -498,7 +505,7 @@
       Object.keys(map).forEach(function (id) { $(id).value = trip[map[id]] || ''; });
       if (!Array.isArray(trip.countryList)) trip.countryList = guessCountries(trip);
       $('f-code').value = trip.code || ''; paintCountry(); paintCodes(); setCountryBtn(false);
-      $('f-phone').value = trip.phone || ''; $('f-trav').value = trip.travellers || 1; $('f-price').value = trip.price;
+      $('f-phone').value = trip.phone || ''; $('f-trav').value = trip.travellers || 1; paintTrav(); $('f-price').value = trip.price;
       $('f-finaldays').value = finalDays(trip); $('f-warndays').value = finalWarn(trip);
     }
     Object.keys(map).forEach(function (id) {
@@ -533,7 +540,15 @@
     });
     $('f-code').addEventListener('blur', function () { this.value = trip.code || ''; });
     $('f-phone').addEventListener('input', function () { trip.phone = this.value; mark(); });
-    $('f-trav').addEventListener('input', function () { var n = Math.floor(+this.value); trip.travellers = n >= 1 ? Math.min(n, 30) : 1; mark(); });
+    function paintTrav() {
+      var n = Math.max(1, Math.min(30, Math.floor(+$('f-trav').value) || 1));
+      $('f-trav-n').textContent = n; $('f-trav-w').textContent = n === 1 ? 'traveller' : 'travellers';
+      $('f-trav-minus').disabled = n <= 1; $('f-trav-plus').disabled = n >= 30;
+    }
+    $('f-trav').addEventListener('input', function () { var n = Math.floor(+this.value); trip.travellers = n >= 1 ? Math.min(n, 30) : 1; paintTrav(); mark(); });
+    [['f-trav-minus', -1], ['f-trav-plus', 1]].forEach(function (p) {
+      $(p[0]).addEventListener('click', function () { var n = Math.max(1, Math.min(30, (Math.floor(+$('f-trav').value) || 1) + p[1])); $('f-trav').value = n; $('f-trav').dispatchEvent(new Event('input')); });
+    });
     $('f-price').addEventListener('input', function () { trip.price = +this.value || 0; syncFinal(); renderLive(); mark(); });
     $('f-finaldays').addEventListener('input', function () { trip.finalDueDays = this.value === '' ? 14 : +this.value; syncFinal(); renderLive(); mark(); });
     $('f-warndays').addEventListener('input', function () { trip.finalWarnDays = this.value === '' ? 20 : +this.value; syncFinal(); renderLive(); mark(); });
