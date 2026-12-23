@@ -138,7 +138,7 @@
     </div>
   </main>
 
-  <script src="vendor/supabase.js?v=1798043875"></script>
+  <script src="vendor/supabase.js?v=1798044101"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261224f"></script>
   <script src="portal.js?v=20261224f"></script>
@@ -241,7 +241,7 @@
           var head = f.g !== lastG ? '<h3 class="ab-group">' + esc(t(f.g)) + '</h3>' : ''; lastG = f.g;
           var v = esc(saved[f.k] || (f.k === 'whatsapp' ? trip.phone || '' : '')), id = 'ab-' + f.k, ph = ' placeholder="' + esc(t(f.ph || '')) + '"';
           var hint = f.k === 'whatsapp' && trip.phone && !saved.whatsapp ? '<small class="fine">' + t('We took this number from your booking. Change it if another one suits you better.') + '</small>' : '';
-          html += head + '<div class="field' + (f.area ? ' full' : '') + '"' + (f.area ? ' style="grid-column:1/-1"' : '') + '><label for="' + id + '">' + esc(t(f.label)) + '</label>' + (f.area ? '<textarea id="' + id + '" data-k="' + f.k + '" rows="3"' + ph + '>' + v + '</textarea>' : '<input id="' + id + '" data-k="' + f.k + '"' + ph + ' value="' + v + '"' + (f.k === 'whatsapp' ? ' type="tel" inputmode="tel"' : '') + '>') + hint + '</div>';
+          html += head + '<div class="field' + (f.area ? ' full' : '') + '"' + (f.area ? ' style="grid-column:1/-1"' : '') + '><label for="' + id + '">' + esc(t(f.label)) + '</label>' + (f.k === 'whatsapp' ? phoneFieldHtml(id, saved[f.k] || trip.phone || '', '', ' data-k="whatsapp"') : f.area ? '<textarea id="' + id + '" data-k="' + f.k + '" rows="3"' + ph + '>' + v + '</textarea>' : '<input id="' + id + '" data-k="' + f.k + '"' + ph + ' value="' + v + '">') + hint + '</div>';
         });
         $('about-fields').innerHTML = html;
       }
@@ -263,6 +263,7 @@
         e.preventDefault();
         var info = {}; for (var p in saved) info[p] = saved[p]; info.at = new Date().toISOString();
         [].forEach.call($('about-fields').querySelectorAll('[data-k]'), function (el) { info[el.getAttribute('data-k')] = el.value.trim(); });
+        var wcc = document.getElementById('ab-whatsapp-cc'); if (wcc) info.whatsapp = phoneJoin(wcc.value, info.whatsapp);
         var ppl = readPeople();
         if (group) { info.people = ppl; PERSON_KEYS.forEach(function (k) { delete info[k]; }); }
         else { delete info.people; PERSON_KEYS.forEach(function (k) { info[k] = ppl[0][k] || ''; }); }

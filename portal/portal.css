@@ -1175,3 +1175,7 @@ small.gp-code { display: block; font-variant-numeric: tabular-nums; letter-spaci
 .gt-head p { margin: 4px 0 0; }
 .gt-prog { min-width: 110px; }
 .gt-prog span { display: block; font-size: 13px; margin-bottom: 4px; }
+
+/* phone number: country code, then the number */
+.phone-pair { display: grid; grid-template-columns: 96px 1fr; gap: 10px; }
+.phone-pair .pp-cc { text-align: center; }

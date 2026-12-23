@@ -250,6 +250,24 @@ var CLIENT_INFO = [
 var CLIENT_LANGS = ['English', 'French', 'Spanish', 'Italian', 'German', 'Portuguese', 'Dutch', 'Swedish', 'Danish', 'Norwegian', 'Polish', 'Russian', 'Arabic', 'Mandarin', 'Japanese', 'Hindi', 'Swahili'];
 /* the answers that belong to ONE person: a group fills them in once per traveller (info.people), a single traveller once (flat keys) */
 var PERSON_KEYS = ['diet', 'allergies', 'needs', 'languages'];
+/* phone numbers: typed as a country code and a number, stored together as "+41 798948664" so the guide sees one number */
+var CALL_CODES = ['1','7','20','27','30','31','32','33','34','36','39','40','41','43','44','45','46','47','48','49','51','52','53','54','55','56','57','58','60','61','62','63','64','65','66','81','82','84','86','90','91','92','93','94','95','98','211','212','213','216','218','220','221','233','234','237','243','244','248','249','250','251','252','254','255','256','257','258','260','261','263','265','267','351','352','353','354','355','356','357','358','359','370','371','372','373','374','375','376','377','378','380','381','385','386','387','420','421','423','852','853','855','880','886','960','961','962','963','964','965','966','967','968','971','972','973','974','975','976','977'];
+function phoneParts(v) {
+  var x = String(v || '').replace(/[\s().-]/g, '');
+  if (/^00/.test(x)) x = '+' + x.slice(2);
+  if (x.charAt(0) !== '+') return { cc: '', num: String(v || '').trim() };
+  var d = x.slice(1), best = '';
+  CALL_CODES.forEach(function (c) { if (d.indexOf(c) === 0 && c.length > best.length) best = c; });
+  return best ? { cc: '+' + best, num: d.slice(best.length) } : { cc: '', num: x };
+}
+function phoneJoin(cc, num) {
+  var c = String(cc || '').replace(/\D/g, ''), n = String(num || '').trim();
+  return n ? (c ? '+' + c + ' ' : '') + n : '';
+}
+function phoneFieldHtml(id, value, numPh, extra) {
+  var p = phoneParts(value);
+  return '<div class="phone-pair"><input id="' + id + '-cc" class="pp-cc" type="tel" inputmode="tel" autocomplete="tel-country-code" maxlength="5" placeholder="+41" aria-label="' + esc(t('Country code')) + '" value="' + esc(p.cc) + '"><input id="' + id + '" class="pp-num" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="' + esc(numPh || '79 000 00 00') + '" value="' + esc(p.num) + '"' + (extra || '') + '></div>';
+}
 /* the shared (not per-person) fields */
 function clientInfoShared() { return CLIENT_INFO.filter(function (f) { return !f.person; }); }
 /* a group = the admin set 2+ travellers, or the client added people */
