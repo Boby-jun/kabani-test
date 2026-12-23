@@ -42,7 +42,7 @@ var GuideDocs = (function () {
   /* ---------- data ---------- */
   function load() {
     return Promise.all([
-      sb.from('guide_documents').select('id,guide_id,guide_email,title,created_at'),
+      sb.from('guide_documents').select('*'),
       sb.from('guide_document_files').select('id,document_id,kind,path,name,uploaded_by,uploaded_at,approved_at')
     ]).then(function (rs) {
       if (rs[0].error || rs[1].error) throw (rs[0].error || rs[1].error);
@@ -208,6 +208,7 @@ var GuideDocs = (function () {
 
   /* ---------- the admin's view, inside a guide card of the Database page ---------- */
   function mail(g) { var e = String((g.contact || {}).email || '').trim().toLowerCase(); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : (g.id ? 'guide-' + String(g.id).toLowerCase() + '@guides.kabanisafaris.com' : ''); }
+  function realMail(e) { return !!e && !/@guides\.kabanisafaris\.com$/.test(e); }
   function shownAs(e) { return /@guides\.kabanisafaris\.com$/.test(e) ? 'their access code' : e; }
   function toCheck(g) { return docs.some(function (d) { return d.guide_id === g.id && pending(d).length; }); }
   function adminDoc(d, g) {
@@ -220,11 +221,12 @@ var GuideDocs = (function () {
       return fileRow(f, what, true);
     }).join('');
     return '<div class="gd-doc"><div class="gd-head"><b>' + esc(d.title) + '</b>' + chip + '</div>' +
-      '<p class="hint">Shared with ' + esc(shownAs(d.guide_email)) + ' on ' + esc(day(d.created_at)) + '.</p>' +
+      '<p class="hint">Shared with ' + esc(shownAs(d.guide_email)) + ' on ' + esc(day(d.created_at)) + '.' + (d.notified_at ? ' Emailed to them on ' + esc(day(d.notified_at)) + '.' : '') + '</p>' +
       (email && email !== d.guide_email ? '<p class="hint">This card now has ' + esc(shownAs(email)) + '. <button type="button" class="btn ghost small" data-gdx-email="' + esc(g.id) + '">Move their access to it</button></p>' : '') +
       '<ul class="gd-files">' + rows + '</ul>' +
       '<div class="row">' + (waiting.length && g ? '<button type="button" class="btn green small" data-gdx-review="' + esc(d.id) + '">Review signed copy</button>' : '') +
       (g ? picker('Add a new version to sign', 'ghost', 'data-gdx-add="original" data-doc="' + esc(d.id) + '"') + picker('File a signed copy', 'ghost', 'data-gdx-add="signed" data-doc="' + esc(d.id) + '"') : '') +
+      (!signed.length && realMail(email || d.guide_email) ? '<button type="button" class="btn ghost small" data-gdx-notify="' + esc(d.id) + '">' + (d.notified_at ? 'Email the guide again' : 'Email the guide') + '</button>' : '') +
       (!signed.length ? '<button type="button" class="btn ghost small" data-gdx-del="' + esc(d.id) + '">Remove</button>' : '') +
       '</div><span class="gd-msg" role="status"></span></div>';
   }
@@ -232,8 +234,9 @@ var GuideDocs = (function () {
     var x = 'gd' + String(g.id).replace(/[^a-z0-9]/gi, '');
     var form = '<div class="gd-new"><div class="form-grid"><div class="field"><label for="' + x + 't">Title</label><input id="' + x + 't" data-gdx-title autocomplete="off" value="Field Partner Agreement"></div>' +
       '<div class="field"><label for="' + x + 'f">Files to sign (PDF, Word)</label><input id="' + x + 'f" type="file" multiple accept="' + ACCEPT + '" data-gdx-files></div></div>' +
+      (realMail(email) ? '<label class="gd-notify"><input type="checkbox" data-gdx-notify-box checked> <span>Email ' + esc(g.first || g.name || 'the guide') + ' a button to their portal (“Your agreement is ready for signature”)</span></label>' : '') +
       '<button type="button" class="btn green small" data-gdx-share="' + esc(g.id) + '">Share with ' + esc(g.first || g.name || 'the guide') + '</button><span class="gd-msg" role="status"></span>' +
-      '<p class="hint">They see it as soon as they sign in to the guide portal' + (/@guides\.kabanisafaris\.com$/.test(email) ? ' with their access code' : ' with their access code or with ' + esc(email)) + '. No email is sent for you, so send them the link: portal.kabanisafaris.com. Sign your side first, so the copy they return is complete. The file stays here for you, with View and Download, even after they sign.</p></div>';
+      '<p class="hint">It appears on their portal straight away. They see it as soon as they sign in to the guide portal' + (/@guides\.kabanisafaris\.com$/.test(email) ? ' with their access code' : ' with their access code or with ' + esc(email)) + '.' + (realMail(email) ? '' : ' This card has no email, so send them the link yourself: portal.kabanisafaris.com.') + ' Sign your side first, so the copy they return is complete. The file stays here for you, with View and Download, even after they sign.</p></div>';
     return another ? '<details class="gd-more"><summary>Share another document</summary>' + form + '</details>' : form;
   }
   function adminBox(g) {
@@ -272,6 +275,16 @@ var GuideDocs = (function () {
     if (msg) msg.textContent = text; else toast(text);
     return true;
   }
+  /* emails the guide the "ready for signature" button; resolves to a sentence for the screen */
+  function notify(docId, g) {
+    return sb.rpc('notify_guide_contract', { p_document_id: docId }).then(function (r) {
+      if (r.error) throw r.error;
+      var s = r.data || {};
+      if (s.status === 'queued') return { ok: true, text: 'Email sent to ' + s.to + '.' };
+      if (s.status === 'no_email') return { ok: false, text: 'This card has no email, so nothing was sent. Send them the link yourself.' };
+      return { ok: false, text: 'The email was not sent.' };
+    }).catch(function (e) { console.error(e); return { ok: false, text: 'Could not send the email. Use “Email the guide” on the document to try again.' }; });
+  }
   function share(btn) {
     var id = btn.getAttribute('data-gdx-share'), g = A.get(id), form = btn.closest('.gd-new'), msg = form.querySelector('.gd-msg');
     var title = form.querySelector('[data-gdx-title]').value.trim(), files = [].slice.call(form.querySelector('[data-gdx-files]').files);
@@ -279,7 +292,7 @@ var GuideDocs = (function () {
     if (!title) { msg.textContent = 'Give the document a title.'; return; }
     if (!files.length) { msg.textContent = 'Choose the file to sign first.'; return; }
     var bad = files.map(problem).filter(Boolean)[0]; if (bad) { msg.textContent = bad; return; }
-    var docId = newId(); btn.disabled = true; msg.textContent = 'Uploading…';
+    var docId = newId(), tell = !!form.querySelector('[data-gdx-notify-box]:checked'); btn.disabled = true; msg.textContent = 'Uploading…';
     sb.from('guide_documents').insert({ id: docId, guide_id: id, guide_email: mail(g), title: title }).then(function (r) {
       if (r.error) throw r.error;
       return addAll(docId, 'original', files).catch(function (e) {   /* half an upload is worse than none: take it back */
@@ -287,8 +300,12 @@ var GuideDocs = (function () {
       });
     }).then(load).then(function () {
       var st = (g.contract || {}).status;
-      if (!st || st === 'none') A.setContract(id, { status: 'sent' }); else paintAdmin();
-      toast('Shared. Now send them the link to the portal.');
+      return (tell ? notify(docId, g) : Promise.resolve(null)).then(function (n) {
+        return load().then(function () {
+          if (!st || st === 'none') A.setContract(id, { status: 'sent' }); else paintAdmin();
+          toast(n ? 'Shared. ' + n.text : 'Shared. It is on their portal; send them the link.');
+        });
+      });
     }).catch(function (e) { console.error(e); btn.disabled = false; msg.textContent = 'Could not share the file. Check your connection and try again.'; });
   }
   function removeDoc(d) {
@@ -306,6 +323,10 @@ var GuideDocs = (function () {
       if (b.hasAttribute('data-gdx-get')) download(findFile(b.getAttribute('data-gdx-get')));
       else if (b.hasAttribute('data-gdx-share')) share(b);
       else if (b.hasAttribute('data-gdx-del')) removeDoc(findDoc(b.getAttribute('data-gdx-del')));
+      else if (b.hasAttribute('data-gdx-notify')) {
+        var nd = findDoc(b.getAttribute('data-gdx-notify')), nm = b.closest('.gd-doc').querySelector('.gd-msg'); b.disabled = true; nm.textContent = 'Sending…';
+        notify(nd.id, A.get(nd.guide_id)).then(function (n) { return load().then(function () { paintAdmin(); toast(n.text); }); });
+      }
       else if (b.hasAttribute('data-gdx-email')) {
         var id = b.getAttribute('data-gdx-email'); if (mustSave(id)) return;
         sb.from('guide_documents').update({ guide_email: mail(A.get(id)) }).eq('guide_id', id).then(function (r) {

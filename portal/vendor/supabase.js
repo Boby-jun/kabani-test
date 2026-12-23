@@ -220,6 +220,14 @@
       },
       rpc: function (name) {
         if (name === 'is_admin') return Promise.resolve({ data: !guideMail, error: null });
+        if (name === 'notify_guide_contract') {
+          var want = (arguments[1] || {}).p_document_id, nd = (db.guide_documents || []).filter(function (d) { return d.id === want; })[0];
+          if (!nd) return Promise.resolve({ data: null, error: { message: 'Document not found' } });
+          var ng = (db.guides || []).filter(function (g) { return g.id === nd.guide_id; })[0], nm = ng && ng.data && ng.data.contact && ng.data.contact.email;
+          if (!nm) return Promise.resolve({ data: { status: 'no_email' }, error: null });
+          nd.notified_at = new Date().toISOString(); save();
+          return Promise.resolve({ data: { status: 'queued', to: String(nm).toLowerCase() }, error: null });
+        }
         if (name === 'guide_trips' || name === 'guide_tick') return Promise.resolve(guideRpc(name, arguments[1] || {}));
         return Promise.resolve({ data: null, error: { message: 'Demo mode: no emails are sent from here.' } });
       },
