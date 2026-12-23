@@ -32,7 +32,7 @@
     <div class="wrap" id="app" style="padding-top:88px"></div>
   </main>
 
-  <script src="vendor/supabase.js?v=1798018831"></script>
+  <script src="vendor/supabase.js?v=1798020070"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261224f"></script>
   <script src="whatsnew.js?v=20261224f"></script>
@@ -146,9 +146,9 @@
       if (!window.GuideDocs) return;
       GuideDocs.mountGuide($('gd-slot'), {
         guideId: DB.admin ? gid : '', me: DB.email.toLowerCase(),
-        empty: DB.admin ? '' : '<div class="card"><p>Nothing to sign yet. Kabani Safaris will share your agreement here.</p></div>',
+        empty: '<section id="agreement"><div class="sec-head"><h2>Your agreement</h2><p class="lede">Download it, sign it, then upload the signed copy here. Only you and Kabani Safaris can see it.</p></div><div class="card"><p>Nothing to sign yet. When Kabani Safaris shares your agreement it appears here: you download it, sign it and upload the signed copy.</p></div></section>',
         onPaint: function (n) {
-          if (!n || $('nav').querySelector('[href="#agreement"]')) return;
+          if ($('nav').querySelector('[href="#agreement"]')) return;
           var a = document.createElement('a'); a.href = '#agreement'; a.textContent = 'Your agreement'; $('nav').insertBefore(a, $('nav').querySelector('[href="#whatsnew"]'));
         }
       });
