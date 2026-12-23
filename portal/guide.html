@@ -32,7 +32,7 @@
     <div class="wrap" id="app" style="padding-top:88px"></div>
   </main>
 
-  <script src="vendor/supabase.js?v=1798023307"></script>
+  <script src="vendor/supabase.js?v=1798023938"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261224f"></script>
   <script src="whatsnew.js?v=20261224f"></script>
@@ -58,7 +58,7 @@
   }).then(function () {
     bindSignOut();
     var $ = function (id) { return document.getElementById(id); };
-    $('who').textContent = /@guides\.kabanisafaris\.com$/.test(DB.email) ? 'Access code' : DB.email;
+    $('who').textContent = DB.email;
     var qs = new URLSearchParams(location.search);
 
     /* which guide? In this draft you pick one; later it is the signed-in guide, matched by their email. */

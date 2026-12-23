@@ -46,7 +46,7 @@
     </div>
   </main>
 
-  <script src="vendor/supabase.js?v=1798023307"></script>
+  <script src="vendor/supabase.js?v=1798023938"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261224f"></script>
   <script src="portal.js?v=20261224f"></script>
@@ -222,74 +222,17 @@
       t2.guide = Object.assign({}, t2.guide, { guideId: gid, name: guideName(r), base: r.base || '', languages: (r.languages || []).slice(), whatsapp: c.whatsapp ? ((c.cc ? c.cc + ' ' : '') + c.whatsapp) : '', email: c.email || '', instagram: c.instagram || '' });
       saveTrip(t2).then(function (ok) { linkMsg = {}; toast(ok ? guideName(r) + ' is now the guide for ' + code + '.' : 'Could not save. Try again.'); render(); });
     });
-    /* ---- sign-in access codes (supabase/guide-access.sql + functions/guide-login) ----
-       The code is made here, in this browser: only a SHA-256 fingerprint goes to the database. It is shown until you leave the page. */
-    var ACCESS = null, SHOWN = {}, ASK = {}, NEWG = {}, CODE_ALPHA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
-    function newCode() {
-      var out = '';
-      while (out.length < 12) { var b = new Uint8Array(24); crypto.getRandomValues(b); for (var i = 0; i < b.length && out.length < 12; i++) if (b[i] < 248) out += CODE_ALPHA.charAt(b[i] % 31); }
-      return 'KB-' + out.slice(0, 4) + '-' + out.slice(4, 8) + '-' + out.slice(8, 12);
+    /* guides sign in with the email on their card; this opens a preview of their portal */
+    function portalLink(r) {
+      var id = esc(r.id), first = nameParts(r)[0] || 'the guide', email = String((r.contact || {}).email || '').trim();
+      return (email ? '' : '<p class="hint">Add an email to this card: ' + esc(first) + ' signs in with it.</p>') +
+        '<p class="row" style="margin:10px 0 0"><a class="btn ghost small" href="guide.html?guide=' + id + '" target="_blank" rel="noopener">Open ' + esc(first) + '&rsquo;s portal</a></p>';
     }
-    function sha256Hex(str) {
-      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function (d) { return Array.prototype.map.call(new Uint8Array(d), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); });
-    }
-    function loadAccess() {
-      return sb.from('guide_access').select('guide_id, created_at, last_used_at').then(function (r) {
-        if (r.error) { ACCESS = null; return; }
-        ACCESS = {}; (r.data || []).forEach(function (a) { ACCESS[a.guide_id] = a; });
-      }, function () { ACCESS = null; });
-    }
-    function makeAccess(gid) {
-      var code = newCode();
-      return sha256Hex('guide-code:' + code.replace(/-/g, '')).then(function (h) {
-        return sb.from('guide_access').delete().eq('guide_id', gid).then(function (d) {
-          if (d.error) { console.error(d.error); return false; }
-          return sb.from('guide_access').insert({ guide_id: gid, code_hash: h }).then(function (r) {
-            if (r.error) { console.error(r.error); delete ACCESS[gid]; return false; }
-            ACCESS[gid] = { guide_id: gid, created_at: new Date().toISOString(), last_used_at: null }; SHOWN[gid] = code; return true;
-          });
-        });
-      });
-    }
-    function copyText(txt) {
-      if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(txt).then(function () { return true; }, function () { return false; });
-      var ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
-      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); return Promise.resolve(ok);
-    }
-    function accessBox(r) {
-      if (!ACCESS) return '';
-      var id = esc(r.id), a = ACCESS[r.id], code = SHOWN[r.id], first = nameParts(r)[0] || 'the guide', email = String((r.contact || {}).email || '').trim();
-      var h = '<div class="ga-box" data-ga="' + id + '"><p class="gd-label">Sign-in access code</p>';
-      if (code) h += '<div class="ga-code"><code>' + esc(code) + '</code><span class="ga-btns"><button type="button" class="btn green small" data-ga-copy="' + id + '">Copy code</button><button type="button" class="btn ghost small" data-ga-copymsg="' + id + '">Copy message</button></span></div>' +
-        '<p class="hint">Shown only until you leave this page. We keep a scrambled copy, not the code itself. Send it to ' + esc(first) + ' privately, for example on WhatsApp.</p>';
-      else if (a) h += '<p class="hint">Code made on ' + esc(fmt(new Date(a.created_at), { day: 'numeric', month: 'short', year: 'numeric' })) + '. ' + (a.last_used_at ? 'Last used on ' + esc(fmt(new Date(a.last_used_at), { day: 'numeric', month: 'short', year: 'numeric' })) + '.' : 'Not used yet.') + ' It cannot be shown again. If it is lost, make a new one.</p>';
-      else h += '<p class="hint">No code yet. Create one and send it to ' + esc(first) + ' so they can sign in with it. No email is needed.</p>';
-      h += ASK[r.id]
-        ? '<p class="ga-ask"><span>The old code stops working at once.</span><button type="button" class="btn green small" data-ga-yes="' + id + '">Replace it</button><button type="button" class="btn ghost small" data-ga-no="' + id + '">Cancel</button></p>'
-        : '<p class="row" style="margin:10px 0 0"><button type="button" class="btn ghost small" data-ga-make="' + id + '">' + (a || code ? 'Make a new code' : 'Create access code') + '</button><a class="btn ghost small" href="guide.html?guide=' + id + '" target="_blank" rel="noopener">Open ' + esc(first) + '&rsquo;s portal</a></p>';
-      return h + '</div>';
-    }
-    function createCode(g) {
-      delete ASK[g];
-      if (dirty[key('guide', g)]) { toast('Save your changes first, then create the code.'); render(); return; }
-      makeAccess(g).then(function (ok) { toast(ok ? 'New access code ready. Copy it now.' : 'Could not make the code. Try again.'); render(); });
-    }
-    document.addEventListener('click', function (e) {
-      var mk = e.target.closest('[data-ga-make]'), yes = e.target.closest('[data-ga-yes]'), no = e.target.closest('[data-ga-no]'), cp = e.target.closest('[data-ga-copy]'), cm = e.target.closest('[data-ga-copymsg]');
-      if (mk) { var g = mk.getAttribute('data-ga-make'); if (ACCESS[g] || SHOWN[g]) { ASK[g] = true; render(); } else createCode(g); return; }
-      if (yes) { createCode(yes.getAttribute('data-ga-yes')); return; }
-      if (no) { delete ASK[no.getAttribute('data-ga-no')]; render(); return; }
-      if (cp || cm) {
-        var gid = (cp || cm).getAttribute(cp ? 'data-ga-copy' : 'data-ga-copymsg'), code = SHOWN[gid], r = FIN.guides[gid]; if (!code || !r) return;
-        var txt = cp ? code : 'Hi ' + (nameParts(r)[0] || '') + ',\n\nHere is your Kabani Safaris guide portal: ' + new URL('index.html?as=guide', location.href).href + '\nYour access code: ' + code + '\n\nChoose Guide, type the code, and you are in. Please keep it private.';
-        copyText(txt).then(function (ok) { toast(ok ? (cp ? 'Code copied.' : 'Message copied.') : 'Could not copy. Select the code and copy it by hand.'); });
-      }
-    });
     function detail(r) {
       var x = r.rate || {}, lo = num(x.low), hi = num(x.high), cur = x.cur || 'USD';
       var low = lo === '' ? '' : cur + ' ' + lo, high = hi === '' ? '' : cur + ' ' + hi;
       if (r.category === 'operator') { var oc2 = r.contract || {}; return dl([['Based in', r.base], ['Countries they operate in', countriesOf(r)], ['What they offer', r.offers || []], ['Languages', r.languages || []], ['Cars', r.fleet], ['Guides', r.guide_src], ['Currency', cur], ['Guide rate per day', money1(r, 'guide')], ['Car rate per day (up to 6 people)', money1(r, 'car')], ['Contract', ({ none: 'No contract yet', sent: 'Sent, waiting for signature', signed: 'Signed' })[oc2.status || 'none']], ['Signed on', dstr(oc2.signed)], ['Ends on', dstr(oc2.expires)], ['Notes', r.notes]].concat(contactPairs(r))); }
-      if (r.category === 'guide') { var c = r.contract || {}; return tripsBlock(r) + dl([['Company', r.company], ['Based in', r.base], ['Countries they cover', countriesOf(r)], ['What they offer', r.offers || []], ['Languages', r.languages || []], ['Currency', (r.rate || {}).cur || 'USD'], ['Daily rate (drives the car himself)', money1(r, 'day')], ['Daily external rate (another driver needed)', money1(r, 'ext')], ['Car rate per day (up to 6 people)', money1(r, 'car')], ['Contract', ({ none: 'No contract yet', sent: 'Sent, waiting for signature', signed: 'Signed' })[c.status || 'none']], ['Signed on', dstr(c.signed)], ['Ends on', dstr(c.expires)], ['Notes', r.notes]].concat(contactPairs(r))) + (usedBy(r) ? '<p class="hint" style="margin:10px 0 0">Used in ' + usedBy(r) + (usedBy(r) === 1 ? ' cost' : ' costs') + ' on the Payments page.</p>' : '') + accessBox(r) + '<div class="gd-box" data-gd="' + esc(r.id) + '"></div>'; }
+      if (r.category === 'guide') { var c = r.contract || {}; return tripsBlock(r) + dl([['Company', r.company], ['Based in', r.base], ['Countries they cover', countriesOf(r)], ['What they offer', r.offers || []], ['Languages', r.languages || []], ['Currency', (r.rate || {}).cur || 'USD'], ['Daily rate (drives the car himself)', money1(r, 'day')], ['Daily external rate (another driver needed)', money1(r, 'ext')], ['Car rate per day (up to 6 people)', money1(r, 'car')], ['Contract', ({ none: 'No contract yet', sent: 'Sent, waiting for signature', signed: 'Signed' })[c.status || 'none']], ['Signed on', dstr(c.signed)], ['Ends on', dstr(c.expires)], ['Notes', r.notes]].concat(contactPairs(r))) + (usedBy(r) ? '<p class="hint" style="margin:10px 0 0">Used in ' + usedBy(r) + (usedBy(r) === 1 ? ' cost' : ' costs') + ' on the Payments page.</p>' : '') + portalLink(r) + '<div class="gd-box" data-gd="' + esc(r.id) + '"></div>'; }
       if (r.category === 'hotel') return dl([['Country', r.country], ['Location', r.location], ['Style', r.tier], ['Meals', r.meal], ['Price is', r.basis || 'per room per night'], ['Low season', low], ['High season', high], ['Where you read it', r.source], ['Date checked', dstr(r.checked)], ['Notes', r.notes]].concat(contactPairs(r)));
       return dl([['Country', r.country], ['Kind', r.kind], ['Fee type', r.type], ['Price is', r.basis || 'per person'], ['Low season', low], ['High season', high], ['Where you read it', r.source], ['Date checked', dstr(r.checked)], ['Notes', r.notes]].concat(contactPairs(r)));
     }
@@ -477,7 +420,7 @@
       var add = e.target.closest('[data-add]');
       if (add) {
         var kind = add.closest('.db-sec').getAttribute('data-kind'), id = uid(kind === 'guide' ? 'g' : 'i'), r;
-        if (kind === 'guide') { r = { id: id, category: 'guide', name: '', first: '', last: '', company: '', base: '', countries: [], offers: [], languages: [], rate: { cur: 'USD', day: '', ext: '', car: '' }, notes: '', contract: { status: 'none', signed: '', expires: '' } }; FIN.guides[id] = r; NEWG[id] = true; }
+        if (kind === 'guide') { r = { id: id, category: 'guide', name: '', first: '', last: '', company: '', base: '', countries: [], offers: [], languages: [], rate: { cur: 'USD', day: '', ext: '', car: '' }, notes: '', contract: { status: 'none', signed: '', expires: '' } }; FIN.guides[id] = r; }
         else if (kind === 'operator') { r = { id: id, category: 'operator', name: '', base: '', countries: [], offers: [], languages: [], fleet: '', guide_src: '', rate: { cur: 'USD', guide: '', car: '' }, contact: { name: '', role: '', whatsapp: '', phone: '', email: '' }, notes: '', contract: { status: 'none', signed: '', expires: '' } }; FIN.items[id] = r; }
         else { r = { id: id, category: kind, name: '', country: '', rate: { cur: 'USD', low: '', high: '' }, source: '', checked: '', notes: '' }; FIN.items[id] = r; }
         markDirty(kind, id); openSec[kind] = true; openItem[key(kind, id)] = true; editing[key(kind, id)] = true; render();
@@ -535,15 +478,8 @@
       Promise.all(jobs).then(function (rs) {
         btn.disabled = false; rs.forEach(function (r) { if (r.ok) { delete dirty[r.k]; delete removed[r.k]; } });
         if (rs.some(function (r) { return !r.ok; })) { $('dirty').textContent = 'Not saved'; toast('Could not save everything. Check your connection and try again.'); return; }
-        var fresh = rs.filter(function (r) { return r.ok && /^guide:/.test(r.k) && NEWG[r.k.slice(6)] && FIN.guides[r.k.slice(6)]; }).map(function (r) { return r.k.slice(6); });
-        fresh.forEach(function (g) { delete NEWG[g]; });
-        var makeFresh = ACCESS ? Promise.all(fresh.map(makeAccess)) : Promise.resolve([]);
-        makeFresh.then(function (done) {
-          $('savebar').hidden = true; editing = {};
-          fresh.forEach(function (g) { openItem[key('guide', g)] = true; });
-          var made = done.filter(Boolean).length;
-          toast(made ? 'Saved. A sign-in access code was made. Copy it from the guide card.' : 'Saved.'); render();
-        });
+        $('savebar').hidden = true; editing = {};
+        toast('Saved.'); render();
       });
     });
     /* agreement files inside each guide card (guide-docs.js) */
@@ -559,7 +495,7 @@
     });
     var wantG = new URLSearchParams(location.search).get('guide');
     if (wantG && FIN.guides[wantG]) { openSec.guide = true; openItem[key('guide', wantG)] = true; editing[key('guide', wantG)] = true; }
-    loadAccess().then(function () { render(); if (wantG) { var el = $('db').querySelector('[data-id="' + wantG + '"]'); if (el) el.scrollIntoView({ block: 'center' }); } });
+    render(); if (wantG) { var el = $('db').querySelector('[data-id="' + wantG + '"]'); if (el) el.scrollIntoView({ block: 'center' }); }
   });
   </script>
 <script src="/kabani-test/test-banner.js"></script>
