@@ -250,8 +250,10 @@ var CLIENT_INFO = [
 var CLIENT_LANGS = ['English', 'French', 'Spanish', 'Italian', 'German', 'Portuguese', 'Dutch', 'Swedish', 'Danish', 'Norwegian', 'Polish', 'Russian', 'Arabic', 'Mandarin', 'Japanese', 'Hindi', 'Swahili'];
 /* the answers that belong to ONE person: a group fills them in once per traveller (info.people), a single traveller once (flat keys) */
 var PERSON_KEYS = ['diet', 'allergies', 'needs', 'languages'];
-/* phone numbers: typed as a country code and a number, stored together as "+41 798948664" so the guide sees one number */
-var CALL_CODES = ['1','7','20','27','30','31','32','33','34','36','39','40','41','43','44','45','46','47','48','49','51','52','53','54','55','56','57','58','60','61','62','63','64','65','66','81','82','84','86','90','91','92','93','94','95','98','211','212','213','216','218','220','221','233','234','237','243','244','248','249','250','251','252','254','255','256','257','258','260','261','263','265','267','351','352','353','354','355','356','357','358','359','370','371','372','373','374','375','376','377','378','380','381','385','386','387','420','421','423','852','853','855','880','886','960','961','962','963','964','965','966','967','968','971','972','973','974','975','976','977'];
+/* phone numbers: a country-code picker (search a country) and the number; stored together as "+41 798948664" so the guide sees one number */
+var COUNTRY_DIAL = 'AF93 AL355 DZ213 AD376 AO244 AG1268 AR54 AM374 AU61 AT43 AZ994 BS1242 BH973 BD880 BB1246 BY375 BE32 BZ501 BJ229 BT975 BO591 BA387 BW267 BR55 BN673 BG359 BF226 BI257 CV238 KH855 CM237 CA1 CF236 TD235 CL56 CN86 CO57 KM269 CG242 CD243 CR506 CI225 HR385 CU53 CY357 CZ420 DK45 DJ253 DM1767 DO1809 EC593 EG20 SV503 GQ240 ER291 EE372 SZ268 ET251 FJ679 FI358 FR33 GA241 GM220 GE995 DE49 GH233 GR30 GD1473 GT502 GN224 GW245 GY592 HT509 HN504 HU36 IS354 IN91 ID62 IR98 IQ964 IE353 IL972 IT39 JM1876 JP81 JO962 KZ7 KE254 KI686 KP850 KR82 XK383 KW965 KG996 LA856 LV371 LB961 LS266 LR231 LY218 LI423 LT370 LU352 MG261 MW265 MY60 MV960 ML223 MT356 MH692 MR222 MU230 MX52 FM691 MD373 MC377 MN976 ME382 MA212 MZ258 MM95 NA264 NR674 NP977 NL31 NZ64 NI505 NE227 NG234 MK389 NO47 OM968 PK92 PW680 PS970 PA507 PG675 PY595 PE51 PH63 PL48 PT351 PR1787 QA974 RO40 RU7 RW250 KN1869 LC1758 VC1784 WS685 SM378 ST239 SA966 SN221 RS381 SC248 SL232 SG65 SK421 SI386 SB677 SO252 ZA27 SS211 ES34 LK94 SD249 SR597 SE46 CH41 SY963 TW886 TJ992 TZ255 TH66 TL670 TG228 TO676 TT1868 TN216 TR90 TM993 TV688 UG256 UA380 AE971 GB44 US1 UY598 UZ998 VU678 VA379 VE58 VN84 YE967 ZM260 ZW263 HK852 MO853 GL299 FO298 GI350 RE262 JE44 GG44 IM44'.split(' ').map(function (x) { return { iso: x.slice(0, 2), dial: x.slice(2) }; });
+var CALL_CODES = (function () { var seen = {}; COUNTRY_DIAL.forEach(function (c) { seen[c.dial] = 1; }); return Object.keys(seen); })();
+function countryName(iso) { try { var dn = new Intl.DisplayNames([window.LANG || 'en'], { type: 'region' }); return dn.of(iso) || iso; } catch (e) { return iso; } }
 function phoneParts(v) {
   var x = String(v || '').replace(/[\s().-]/g, '');
   if (/^00/.test(x)) x = '+' + x.slice(2);
@@ -266,8 +268,47 @@ function phoneJoin(cc, num) {
 }
 function phoneFieldHtml(id, value, numPh, extra) {
   var p = phoneParts(value);
-  return '<div class="phone-pair"><input id="' + id + '-cc" class="pp-cc" type="tel" inputmode="tel" autocomplete="tel-country-code" maxlength="5" placeholder="+41" aria-label="' + esc(t('Country code')) + '" value="' + esc(p.cc) + '"><input id="' + id + '" class="pp-num" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="' + esc(numPh || '79 000 00 00') + '" value="' + esc(p.num) + '"' + (extra || '') + '></div>';
+  return '<div class="phone-pair"><div class="pp-code"><input type="hidden" id="' + id + '-cc" value="' + esc(p.cc) + '"><button type="button" class="pp-btn" data-pp aria-haspopup="listbox" aria-expanded="false" aria-label="' + esc(t('Country code')) + '"><span data-pp-t>' + esc(p.cc || '+') + '</span><i class="db-chev" aria-hidden="true"></i></button><div class="pp-pop" hidden></div></div><input id="' + id + '" class="pp-num" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="' + esc(numPh || '79 000 00 00') + '" value="' + esc(p.num) + '"' + (extra || '') + '></div>';
 }
+(function () {
+  function closeAll(except) { [].forEach.call(document.querySelectorAll('.pp-btn[aria-expanded="true"]'), function (b) { if (b !== except) { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.hidden = true; } }); }
+  function fill(pop, q) {
+    var list = pop.querySelector('.pp-list'), cur = pop.parentNode.querySelector('input[type=hidden]').value.replace('+', ''), words = String(q || '').toLowerCase().replace('+', '').trim();
+    var rows = pop._rows.filter(function (r) { return !words || r.name.toLowerCase().indexOf(words) >= 0 || r.dial.indexOf(words) === 0 || r.iso.toLowerCase() === words; });
+    list.innerHTML = rows.length ? rows.map(function (r) { return '<button type="button" role="option" class="pp-opt' + (r.dial === cur ? ' on' : '') + '" data-dial="' + r.dial + '"><span>' + esc(r.name) + '</span><b>+' + r.dial + '</b></button>'; }).join('') : '<p class="pp-none">' + esc(t('No country found')) + '</p>';
+  }
+  function open(btn) {
+    var pop = btn.nextElementSibling;
+    if (!pop._rows) {
+      pop._rows = COUNTRY_DIAL.map(function (c) { return { iso: c.iso, dial: c.dial, name: countryName(c.iso) }; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+      pop.innerHTML = '<input type="search" class="pp-q" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="' + esc(t('Search a country or code')) + '" aria-label="' + esc(t('Search a country or code')) + '"><div class="pp-list" role="listbox"></div>';
+    }
+    closeAll(btn); fill(pop, ''); pop.querySelector('.pp-q').value = '';
+    btn.setAttribute('aria-expanded', 'true'); pop.hidden = false;
+    var on = pop.querySelector('.pp-opt.on'); if (on) pop.querySelector('.pp-list').scrollTop = Math.max(0, on.offsetTop - 80);
+    pop.querySelector('.pp-q').focus({ preventScroll: true });
+  }
+  function pick(opt) {
+    var box = opt.closest('.pp-code'), hid = box.querySelector('input[type=hidden]'), btn = box.querySelector('.pp-btn');
+    hid.value = '+' + opt.getAttribute('data-dial'); btn.querySelector('[data-pp-t]').textContent = hid.value;
+    btn.setAttribute('aria-expanded', 'false'); btn.nextElementSibling.hidden = true; btn.focus();
+    hid.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.pp-btn'); if (b) { if (b.getAttribute('aria-expanded') === 'true') closeAll(); else open(b); return; }
+    var o = e.target.closest('.pp-opt'); if (o) { pick(o); return; }
+    if (!e.target.closest('.pp-pop')) closeAll();
+  });
+  document.addEventListener('input', function (e) { if (e.target.classList && e.target.classList.contains('pp-q')) fill(e.target.closest('.pp-pop'), e.target.value); });
+  document.addEventListener('keydown', function (e) {
+    var pop = e.target.closest && e.target.closest('.pp-pop'); if (!pop) return;
+    var opts = [].slice.call(pop.querySelectorAll('.pp-opt')), i = opts.indexOf(document.activeElement);
+    if (e.key === 'Escape') { e.preventDefault(); var b = pop.previousElementSibling; closeAll(); b.focus(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); (opts[i + 1] || opts[0] || pop).focus && (opts[i + 1] || opts[0]).focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); if (i > 0) opts[i - 1].focus(); else pop.querySelector('.pp-q').focus(); }
+    else if (e.key === 'Enter' && e.target.classList.contains('pp-q')) { e.preventDefault(); if (opts[0]) pick(opts[0]); }
+  });
+})();
 /* the shared (not per-person) fields */
 function clientInfoShared() { return CLIENT_INFO.filter(function (f) { return !f.person; }); }
 /* a group = the admin set 2+ travellers, or the client added people */
