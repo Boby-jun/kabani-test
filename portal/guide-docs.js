@@ -163,7 +163,7 @@ var GuideDocs = (function () {
     if (check) files = files.filter(together).concat(files.filter(function (f) { return !together(f); }));
     v.querySelector('h3').textContent = d.title;
     v.querySelector('.gd-view-head p').textContent = (g ? g.name : d.guide_email) + ' · ' +
-      (check ? 'returned ' + stamp(newest.uploaded_at) : newest.kind !== 'signed' ? 'sent to sign' : newest.approved_at ? 'approved ' + day(newest.approved_at) : 'earlier upload, not used');
+      (check ? 'returned ' + stamp(newest.uploaded_at) : newest.kind !== 'signed' ? 'added to their portal' : newest.approved_at ? 'approved ' + day(newest.approved_at) : 'earlier upload, not used');
     body.innerHTML = files.map(function (f) {
       var tick = check && files.length > 1 ? '<label class="gd-tick"><input type="checkbox" data-gdv-file="' + esc(f.id) + '"' + (together(f) ? ' checked' : '') + '>Part of the signed copy</label>' : '';
       return '<div class="gd-page" data-file="' + esc(f.id) + '"><div class="gd-page-head"><b>' + esc(f.name) + '</b>' + tick +
@@ -181,7 +181,7 @@ var GuideDocs = (function () {
         sheet.innerHTML = picture(f) ? '<img src="' + url + '" alt="' + esc(f.name) + '">' : '<iframe src="' + url + '#navpanes=0&view=FitH" title="' + esc(f.name) + '"></iframe><a href="' + url + '" target="_blank" rel="noopener">Open in a new tab</a>';
         var img = sheet.querySelector('img'); if (img) img.onerror = function () { sheet.innerHTML = '<p>This browser cannot show this photo. Download it to look.</p>'; };
       }).catch(function (e) { sheet.innerHTML = '<p>Could not open this file.</p>'; throw e; });
-    })).then(function () { if (mine === turn) ok.disabled = false; })
+    })).then(function () { if (mine === turn && check) ok.disabled = false; })
       .catch(function (e) { console.error(e); if (mine === turn) note.textContent = 'Could not open the file. Close this and try again.'; });
   }
   function look(fileId) {
@@ -191,6 +191,7 @@ var GuideDocs = (function () {
   }
   function approve() {
     var d = findDoc(V.getAttribute('data-doc')), note = V.querySelector('.gd-view-note'), ok = V.querySelector('[data-gdv="ok"]');
+    if (ok.hidden || !d || !pending(d).length) return;   /* only a returned copy that is still waiting can be approved */
     var ticks = [].slice.call(V.querySelectorAll('[data-gdv-file]'));
     var ids = ticks.length ? ticks.filter(function (t) { return t.checked; }).map(function (t) { return t.getAttribute('data-gdv-file'); }) : [V.querySelector('.gd-page').getAttribute('data-file')];
     if (!ids.length) { note.textContent = 'Tick the files that make up the signed copy.'; return; }
@@ -215,7 +216,7 @@ var GuideDocs = (function () {
     var signed = of(d, 'signed'), waiting = pending(d), email = g ? mail(g) : '';
     var chip = !signed.length ? '<span class="chip wait">Waiting for signature</span>' : waiting.length ? '<span class="chip soon">Signed copy to check</span>' : '<span class="chip ok">Signed copy on file</span>';
     var rows = d.files.slice().reverse().map(function (f) {
-      var what = f.kind !== 'signed' ? 'Sent to sign · ' + f.uploaded_by + ' · ' + stamp(f.uploaded_at)
+      var what = f.kind !== 'signed' ? 'Added to their portal · ' + f.uploaded_by + ' · ' + stamp(f.uploaded_at)
         : f.approved_at ? 'Signed copy · approved ' + day(f.approved_at)
         : (waiting.indexOf(f) >= 0 ? 'Returned, to check · ' : 'Earlier upload, not used · ') + stamp(f.uploaded_at);
       return fileRow(f, what, true);
