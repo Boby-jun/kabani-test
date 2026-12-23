@@ -11,6 +11,11 @@
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="portal.css?v=20261224f">
+  <style>
+    /* one tidy column of equal-width buttons, the same at every width */
+    .gt-guide .table td:last-child .row.gt-actions { display: grid; grid-template-columns: 1fr; gap: 6px; width: 100%; max-width: 190px; margin-left: auto; justify-content: stretch; }
+    .gt-guide .table td:last-child .row.gt-actions .btn { width: 100%; text-align: center; justify-content: center; flex: none; }
+  </style>
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -52,7 +57,7 @@
     </div>
   </main>
 
-  <script src="vendor/supabase.js?v=1798020976"></script>
+  <script src="vendor/supabase.js?v=1798021141"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261224f"></script>
   <script src="finance.js?v=20261209a"></script>
@@ -81,7 +86,7 @@
         '<td>' + (t.start ? fmt(parseISO(t.start), shortDate) : 'No date') + '<small class="sub">' + when + '</small></td>' +
         '<td>' + (tasks.length ? bar(doneT, tasks.length, 'gold') : '<small class="sub">No tasks</small>') + '</td>' +
         '<td>' + (bks.length ? bar(ok, bks.length, 'green') + (byGuide ? '<small class="sub">' + byGuide + ' ticked by the guide</small>' : '') : '<small class="sub">No bookings</small>') + '</td>' +
-        '<td><span class="row"><a class="btn small ghost" href="admin.html?trip=' + encodeURIComponent(t.id) + '">Edit</a><a class="btn small ghost" href="guide.html?guide=' + encodeURIComponent(t.guide.guideId) + '&trip=' + encodeURIComponent(t.id) + '">View as guide</a><a class="btn small ghost" href="trip.html?trip=' + encodeURIComponent(t.id) + '">View as client</a></span></td></tr>';
+        '<td><span class="row gt-actions"><a class="btn small ghost" href="admin.html?trip=' + encodeURIComponent(t.id) + '">Edit</a><a class="btn small ghost" href="guide.html?guide=' + encodeURIComponent(t.guide.guideId) + '&trip=' + encodeURIComponent(t.id) + '">View as guide</a><a class="btn small ghost" href="trip.html?trip=' + encodeURIComponent(t.id) + '">View as client</a></span></td></tr>';
     }
     function render() {
       var q = $('q-text').value.trim().toLowerCase(), dep = $('q-dep').value, filtering = !!q || dep !== 'any', html = '', shownTrips = 0, shownGuides = 0;
