@@ -275,6 +275,7 @@ function phoneFieldHtml(id, value, numPh, extra) {
   function fill(pop, q) {
     var list = pop.querySelector('.pp-list'), cur = pop.parentNode.querySelector('input[type=hidden]').value.replace('+', ''), words = String(q || '').toLowerCase().replace('+', '').trim();
     var rows = pop._rows.filter(function (r) { return !words || r.name.toLowerCase().indexOf(words) >= 0 || r.dial.indexOf(words) === 0 || r.iso.toLowerCase() === words; });
+    if (words) rows = rows.slice().sort(function (a, b) { return (b.name.toLowerCase().indexOf(words) === 0) - (a.name.toLowerCase().indexOf(words) === 0); });
     list.innerHTML = rows.length ? rows.map(function (r) { return '<button type="button" role="option" class="pp-opt' + (r.dial === cur ? ' on' : '') + '" data-dial="' + r.dial + '"><span>' + esc(r.name) + '</span><b>+' + r.dial + '</b></button>'; }).join('') : '<p class="pp-none">' + esc(t('No country found')) + '</p>';
   }
   function open(btn) {
