@@ -14,6 +14,7 @@
   <style>
     /* one tidy column of equal-width buttons, the same at every width */
     .gt-guide .table td:last-child .row.gt-actions { display: grid; grid-template-columns: 1fr; gap: 6px; width: 100%; max-width: 190px; margin-left: auto; justify-content: stretch; }
+    @media (max-width: 700px) { .gt-guide .table td:last-child .row.gt-actions { max-width: none; margin-left: 0; } }
     .gt-guide .table td:last-child .row.gt-actions .btn { width: 100%; text-align: center; justify-content: center; flex: none; }
   </style>
 </head>
@@ -57,7 +58,7 @@
     </div>
   </main>
 
-  <script src="vendor/supabase.js?v=1798021141"></script>
+  <script src="vendor/supabase.js?v=1798021236"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261224f"></script>
   <script src="finance.js?v=20261209a"></script>
