@@ -138,7 +138,7 @@
     </div>
   </main>
 
-  <script src="vendor/supabase.js?v=1798043600"></script>
+  <script src="vendor/supabase.js?v=1798043875"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261224f"></script>
   <script src="portal.js?v=20261224f"></script>
@@ -280,11 +280,32 @@
       var key = 'kabani_seen_' + (trip.id || ''), seen = 0; try { seen = +localStorage.getItem(key) || 0; } catch (e) {}
       var fresh = DB.admin ? 0 : ups.filter(function (u) { return +new Date(u.date) > seen; }).length;
       var box = $('updates-card');
+      /* "Show me": each update that belongs to a part of the page gets a button that takes the visitor straight there. An update can name its target (u.link) or it is worked out from its text. */
+      var UPD_SECTIONS = ['overview', 'itinerary', 'guide', 'pricing', 'trip', 'about', 'esim', 'contact'];
+      function updTarget(u) {
+        if (u.link && UPD_SECTIONS.indexOf(u.link) >= 0) return u.link;
+        var x = String(u.text || '');
+        if (/Prepare your departure/i.test(x)) return 'about';
+        if (/^Day \d|day was removed|departure date/i.test(x)) return 'itinerary';
+        if (/Payment received|price of your trip|included in your trip/i.test(x)) return 'pricing';
+        if (/tour guide|Your guide is now/i.test(x) && !/Confirmed by your guide/i.test(x)) return 'guide';
+        if (/Confirmed|booking|checklist/i.test(x)) return 'trip';
+        return '';
+      }
       function list() {
-        return ups.map(function (u) { var isNew = !DB.admin && +new Date(u.date) > seen; return '<li' + (isNew ? ' class="is-new"' : '') + '><span class="upd-date">' + esc(fmt(new Date(u.date), { day: 'numeric', month: 'long', year: 'numeric' })) + (isNew ? ' <b class="upd-new">' + t('New') + '</b>' : '') + '</span><span class="upd-text">' + esc(u.text) + '</span></li>'; }).join('');
+        return ups.map(function (u) { var isNew = !DB.admin && +new Date(u.date) > seen, go = updTarget(u); return '<li' + (isNew ? ' class="is-new"' : '') + '><span class="upd-date">' + esc(fmt(new Date(u.date), { day: 'numeric', month: 'long', year: 'numeric' })) + (isNew ? ' <b class="upd-new">' + t('New') + '</b>' : '') + '</span><span class="upd-text">' + esc(u.text) + '</span>' + (go ? '<button type="button" class="btn ghost small upd-go" data-go="' + go + '">' + t('Show me') + '</button>' : '') + '</li>'; }).join('');
       }
       box.innerHTML = '<div class="attn-head"><span class="badge">' + icon('bell') + '</span><div><h3>' + t('Last updates') + '</h3><p>' + t('Changes to your trip, newest first.') + '</p></div><button type="button" class="btn ghost upd-btn" id="upd-btn" aria-expanded="false" aria-controls="upd-list">' + t('View last updates') + (fresh ? ' <b class="upd-count">' + fresh + '</b>' : '') + '</button></div><ol class="upd-list" id="upd-list" hidden></ol>';
       box.hidden = false;
+      $('upd-list').addEventListener('click', function (e) {
+        var b = e.target.closest('.upd-go'); if (!b) return;
+        var el = document.getElementById(b.getAttribute('data-go')); if (!el) return;
+        var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+        el.classList.remove('upd-flash'); void el.offsetWidth; el.classList.add('upd-flash');
+        setTimeout(function () { el.classList.remove('upd-flash'); }, 2600);
+        if (history.replaceState) history.replaceState(null, '', '#' + el.id);
+      });
       $('upd-btn').addEventListener('click', function () {
         var open = this.getAttribute('aria-expanded') === 'true', ol = $('upd-list');
         if (open) { ol.hidden = true; this.setAttribute('aria-expanded', 'false'); this.firstChild.textContent = t('View last updates'); return; }

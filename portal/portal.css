@@ -994,6 +994,11 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .upd-date { color: var(--muted); font-size: 15px; }
 .upd-new { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 10px; background: var(--ochre); color: var(--navy-dark); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
 .upd-none { display: block !important; color: var(--muted); }
+
+/* "Show me" on a last update: the part of the page it points to is outlined for a moment */
+.upd-go { white-space: nowrap; }
+@keyframes updFlash { 0%, 55% { outline-color: var(--ochre); } 100% { outline-color: transparent; } }
+section.upd-flash { outline: 3px solid var(--ochre); outline-offset: 10px; animation: updFlash 2.6s ease-out forwards; }
 @media (max-width: 640px) { .upd-list li, .upd-list li:not(:has(button)) { grid-template-columns: 1fr; gap: 2px; } .upd-btn { margin-left: 0; width: 100%; } }
 .wn-list li, .wn-list li:not(:has(button)) { grid-template-columns: 170px 1fr; }
 .wn-list li:first-child { border-top: 0; }
