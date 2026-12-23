@@ -256,7 +256,7 @@
     </form>
   </dialog>
 
-  <script src="vendor/supabase.js?v=1798020070"></script>
+  <script src="vendor/supabase.js?v=1798020169"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261224f"></script>
   <script src="portal.js?v=20261224f"></script>
@@ -399,6 +399,14 @@
     });
     function fillGuide() {
       var g = trip.guide || {}, db = g.guideId && FIN.guides && FIN.guides[g.guideId];
+      /* details added to the Database after the guide was picked flow into the trip (empty fields only, nothing typed here is overwritten) */
+      if (db) {
+        var c = db.contact || {}, got = [];
+        if (!g.email && c.email) { g.email = c.email; got.push('email'); }
+        if (!g.whatsapp && gWhats(db)) { g.whatsapp = gWhats(db); got.push('WhatsApp'); }
+        if (!g.instagram && c.instagram) { g.instagram = c.instagram; got.push('Instagram'); }
+        if (got.length) { trip.guide = g; mark(); toast('Guide\'s ' + got.join(' and ') + ' added from the Database. Press Save changes.'); }
+      }
       $('g-pick-t').textContent = db ? gName(db) : 'Choose a guide';
       $('g-name').value = g.name || ''; $('g-base').value = g.base || ''; $('g-wa').value = g.whatsapp || ''; $('g-mail').value = g.email || ''; $('g-ig').value = g.instagram || ''; $('g-share').checked = !!g.share; guideHint();
     }
