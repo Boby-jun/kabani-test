@@ -46,12 +46,12 @@
     </div>
   </main>
 
-  <script src="vendor/supabase.js?v=1798021528"></script>
+  <script src="vendor/supabase.js?v=1798021676"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261224f"></script>
   <script src="portal.js?v=20261224f"></script>
   <script src="finance.js?v=20261209a"></script>
-  <script src="guide-docs.js?v=20261224h"></script>
+  <script src="guide-docs.js?v=20261224i"></script>
   <script>
   portalStart('admin').then(function () { return financeLoad(); }).then(function () { return itemsLoad(); }).then(function () {
     bindSignOut();
@@ -321,7 +321,8 @@
           g('r4', curUE(x, r) + numF(x, 'day', 'Daily rate', rr.day) + numF(x, 'ext', 'External rate', rr.ext) + numF(x, 'car', 'Car per day', rr.car)) +
           '<p class="dbf-hint">Prices are in the currency they charge in. Daily rate: the guide drives the car. External rate: another driver is needed. Car per day: up to 6 people.</p>') +
           contract +
-          contactFields(x, r) + '<div class="field"><label for="' + x + 't">Notes</label><textarea id="' + x + 't" data-k="notes" rows="2" placeholder="Rates agreed, what the contract covers">' + esc(r.notes) + '</textarea></div>';
+          contactFields(x, r) + '<div class="field"><label for="' + x + 't">Notes</label><textarea id="' + x + 't" data-k="notes" rows="2" placeholder="Rates agreed, what the contract covers">' + esc(r.notes) + '</textarea></div>' +
+          (op ? '' : '<div class="gd-box" data-gd="' + esc(r.id) + '"></div>');
       }
       var ctry = sel(x, 'country', 'Country', PLACES.map(function (p) { return p[0]; }), r.country, 'Choose a country');
       var src = inp(x, 'source', 'Where you read the price', r.source, ' placeholder="Website, email, quote"') + '<div class="field"><label for="' + x + 'ch">Date checked</label><input id="' + x + 'ch" data-k="checked" type="date" value="' + esc(r.checked) + '"></div>';
