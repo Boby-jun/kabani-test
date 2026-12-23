@@ -32,7 +32,7 @@
     <div class="wrap" id="app" style="padding-top:88px"></div>
   </main>
 
-  <script src="vendor/supabase.js?v=1797951140"></script>
+  <script src="vendor/supabase.js?v=1798018747"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261224f"></script>
   <script src="whatsnew.js?v=20261224f"></script>
@@ -163,7 +163,7 @@
           return '<a class="card gp-trip" href="guide.html?guide=' + esc(gid) + '&trip=' + esc(t.id) + '"><div><b>' + esc(t.clientName) + '</b><span>' + esc(t.title) + '</span><small>' + esc(when(t)) + ' · ' + esc(countdown(t)) + '</small>' + ((guideCode(t) || t.code) ? '<small class="gp-code">' + esc(guideCode(t) || t.code) + '</small>' : '') + '</div>' +
             '<div class="gp-chips"><span class="chip' + (!totalCount(t) ? '' : open ? ' wait' : ' ok') + '">' + (!totalCount(t) ? 'No tasks yet' : open ? open + (open === 1 ? ' task to do' : ' tasks to do') : 'Tasks done') + '</span><span class="chip">' + infoCount(t) + ' of ' + infoTotal(t) + ' departure details</span></div></a>';
         }).join('') + '</div>' : '<div class="card"><p>No trips are assigned to you yet.</p></div>') +
-        '<p class="fine" style="margin:28px 0">You never see prices or payments here. Client contact details are shared with you for the trips you lead only.</p><div id="gd-slot"></div>' + whatsNewHtml() + officeFoot(null);
+        '<div id="gd-slot" style="margin-top:28px"></div>' + whatsNewHtml() + officeFoot(null);
       paintIcons();
       mountDocs();
     }
