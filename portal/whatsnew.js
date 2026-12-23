@@ -2,6 +2,10 @@
    To announce something new, add an entry at the TOP of this list (date as YYYY-MM-DD, then the English text,
    and the French and Spanish if you have them: a missing language falls back to English). */
 window.WHATS_NEW = [
+  { date: '2026-12-23',
+    en: { t: 'Tell your guide about your trip', d: 'Under "Prepare your departure", add your flights, food and allergies, special needs and preferences. Only your tour guide sees them.' },
+    fr: { t: 'Dites à votre guide comment préparer votre voyage', d: 'Dans « Préparez votre départ », indiquez vos vols, votre alimentation et vos allergies, vos besoins particuliers et vos préférences. Seul votre guide les voit.' },
+    es: { t: 'Cuéntele a su guía sobre su viaje', d: 'En «Prepare su salida», añada sus vuelos, alimentación y alergias, necesidades especiales y preferencias. Solo su guía los ve.' } },
   { date: '2026-12-21',
     en: { t: 'You can now contact your tour guide', d: 'Once Rafael shares them, your guide\'s WhatsApp, email and Instagram appear in the "Your guide" section.' },
     fr: { t: 'Vous pouvez maintenant contacter votre guide', d: 'Dès que Rafael les partage, le WhatsApp, l\'e-mail et l\'Instagram de votre guide apparaissent dans la section « Votre guide ».' },
