@@ -52,7 +52,7 @@
     </div>
   </main>
 
-  <script src="vendor/supabase.js?v=1798020264"></script>
+  <script src="vendor/supabase.js?v=1798020571"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261224f"></script>
   <script src="finance.js?v=20261209a"></script>
@@ -75,12 +75,12 @@
 
     function tripRow(t) {
       var todo = DB.todos[t.id] || {}, tasks = guideTasksOf(t), doneT = tasks.filter(function (k) { return todo.__gt && todo.__gt[k.id]; }).length;
-      var bks = t.bookings || [], ticked = bks.filter(function (b) { return guideTick(b, todo); }).length;
+      var bks = t.bookings || [], ok = bks.filter(function (b) { return bookingOk(b, todo); }).length, byGuide = bks.filter(function (b) { return b.status !== 'confirmed' && guideTick(b, todo); }).length;
       var du = t.start ? daysUntil(t.start) : null, when = du == null ? '' : du < 0 ? 'Departed' : du === 0 ? 'Today' : 'In ' + plural(du, 'day');
       return '<tr><td><b style="font-weight:500">' + esc(t.clientName) + '</b>' + (t.code ? '<small class="sub code">' + esc(t.code) + '</small>' : '') + '</td><td>' + esc(t.title) + '</td>' +
         '<td>' + (t.start ? fmt(parseISO(t.start), shortDate) : 'No date') + '<small class="sub">' + when + '</small></td>' +
         '<td>' + (tasks.length ? bar(doneT, tasks.length, 'gold') : '<small class="sub">No tasks</small>') + '</td>' +
-        '<td>' + (bks.length ? bar(ticked, bks.length, 'green') : '<small class="sub">No bookings</small>') + '</td>' +
+        '<td>' + (bks.length ? bar(ok, bks.length, 'green') + (byGuide ? '<small class="sub">' + byGuide + ' ticked by the guide</small>' : '') : '<small class="sub">No bookings</small>') + '</td>' +
         '<td><span class="row"><a class="btn small ghost" href="admin.html?trip=' + encodeURIComponent(t.id) + '">Edit</a><a class="btn small ghost" href="guide.html?guide=' + encodeURIComponent(t.guide.guideId) + '&trip=' + encodeURIComponent(t.id) + '">View as guide</a><a class="btn small ghost" href="trip.html?trip=' + encodeURIComponent(t.id) + '">View as client</a></span></td></tr>';
     }
     function render() {
@@ -98,7 +98,7 @@
         var a = ACCESS[g.id], chip = a ? '<span class="chip ok">Access code made</span>' : '<span class="chip wait">No access code yet</span>';
         html += '<div class="card gt-guide"><div class="gt-head"><div><h2>' + esc(gname(g)) + '</h2><p class="fine">' + esc([g.base, plural(mine.length, 'trip')].filter(Boolean).join(' · ')) + '</p></div>' +
           '<div class="row">' + chip + '<a class="btn small ghost" href="guides.html?guide=' + encodeURIComponent(g.id) + '">Edit guide</a><a class="btn small ghost" href="guide.html?guide=' + encodeURIComponent(g.id) + '">Open guide portal</a></div></div>' +
-          (rows.length ? '<div class="table-wrap trips-wrap"><table class="table"><thead><tr><th>Client</th><th>Trip</th><th>Departure</th><th>Guide tasks</th><th>Bookings ticked</th><th><span class="sr">Actions</span></th></tr></thead><tbody>' + rows.map(tripRow).join('') + '</tbody></table></div>'
+          (rows.length ? '<div class="table-wrap trips-wrap"><table class="table"><thead><tr><th>Client</th><th>Trip</th><th>Departure</th><th>Guide tasks</th><th>Bookings confirmed</th><th><span class="sr">Actions</span></th></tr></thead><tbody>' + rows.map(tripRow).join('') + '</tbody></table></div>'
             : '<p class="hint">No trips linked to this guide yet. Pick the guide in a trip, under Tour guide.</p>') + '</div>';
       });
       $('g-list').innerHTML = html;
