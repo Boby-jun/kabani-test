@@ -28,6 +28,13 @@ var GuideDocs = (function () {
   function day(iso) { return iso ? fmt(new Date(iso), { day: 'numeric', month: 'long', year: 'numeric' }) : ''; }
   function stamp(iso) { return iso ? day(iso) + ', ' + new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : ''; }
   function of(d, kind) { return d.files.filter(function (f) { return f.kind === kind; }); }
+  /* the newest file Kabani Safaris attached for the guide to read and sign (null if none) */
+  function attachedFile(d) { var o = of(d, 'original'); return o.length ? o[o.length - 1] : null; }
+  /* one small line: is a document attached, and when was it last uploaded */
+  function statusLine(d) {
+    var o = d ? attachedFile(d) : null;
+    return '<p class="gd-status' + (o ? ' on' : '') + '">' + (o ? 'Document attached · last uploaded ' + esc(stamp(o.uploaded_at)) : 'No document attached') + '</p>';
+  }
   function findDoc(id) { return docs.filter(function (d) { return d.id === id; })[0]; }
   function findFile(id) { var out = null; docs.forEach(function (d) { d.files.forEach(function (f) { if (String(f.id) === id) out = f; }); }); return out; }
 
@@ -92,14 +99,16 @@ var GuideDocs = (function () {
     var latest = {}; of(d, 'original').forEach(function (f) { latest[ext(f.name)] = f; });   /* a newer version replaces the older one of the same type */
     var originals = Object.keys(latest).sort(function (a) { return a === 'pdf' ? -1 : 1; }).map(function (x) { return latest[x]; });
     var signed = of(d, 'signed'), last = signed[signed.length - 1];
+    var none = !originals.length && !signed.length;
     var get = '<div class="row">' + originals.map(function (f, i) {
       var x = ext(f.name), label = x === 'pdf' ? 'Download PDF' : (x === 'docx' || x === 'doc') ? 'Download Word version' : 'Download';
       return '<button type="button" class="btn small' + (i || last ? ' ghost' : '') + '" data-gdx-get="' + esc(f.id) + '">' + icon('doc') + label + '</button>';
     }).join('') + '</div>';
     var rows = signed.slice().reverse().map(function (f) { return fileRow(f, (f.uploaded_by === me ? 'Sent by you' : 'Added by Kabani Safaris') + ' · ' + stamp(f.uploaded_at)); }).join('');
     var send = picker(last ? 'Upload a new version' : 'Choose the signed file', last ? 'ghost' : 'green', 'data-gdx-signed="' + esc(d.id) + '"') + '<span class="gd-msg" role="status"></span>';
-    return '<div class="card gd-card"><div class="gd-head"><h3>' + esc(d.title) + '</h3><span class="chip ' + (last ? 'ok">Signed copy received' : 'wait">Waiting for your signature') + '</span></div>' +
-      (last
+    return '<div class="card gd-card"><div class="gd-head"><h3>' + esc(d.title) + '</h3><span class="chip ' + (last ? 'ok">Signed copy received' : none ? 'wait">No document yet' : 'wait">Waiting for your signature') + '</span></div>' + statusLine(d) +
+      (none ? '<p class="gd-done">Kabani Safaris has not attached the agreement yet. It will appear here, and we will let you know by email.</p>'
+      : last
         ? '<p class="gd-done">We received your signed copy on ' + esc(day(last.uploaded_at)) + '.</p><ul class="gd-files">' + rows + '</ul>' + get + '<div class="gd-again">' + send + '</div>'
         : '<ol class="gd-steps"><li><b>Download the agreement</b>' + get + '</li>' +
           '<li><b>Read it and sign it</b><span>Print it and sign by hand, or sign on your phone or computer. If you need to fill in or change something, use the Word version and tell us what you changed.</span></li>' +
@@ -222,7 +231,7 @@ var GuideDocs = (function () {
       return fileRow(f, what, true);
     }).join('');
     return '<div class="gd-doc"><div class="gd-head"><b>' + esc(d.title) + '</b>' + chip + '</div>' +
-      '<p class="hint">Shared with ' + esc(shownAs(d.guide_email)) + ' on ' + esc(day(d.created_at)) + '.' + (d.notified_at ? ' Emailed to them on ' + esc(day(d.notified_at)) + '.' : '') + '</p>' +
+      statusLine(d) + '<p class="hint">Shared with ' + esc(shownAs(d.guide_email)) + ' on ' + esc(day(d.created_at)) + '.' + (d.notified_at ? ' Emailed to them on ' + esc(day(d.notified_at)) + '.' : '') + '</p>' +
       (email && email !== d.guide_email ? '<p class="hint">This card now has ' + esc(shownAs(email)) + '. <button type="button" class="btn ghost small" data-gdx-email="' + esc(g.id) + '">Move their access to it</button></p>' : '') +
       '<ul class="gd-files">' + rows + '</ul>' +
       '<div class="row">' + (waiting.length && g ? '<button type="button" class="btn green small" data-gdx-review="' + esc(d.id) + '">Review signed copy</button>' : '') +
@@ -245,7 +254,7 @@ var GuideDocs = (function () {
     if (A.state === 'loading') return head + '<p class="hint">Loading…</p>';
     if (A.state === 'off') return head + '<p class="hint">File sharing is not set up in this database yet.</p>';
     var mine = docs.filter(function (d) { return d.guide_id === g.id; }), email = mail(g);
-    return head + mine.map(function (d) { return adminDoc(d, g); }).join('') +
+    return head + (mine.length ? '' : statusLine(null)) + mine.map(function (d) { return adminDoc(d, g); }).join('') +
       (email ? shareForm(g, email, mine.length) : '<p class="hint">Add their email first (Edit, then Email). They sign in with it to see the file.</p>');
   }
   function paintAdmin() {
@@ -256,6 +265,11 @@ var GuideDocs = (function () {
     var waiting = 0;
     [].forEach.call(root.querySelectorAll('.db-item[data-kind="guide"]'), function (item) {
       var g = A.get(item.getAttribute('data-id')), chip = item.querySelector('.db-chip');
+      if (g && chip) {
+        var latest = null; docs.forEach(function (d) { if (d.guide_id === g.id) { var o = attachedFile(d); if (o && (!latest || String(o.uploaded_at) > String(latest.uploaded_at))) latest = o; } });
+        var old = chip.querySelector('.gd-mini'); if (old) old.remove();
+        chip.insertAdjacentHTML('beforeend', '<span class="gd-mini' + (latest ? ' on' : '') + '">' + (latest ? 'Document attached · ' + esc(fmt(new Date(latest.uploaded_at), { day: 'numeric', month: 'short' })) : 'No document') + '</span>');
+      }
       if (!g || !toCheck(g)) return;
       waiting++;
       if (chip && !chip.querySelector('.gd-flag')) chip.insertAdjacentHTML('beforeend', '<span class="chip soon gd-flag">Signed copy in</span>');
