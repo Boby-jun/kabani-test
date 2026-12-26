@@ -26,3 +26,7 @@
   .way .prints img { width: min(clamp(84px, 8.4vw, 132px), 15svh); }
   .way-end { gap: clamp(10px, 1.8svh, 18px) 32px; }
 }
+@media (min-width: 900px) and (max-height: 820px) {
+  .way .txt > p { line-height: 1.45; }
+  .way .prints { padding-block: 0; }
+}
