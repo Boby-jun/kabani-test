@@ -21,8 +21,8 @@
    panel ran past the bottom by a different amount (longer paragraph = more cut off). Spacing and the heading
    now shrink with the window height, so the content always fits and the last row sits the same distance up. */
 @media (min-width: 900px) {
-  .way .txt { gap: clamp(12px, 2.6svh, 30px); padding-top: calc(var(--nav) + clamp(8px, 2.4svh, 24px)); padding-bottom: clamp(20px, 4.2svh, 44px); }
-  .way h3 { font-size: min(var(--head), 9svh); }
+  .way .txt { gap: clamp(10px, calc(5.5svh - 22px), 30px); padding-top: calc(var(--nav) + clamp(8px, 2.4svh, 24px)); padding-bottom: clamp(20px, 4.2svh, 44px); }
+  .way h3 { font-size: min(var(--head), 8.4svh); }
   .way .prints img { width: min(clamp(84px, 8.4vw, 132px), 15svh); }
   .way-end { gap: clamp(10px, 1.8svh, 18px) 32px; }
 }
