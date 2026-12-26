@@ -238,18 +238,11 @@
   dlg.addEventListener('pointerdown', function (e) { startX = e.clientX; });
   dlg.addEventListener('pointerup', function (e) { var dx = e.clientX - startX; if (startX !== null && Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); startX = null; });
 
-  // ── MAP ── pick a country and the Land Cruiser drives there
-  var car = document.querySelector('.car'), at = null, stop;
+  // ── MAP ── pick a country and it is highlighted on the map (the Land Cruiser that drove between countries was removed)
   function go(id) {
-    var c = document.querySelector('.map [data-c=' + id + ']'), x = +c.dataset.x, y = +c.dataset.y;
+    var c = document.querySelector('.map [data-c=' + id + ']');
     document.querySelectorAll('.map .c').forEach(function (e) { e.classList.toggle('on', e === c); });
     document.querySelectorAll('.list button').forEach(function (e) { e.setAttribute('aria-pressed', e.dataset.c === id); });
-    if (at && at !== id) {
-      car.querySelector('.face').style.transform = x < car.x ? 'scaleX(-1)' : 'none';
-      car.classList.add('go'); clearTimeout(stop); stop = setTimeout(function () { car.classList.remove('go'); }, 1300);
-    }
-    at = id; car.x = x;
-    car.style.transform = 'translate(' + x + 'px,' + y + 'px)';
   }
   document.querySelector('.places').addEventListener('click', function (e) { var c = e.target.closest('[data-c]'); if (c) go(c.dataset.c); });
   go('kenya');

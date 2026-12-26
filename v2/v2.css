@@ -1,0 +1,17 @@
+/* v2 additions on top of the new theme (site.css stays as received). */
+
+/* On a wide screen each experience is one full screen and its own top padding already clears the header,
+   so a jump must put its top edge at the top of the window, not 72px lower (that cut the bottom off). */
+@media (min-width: 900px) { .way { scroll-margin-top: calc(var(--nav) * -1); } }
+
+/* steps between the four experiences */
+.way-end { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 32px; }
+.way-end .prints { margin-top: 0; }
+.hop { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.hop-n { font-weight: 600; font-size: .9375rem; margin-right: 4px; }
+.hop .btn { min-height: 46px; padding: 10px 20px; font-size: 1rem; background: var(--t, var(--ink)); color: var(--c); }
+.hop .btn.prev { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+.hop .btn svg { width: 18px; height: 18px; flex: none; }
+.hop .btn.go:hover svg { animation: hop-down .6s var(--out) infinite alternate; }
+@keyframes hop-down { to { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .hop .btn.go:hover svg { animation: none; } }
