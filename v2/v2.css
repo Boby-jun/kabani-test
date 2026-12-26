@@ -51,3 +51,74 @@
   .mapbox { position: static; margin-block: 0; align-self: center; }
   .map { max-height: var(--fit); }
 }
+
+/* ───────── Plan your journey: trip calculator, result and contact form in the new theme ───────── */
+.plan-main { display: grid; align-content: start; min-width: 0; }
+.plan .plan-form { padding: clamp(40px, 5vw, 80px) var(--m); display: grid; gap: 20px; align-content: start; }
+.plan .plan-form[hidden], .calc-joke[hidden], .calc-sample[hidden], .form-sum[hidden], .calc-show[hidden], .calc-show-ctl[hidden], .calc-cmp[hidden], .calc-season[hidden] { display: none; }
+.plan .plan-form + .plan-form { padding-top: 0; }
+@media (min-width: 900px) {
+  .plan .plan-form { padding: 48px var(--m) 72px clamp(40px, 5vw, 96px); }
+  .plan .side { position: sticky; top: 0; height: 100svh; align-self: start; }
+}
+.form-head p { margin-top: 8px; color: var(--muted); }
+.lbl { font-weight: 600; }
+.lbl-note { font-weight: 400; color: var(--muted); font-size: .9375rem; margin-left: 4px; }
+.calc-opts { display: flex; flex-wrap: wrap; gap: 10px; }
+.calc-opt { position: relative; }
+.field .calc-opt input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; cursor: pointer; }
+.calc-opt span { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: 23px; background: #fbf8f1; box-shadow: inset 0 0 0 2px #857a67; font-weight: 500; transition: background .2s, color .2s; }
+.calc-opt input:checked + span { background: var(--ink); color: var(--bone); box-shadow: none; }
+.calc-opt input:focus-visible + span { outline: 3px solid var(--sun); outline-offset: 3px; }
+.calc-step { display: flex; align-items: center; min-height: 56px; background: #fbf8f1; border: 2px solid #857a67; border-radius: 12px; }
+.calc-step button { width: 56px; height: 52px; font: 600 1.5rem/1 var(--text); border-radius: 10px; }
+.calc-step button:focus-visible { outline: 3px solid var(--sun); outline-offset: -3px; }
+.calc-step output { flex: 1; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.calc-slider { display: grid; gap: 6px; }
+.calc-slider output { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted); min-height: 1.6em; }
+.calc-slider output.set { color: var(--ink); }
+.field .calc-slider input[type=range] { -webkit-appearance: none; appearance: none; height: 44px; min-height: 0; padding: 0; border: 0; background: transparent; border-radius: 0; cursor: pointer; }
+.calc-slider input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--ink) var(--fill, 0%), var(--sand-2) var(--fill, 0%)); }
+.calc-slider input[type=range]::-moz-range-track { height: 8px; border-radius: 4px; background: var(--sand-2); }
+.calc-slider input[type=range]::-moz-range-progress { height: 8px; border-radius: 4px; background: var(--ink); }
+.calc-slider input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -11px; border-radius: 50%; background: var(--sun); border: 3px solid var(--ink); }
+.calc-slider input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--sun); border: 3px solid var(--ink); }
+.calc-slider input[type=range]:not(.touched)::-webkit-slider-thumb { background: var(--bone); border-style: dashed; }
+.calc-ticks { display: flex; justify-content: space-between; color: var(--muted); font-size: .9375rem; margin-top: -8px; }
+.calc-clear, .calc-skip, .calc-back { justify-self: start; padding: 10px 0; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.calc-sample { justify-self: start; padding: 5px 14px; border-radius: 15px; background: var(--sun); font-size: .875rem; font-weight: 600; }
+.calc-show { display: grid; gap: 8px; }
+.calc-show-vp { position: relative; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 20px; background: var(--sand-2); touch-action: pan-y; }
+.calc-show-vp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .7s; user-select: none; -webkit-user-drag: none; }
+.calc-show-vp img.on { opacity: 1; }
+.calc-show-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.calc-show-cap { color: var(--muted); font-size: .9375rem; min-width: 0; }
+.calc-show-ctl { display: flex; align-items: center; flex: none; }
+.calc-show-ctl span { min-width: 46px; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
+.calc-show-ctl button { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; }
+.calc-show-ctl button:hover { background: var(--sand-2); }
+.calc-show-ctl button svg { width: 22px; height: 22px; }
+.calc-joke { padding: 18px 22px; border-radius: 20px; background: var(--tea); }
+.calc-joke b { display: block; margin-bottom: 4px; }
+.calc-range strong { display: block; font: 400 clamp(2rem, 1rem + 3.6svh, 3.4rem)/1.05 var(--display); letter-spacing: -.015em; font-variant-numeric: tabular-nums; }
+.calc-range span { color: var(--muted); }
+.calc-total { font-weight: 600; }
+.calc-season, .calc-flights { color: var(--muted); }
+.calc-flights a { color: var(--ink); font-weight: 600; }
+.calc-incl { color: var(--muted); font-size: .9375rem; border-top: 2px dashed #857a67; padding-top: 14px; }
+.calc-cmp-h { font: 600 1.0625rem/1.3 var(--text); letter-spacing: 0; }
+.calc-cmp-h small { font-weight: 400; color: var(--muted); }
+.calc-cmp ul { margin-top: 6px; }
+.calc-cmp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; width: 100%; min-height: 58px; padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--sand-2); border-radius: 8px; }
+.calc-cmp-row:hover { background: var(--sand-2); }
+.calc-cmp-row b { font-weight: 600; }
+.calc-cmp-row small { display: block; color: var(--muted); }
+.calc-cmp-row .p { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.calc-cmp-n { color: var(--muted); font-size: .9375rem; }
+.calc-err { display: none; color: #8d1414; font-weight: 600; }
+.calc-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.calc-cta .wide { grid-column: 1 / -1; }
+.plan .calc-cta .btn { justify-self: stretch; }
+.form-sum { padding: 2px 0 2px 16px; border-left: 6px solid var(--sun); }
+@media (max-width: 560px) { .calc-cta, .calc-cmp-row { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .calc-show-vp img { transition: none; } }
