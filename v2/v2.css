@@ -56,12 +56,12 @@
 .plan-main { display: grid; align-content: start; min-width: 0; }
 .plan .plan-form { padding: clamp(40px, 5vw, 80px) var(--m); display: grid; gap: 20px; align-content: start; }
 .plan .plan-form[hidden], .calc-joke[hidden], .calc-sample[hidden], .form-sum[hidden], .calc-show[hidden], .calc-show-ctl[hidden], .calc-cmp[hidden], .calc-season[hidden] { display: none; }
-.plan .plan-form + .plan-form { padding-top: 0; }
 @media (min-width: 900px) {
   .plan .plan-form { padding: 48px var(--m) 72px clamp(40px, 5vw, 96px); }
   .plan .side { position: sticky; top: 0; height: 100svh; align-self: start; }
 }
-.form-head p { margin-top: 8px; color: var(--muted); }
+.plan .form-head h2 { font-size: clamp(1.7rem, 3vw, 2.8rem); }
+.form-head p { margin-top: 10px; color: var(--muted); }
 .lbl { font-weight: 600; }
 .lbl-note { font-weight: 400; color: var(--muted); font-size: .9375rem; margin-left: 4px; }
 .calc-opts { display: flex; flex-wrap: wrap; gap: 10px; }
