@@ -122,3 +122,6 @@
 .form-sum { padding: 2px 0 2px 16px; border-left: 6px solid var(--sun); }
 @media (max-width: 560px) { .calc-cta, .calc-cmp-row { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .calc-show-vp img { transition: none; } }
+
+/* footer: no car, no big wordmark; give the legal line breathing room */
+.foot .cols { padding-bottom: clamp(40px, 6vw, 88px); }
