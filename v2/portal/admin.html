@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en" data-lang-fixed="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin — Kabani Safaris</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="theme-fonts/fonts.css">
+  <link rel="stylesheet" href="portal.css?v=20261224i">
+  <link rel="stylesheet" href="theme.css?v=1798367359">
+</head>
+<body>
+  <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+  <div class="sidebar-backdrop"></div>
+  <aside class="sidebar" id="site-menu">
+    <button class="sidebar-close" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+    <a class="sidebar-logo" href="#trips">Kabani <span>Safaris</span></a>
+    <div class="sidebar-sub">Admin</div>
+    <nav class="sidebar-nav" id="nav">
+      <a href="#trips">Client trips</a>
+      <a href="guide-trips.html">Guide trips</a>
+      <div class="nav-trip" id="trip-menu" hidden>
+        <button type="button" class="nav-trip-btn" id="trip-menu-btn" aria-expanded="false" aria-controls="trip-menu-list">
+          <span class="nav-trip-text"><small id="trip-menu-client">This trip</small><b id="trip-menu-sec">Choose a section</b></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="nav-trip-list" id="trip-menu-list" hidden>
+          <a href="#client">Client and trip</a>
+          <a href="#guide-sec">Tour guide</a>
+          <a href="#guide-tasks">Guide to-do list</a>
+          <a href="#days">Itinerary days</a>
+          <a href="#money">Price and payments</a>
+          <a href="#bookings">Bookings</a>
+          <a href="#progress">Client checklist</a>
+          <a href="#updates">Updates</a>
+          <a href="#guide-updates">Guide updates</a>
+          <a href="#translations">Translations</a>
+          <a href="#output">Languages and invite</a>
+        </div>
+      </div>
+      <a href="payments.html">Payments</a>
+      <a href="guides.html">Database</a>
+      <a href="todo.html">To-do</a>
+    </nav>
+    <a class="sidebar-web" href="https://boby-jun.github.io/kabani-test/v2/" data-icon="arrow-left">Back to website</a>
+    <div class="sidebar-foot">Signed in as admin<br><span id="who"></span><br><button type="button" class="linkish" id="pw-open">Set admin password</button><br><button type="button" class="linkish" id="bk-open">Download backup</button><br><a href="index.html" data-signout>Sign out</a></div>
+  </aside>
+
+  <main>
+    <div class="wrap">
+
+      <section id="trips">
+        <div class="sec-head"><h1 style="font-size:clamp(34px,4.4vw,54px)">Trips</h1><p class="lede">Every client trip in one place. Filter the list, open a trip to edit it, and the client sees the change straight away.</p></div>
+        <div class="card">
+          <div class="filters" role="search" aria-label="Filter trips">
+            <div class="field"><label for="q-client">Client</label><input id="q-client" type="search" placeholder="Name" autocomplete="off"></div>
+            <div class="field"><label for="q-trip">Trip</label><input id="q-trip" type="search" placeholder="Title" autocomplete="off"></div>
+            <div class="field"><label for="q-dep">Departure</label>
+              <select id="q-dep"><option value="any">Any date</option><option value="30">Next 30 days</option><option value="90">Next 3 months</option><option value="180">Next 6 months</option><option value="past">Already departed</option></select></div>
+            <div class="field"><label for="q-ready">Readiness</label>
+              <select id="q-ready"><option value="any">Any</option><option value="attn">Needs attention</option><option value="lt50">Under 50%</option><option value="mid">50% to 99%</option><option value="full">Ready (100%)</option></select></div>
+          </div>
+          <div class="filter-foot"><span class="todo-count" id="f-count" aria-live="polite"></span><span class="legend" aria-label="Readiness colours"><span class="lg t-pay" data-icon="wallet">Payments</span><span class="lg t-book" data-icon="bed">Bookings</span><span class="lg t-todo" data-icon="list">Checklist</span></span><button class="btn ghost small" type="button" id="f-clear">Clear filters</button></div>
+          <div class="table-wrap trips-wrap">
+            <table class="table">
+              <thead><tr><th>Client</th><th>Trip</th><th>Departure</th><th>Readiness</th><th>Deadlines</th><th><span class="sr">Actions</span></th></tr></thead>
+              <tbody id="trip-rows"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="row" style="margin-top:20px"><button class="btn green" type="button" id="new-trip" data-icon="plus">New trip</button></div>
+      </section>
+
+      <div id="editor" hidden>
+
+      <section id="client">
+        <div class="sec-head"><div class="row" style="justify-content:space-between;align-items:flex-start"><h2>Client and trip</h2><button class="btn ghost small" type="button" id="back" data-icon="arrow-left">Back to all trips</button></div><p class="lede" id="editing"></p></div>
+        <div class="card">
+          <div class="form-grid">
+            <div class="field"><label for="f-client">Client name</label><input id="f-client"></div>
+            <div class="field"><label for="f-first">First name (for the greeting)</label><input id="f-first"></div>
+            <div class="field"><label for="f-email">Sign-in email</label><input id="f-email" type="email" inputmode="email"></div>
+            <div class="field"><label for="f-phone">Sign-in phone (optional)</label><span id="f-phone-wrap"></span></div>
+            <div class="field"><label for="f-title">Trip title</label><input id="f-title"></div>
+            <div class="field"><label for="f-start">Departure (first day)</label><input id="f-start" type="date"></div>
+            <div class="field"><label for="f-code">Trip code</label><input id="f-code" autocapitalize="characters" spellcheck="false" placeholder="KB-0001-UG-IND"><small class="fine" id="f-code-h" style="margin-top:0"></small></div>
+            <div class="field ms" id="f-country-box"><span class="ms-l">Country</span><button type="button" class="ms-btn" id="f-country-btn" aria-haspopup="true" aria-expanded="false"><span id="f-country-t">Choose</span><i class="db-chev" aria-hidden="true"></i></button><div class="ms-pop" id="f-country-pop" hidden></div><small class="fine" style="margin-top:0">Used in the trip code. Two or more countries show as MC.</small></div>
+            <div class="field"><span class="lbl" id="f-trav-l">Number of travellers</span>
+              <div class="stepper" role="group" aria-labelledby="f-trav-l">
+                <button type="button" class="step" id="f-trav-minus" aria-label="One traveller fewer">&minus;</button>
+                <b class="step-n" id="f-trav-n" aria-live="polite">1</b>
+                <button type="button" class="step" id="f-trav-plus" aria-label="One traveller more">+</button>
+                <input id="f-trav" type="hidden" value="1">
+              </div>
+              <small class="fine">1 = "About yourself". 2 or more = "About your group", with one card per person (Client 1, Client 2&hellip;).</small></div>
+          </div>
+          <div class="field"><label for="f-sub">One-line summary</label><input id="f-sub"></div>
+          <p class="hint" style="margin-top:0">Clients sign in only with a one-time code sent to their email address. They see only the trip whose email address matches. The phone number is for you to reach them and is not used to sign in.</p>
+        </div>
+      </section>
+
+      <section id="guide-sec">
+        <div class="sec-head"><h2>Tour guide</h2><p class="lede">The guide the client sees on their trip page. Pick the guide from your Database and their details fill in by themselves, then tick the box when you are ready for the client to contact the guide directly. The client then sees "You can now contact your tour guide".</p></div>
+        <div class="card">
+          <div class="field"><label id="g-pick-l">Choose from the Database</label>
+            <div class="dial gpick"><button type="button" class="dial-btn" id="g-pick" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="g-pick-l g-pick-t"><span id="g-pick-t">Choose a guide</span><i class="db-chev" aria-hidden="true"></i></button>
+              <div class="dial-pop" id="g-pop" hidden><div class="dial-s"><input type="search" id="g-q" placeholder="Search by name" autocomplete="off" aria-label="Search guides"></div><div class="dial-list" id="g-list" role="listbox"></div></div></div>
+            <p class="hint" id="g-pick-h"></p></div>
+          <div class="form-grid">
+            <div class="field"><label for="g-name">Guide name</label><input id="g-name" autocomplete="off"></div>
+            <div class="field"><label for="g-base">Based in</label><input id="g-base" autocomplete="off" placeholder="Nairobi, Kenya"></div>
+            <div class="field"><label for="g-wa">Guide's WhatsApp</label><input id="g-wa" type="tel" inputmode="tel" autocomplete="off" placeholder="+254 712 345 678"></div>
+            <div class="field"><label for="g-mail">Guide's email</label><input id="g-mail" type="email" inputmode="email" autocomplete="off"></div>
+            <div class="field"><label for="g-ig">Guide's Instagram</label><input id="g-ig" inputmode="url" autocapitalize="none" autocomplete="off" placeholder="instagram.com/username"></div>
+          </div>
+          <label class="check"><input type="checkbox" id="g-share"> Introduce the guide and the client to each other</label>
+          <p class="hint" id="g-hint"></p>
+          <p class="hint"><a id="g-see" href="guide.html" target="_blank" rel="noopener">Open the guide's view of this trip</a> (first draft). The guide always sees the trip, the client's flight, food and preference answers, and the guide tasks below. Never a price or a payment. When the box above is ticked, the client sees the guide's contact details and the guide sees the client's phone number and email, at the same moment.</p>
+        </div>
+      </section>
+
+      <section id="guide-tasks">
+        <div class="sec-head"><h2>To-do list for the guide</h2><p class="lede">The guide has two lists. The first is this trip's bookings (see Bookings above): when the guide ticks one, your client sees it as confirmed. The second is this to-do list. It fills in by itself for every trip with a guide, and dates counted from the departure move when you change the departure date. Type your own date to fix one. Edit, remove or add tasks as you like; you see the guide's ticks here.</p></div>
+        <div class="card">
+          <div id="gt-rows"></div>
+          <div class="row" style="gap:12px;flex-wrap:wrap;margin-top:14px"><button class="btn ghost small" type="button" id="gt-add" data-icon="plus">Add a task</button><button class="btn ghost small" type="button" id="gt-usual">Add the usual tasks</button></div>
+        </div>
+      </section>
+
+      <section id="days">
+        <div class="sec-head"><h2>Itinerary days</h2></div>
+        <div class="card"><div id="day-list"></div><button class="btn ghost small" type="button" id="add-day" data-icon="plus" style="margin-top:16px">Add a day</button></div>
+      </section>
+
+      <section id="money">
+        <div class="sec-head"><h2>Price and payments</h2><p class="lede">A total price, a down payment, optional instalments, and a final balance. The final balance fills itself in.</p></div>
+        <div class="card">
+          <div class="form-grid three">
+            <div class="field"><label for="f-price">Total price (CHF)</label><input id="f-price" type="number" inputmode="numeric" min="0"></div>
+            <div class="field"><label for="f-finaldays">Full payment due, days before departure</label><input id="f-finaldays" type="number" inputmode="numeric" min="0"></div>
+            <div class="field"><label for="f-warndays">Signal starts, days before departure</label><input id="f-warndays" type="number" inputmode="numeric" min="0"></div>
+          </div>
+          <p class="hint" id="pay-rule" style="margin-top:0"></p>
+          <div id="pay-list"></div>
+          <button class="btn ghost small" type="button" id="add-pay" data-icon="plus" style="margin-top:16px">Add an instalment</button>
+          <p class="hint" id="pay-sum"></p>
+          <p class="hint">Ticking "Paid" never sends anything. Once the final balance is paid and saved, a "Send receipt" button appears on that row. You decide when the email goes to the client.</p>
+        </div>
+        <div class="two">
+          <div class="card"><h3>Included</h3><div class="lines" id="inc-lines"></div><button class="btn ghost small add-line" type="button" data-for="included" data-icon="plus">Add a line</button></div>
+          <div class="card"><h3>Not included</h3><div class="lines" id="exc-lines"></div><button class="btn ghost small add-line" type="button" data-for="excluded" data-icon="plus">Add a line</button></div>
+        </div>
+      </section>
+
+      <section id="bookings">
+        <div class="sec-head"><h2>Bookings</h2><p class="lede">One line per booking. Tick what is confirmed: the client sees it in their tracker and earns the milestone stamps.</p></div>
+        <div class="card"><div id="book-list"></div><button class="btn ghost small" type="button" id="add-book" data-icon="plus" style="margin-top:16px">Add a booking</button></div>
+      </section>
+
+      <section id="progress">
+        <div class="sec-head"><h2>Client checklist</h2><p class="lede">The "Before you travel" list. Give an item a deadline and the client sees an orange signal as it gets close and a red one once it is late. The first column shows what the client has ticked, live.</p></div>
+        <div class="card">
+          <div class="todo-head"><h3 id="cl-title">Before you travel</h3><span class="todo-count" id="cl-count"></span></div>
+          <div class="bar gold" role="progressbar" aria-label="Client checklist progress"><i id="cl-bar"></i></div>
+          <p class="hint" id="cl-note" style="margin-top:12px"></p>
+          <div id="cl-groups"></div>
+        </div>
+      </section>
+
+      <section id="updates">
+        <div class="sec-head"><h2>Updates for the client</h2><p class="lede">When you save a change to the itinerary, a payment, a booking, the guide, the price or the checklist, a dated line is added here by itself. The client reads them under "View last updates", newest first. Add a line of your own, or remove one you do not want them to see.</p></div>
+        <div class="card">
+          <div class="field"><label for="u-new">Add an update</label><div class="wa-row"><input id="u-new" autocomplete="off" placeholder="For example: Your lodge in Akagera is confirmed"><button class="btn small" type="button" id="u-add">Add</button></div></div>
+          <ol class="upd-list upd-admin" id="u-list"></ol>
+        </div>
+      </section>
+
+      <section id="guide-updates">
+        <div class="sec-head"><h2>Updates for the guide</h2><p class="lede">The same idea, for the tour guide: when you save a change to the itinerary, the departure date, the number of travellers, a confirmed booking or the guide tasks, a dated line is added by itself. The guide reads them under "Last updates" in the guide portal. Nothing about the price or payments is ever added here. Add a line of your own if you wish.</p></div>
+        <div class="card">
+          <div class="field"><label for="gu-new">Add an update</label><div class="wa-row"><input id="gu-new" autocomplete="off" placeholder="For example: The client prefers a quiet lodge room"><button class="btn small" type="button" id="gu-add">Add</button></div></div>
+          <ol class="upd-list upd-admin" id="gu-list"></ol>
+        </div>
+      </section>
+
+      <section id="translations">
+        <div class="sec-head"><h2>Translations</h2><p class="lede">The text of this trip in French and Spanish. English is on the left, your translation on the right. Edit any line. Where a box is empty, the client sees the English. The portal's own buttons and headings are already translated.</p></div>
+        <div class="card">
+          <p class="hint" id="tr-none" style="margin-top:0" hidden>No language ticked for this trip yet. Tick French or Spanish under "Languages and invite" below, then translate it here.</p>
+          <div id="tr-body">
+          <div class="tr-bar">
+            <div class="tr-tabs" role="group" aria-label="Translation language">
+              <button type="button" data-tr="fr" aria-pressed="true">French</button>
+              <button type="button" data-tr="es" aria-pressed="false">Spanish</button>
+            </div>
+            <span class="row"><button class="btn green small" type="button" id="tr-auto" data-icon="globe">Translate empty lines</button><button class="btn ghost small" type="button" id="tr-clear">Clear this language</button></span>
+          </div>
+          <p class="hint" id="tr-auto-note" style="margin-top:12px"></p>
+          <p class="hint" id="tr-note" style="margin-top:12px"></p>
+          <p class="hint">The Translate button only fills boxes that are empty, so your own edits are never overwritten. If you add, remove or reorder days or lines in English, check this list again: translations follow the line number. Remember to save at the bottom.</p>
+          <div id="tr-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="output">
+        <div class="sec-head"><h2>Languages and invite</h2></div>
+        <div class="two" style="margin-top:0">
+          <div class="card">
+            <h3>Output languages</h3>
+            <p class="hint" style="margin-top:6px">English is always included. Tick the languages this client should be able to read the trip in. The client sees a language button only for the languages ticked here. French and Spanish work today; the others need their wording added to the portal first.</p>
+            <div id="lang-list" class="lang-list"></div>
+            <p class="hint">Write, edit or auto-translate the text of each ticked language in the Translations section above.</p>
+          </div>
+          <div class="card">
+            <h3>Invite the client</h3>
+            <p class="hint" style="margin-top:6px">Nothing to set up. Once this trip is saved with the client's email address, they open the portal, enter that address and receive a one-time code. Nobody can sign in with an email address that has no trip.</p>
+            <button class="btn small" type="button" id="invite" data-icon="send" style="margin-top:12px">Copy portal link</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="savebar">
+        <span id="dirty" class="todo-count">No unsaved changes</span>
+        <span class="row"><button class="btn ghost small" type="button" id="close">Close editor</button><button class="btn ghost small" type="button" id="delete">Delete trip</button><a class="btn ghost small" id="see" href="trip.html" data-icon="eye">See as client</a><button class="btn green small" type="button" id="save" data-icon="check">Save changes</button></span>
+      </div>
+
+      </div>
+    </div>
+  </main>
+
+
+  <dialog id="rc" class="dlg rc-dlg" aria-labelledby="rc-h">
+    <form id="rc-form" method="dialog">
+      <h3 id="rc-h">Send the final payment receipt?</h3>
+      <p class="hint" style="margin-top:4px">This is exactly what the client will receive.</p>
+      <dl class="rc-meta"><dt>To</dt><dd id="rc-to"></dd><dt>Copy to</dt><dd>reservations@kabanisafaris.com</dd><dt>Language</dt><dd id="rc-lang"></dd><dt>Subject</dt><dd id="rc-subj"></dd></dl>
+      <iframe class="rc-frame" id="rc-frame" title="Email preview" sandbox="" referrerpolicy="no-referrer"></iframe>
+      <p class="hint">An email cannot be recalled once it is sent.</p>
+      <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost small" type="button" id="rc-cancel">Cancel</button><button class="btn green small" type="submit" id="rc-send">Send email</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="pw" class="dlg" aria-labelledby="pw-h">
+    <form id="pw-form" autocomplete="on">
+      <h3 id="pw-h">Admin password</h3>
+      <p class="hint" style="margin-top:4px">With a password you can sign in at <b>admin-login.html</b> without waiting for an email code. Clients keep using the email code. Use a long, unique password from your password manager.</p>
+      <input type="email" name="username" autocomplete="username" value="" hidden>
+      <div class="field"><label for="pw-new">New password (at least 12 characters)</label><input id="pw-new" type="password" autocomplete="new-password" minlength="12" required></div>
+      <div class="field"><label for="pw-new2">Type it again</label><input id="pw-new2" type="password" autocomplete="new-password" minlength="12" required></div>
+      <p class="msg" id="pw-msg" role="status" aria-live="polite"></p>
+      <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost small" type="button" id="pw-cancel">Cancel</button><button class="btn green small" type="submit" id="pw-save">Save password</button></div>
+    </form>
+  </dialog>
+
+  <script src="vendor/supabase.js?v=1798367359"></script>
+  <script src="config.js?v=20261117a"></script>
+  <script src="i18n.js?v=20261224i"></script>
+  <script src="portal.js?v=20261224i"></script>
+  <script src="finance.js?v=20261209a"></script>
+  <script>
+  portalStart('admin').then(function () { return financeLoad(); }).then(function () {
+    bindSignOut();
+    var $ = function (id) { return document.getElementById(id); };
+    $('who').textContent = DB.email;
+    var trip = newTrip({ clientName: '', email: '', title: '' }), editorOpen = false, dirty = false, lastCl = '', savedPaid = [], receipts = {}, sending = false, isNew = false;
+    var longDate = { day: 'numeric', month: 'long', year: 'numeric' }, shortDate = { day: 'numeric', month: 'short', year: 'numeric' };
+    function mark() { dirty = true; $('dirty').textContent = 'Unsaved changes'; renderTable(); onScroll(); }
+    function clean(a) { return a.map(function (s) { return String(s).trim(); }).filter(Boolean); }
+    function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+
+    /* ---------- trips list with filters ---------- */
+    function allRows() {
+      return tripIds().map(function (id) {
+        var t = (editorOpen && id === trip.id) ? trip : loadTripById(id), todo = loadTodoById(id);
+        var rd = readiness(t, todo); return { id: id, t: t, rd: rd, r: rd.total, al: alerts(t, todo), du: t.start ? daysUntil(t.start) : 9999 };
+      }).sort(function (a, b) { var pa = a.du < 0, pb = b.du < 0; return pa !== pb ? (pa ? 1 : -1) : (pa ? b.du - a.du : a.du - b.du); });
+    }
+    function passes(x) {
+      var qc = $('q-client').value.trim().toLowerCase(), qt = $('q-trip').value.trim().toLowerCase(), dep = $('q-dep').value, rd = $('q-ready').value;
+      if (qc && (x.t.clientName + ' ' + (x.t.code || '')).toLowerCase().indexOf(qc) < 0) return false;
+      if (qt && x.t.title.toLowerCase().indexOf(qt) < 0) return false;
+      if (dep === 'past' && x.du >= 0) return false;
+      if (dep !== 'any' && dep !== 'past' && (x.du < 0 || x.du > +dep)) return false;
+      if (rd === 'attn' && !x.al.length) return false;
+      if (rd === 'lt50' && x.r >= 50) return false;
+      if (rd === 'mid' && (x.r < 50 || x.r >= 100)) return false;
+      if (rd === 'full' && x.r < 100) return false;
+      return true;
+    }
+    function renderTable() {
+      var rows = allRows(), shown = rows.filter(passes);
+      $('trip-rows').innerHTML = shown.length ? shown.map(function (x) {
+        var t = x.t, open = editorOpen && x.id === trip.id;
+        var late = x.al.filter(function (a) { return a.s.level === 'late'; }).length, soon = x.al.length - late;
+        var when = x.du < 0 ? 'Departed' : x.du === 0 ? 'Today' : 'In ' + plural(x.du, 'day');
+        return '<tr' + (open ? ' class="is-open"' : '') + '><td><b style="font-weight:500">' + esc(t.clientName) + '</b>' + (t.code ? '<small class="sub code">' + esc(t.code) + '</small>' + (guideCode(t) ? '<small class="sub code">' + esc(guideCode(t)) + '</small>' : '') : '') + '</td><td>' + esc(t.title) + '</td>' +
+          '<td>' + (t.start ? fmt(parseISO(t.start), shortDate) : 'No date') + '<small class="sub">' + when + '</small></td>' +
+          '<td><div class="rd"><b class="rd-total" title="Overall readiness">' + x.r + '%</b>' + topicBars(x.rd, false) + '</div></td>' +
+          '<td class="dl">' + ((late || soon) ? '<div class="dl-chips">' + (late ? '<span class="chip late"><i class="dot"></i>' + late + ' late</span>' : '') + (soon ? '<span class="chip soon"><i class="dot"></i>' + soon + ' soon</span>' : '') + '</div>' : '') + '</td>' +
+          '<td><span class="row"><button type="button" class="btn small' + (open ? ' green' : ' ghost') + '" data-edit="' + x.id + '" aria-expanded="' + open + '">' + (open ? 'Close' : 'Edit') + '</button><a class="btn small ghost" href="payments.html?trip=' + x.id + '&tab=out">Payments</a><a class="btn small ghost" href="trip.html?trip=' + x.id + '">View as client</a>' + (t.guide && t.guide.guideId ? '<a class="btn small ghost" href="guide.html?guide=' + encodeURIComponent(t.guide.guideId) + '&trip=' + x.id + '">View as guide</a>' : '') + '</span></td></tr>';
+      }).join('') : '<tr><td colspan="6" class="empty">No trips match these filters.</td></tr>';
+      $('f-count').textContent = shown.length === rows.length ? plural(rows.length, 'trip') : shown.length + ' of ' + plural(rows.length, 'trip');
+    }
+    ['q-client', 'q-trip'].forEach(function (id) { $(id).addEventListener('input', renderTable); });
+    ['q-dep', 'q-ready'].forEach(function (id) { $(id).addEventListener('change', renderTable); });
+    $('f-clear').addEventListener('click', function () { $('q-client').value = ''; $('q-trip').value = ''; $('q-dep').value = 'any'; $('q-ready').value = 'any'; renderTable(); });
+    $('trip-rows').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-edit]'); if (!b) return;
+      var id = b.getAttribute('data-edit');
+      if (editorOpen && id === trip.id) closeEditor(); else openTrip(id);
+    });
+
+    /* ---------- open and close the editor ---------- */
+    function setNav() {
+      $('trip-menu').hidden = !editorOpen; if (!editorOpen) tripMenu(false);
+      onScroll();
+    }
+    /* the trip's sections live in one dropdown, so the side menu never needs to scroll */
+    function tripMenu(open) { $('trip-menu-list').hidden = !open; $('trip-menu-btn').setAttribute('aria-expanded', open ? 'true' : 'false'); }
+    /* All trips (and the logo) take you back to the plain list: the open trip closes and the trip menu goes away */
+    [].forEach.call(document.querySelectorAll('.sidebar-logo, #nav > a[href="#trips"]'), function (a) {
+      a.addEventListener('click', function (e) { e.preventDefault(); if (editorOpen) closeEditor(); else $('trips').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    });
+    $('trip-menu-btn').addEventListener('click', function () { tripMenu($('trip-menu-list').hidden); });
+    $('trip-menu-list').addEventListener('click', function (e) { if (e.target.closest('a')) tripMenu(false); });
+    document.addEventListener('click', function (e) { if (!$('trip-menu-list').hidden && !$('trip-menu').contains(e.target)) tripMenu(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('trip-menu-list').hidden) { tripMenu(false); $('trip-menu-btn').focus(); } });
+    function editingText() {
+      $('editing').textContent = isNew
+        ? 'You are creating a new trip. Add the client name, the sign-in email and the trip title, then press Save changes. You can change everything afterwards.'
+        : 'You are editing ' + trip.clientName + ', ' + trip.title + '.' + (trip.start && trip.days.length ? ' The client can see this trip until ' + fmt(addDays(trip.start, trip.days.length - 1 + 90), longDate) + ' (3 months after the trip ends).' : '');
+    }
+    function startNewTrip() {
+      if (editorOpen && dirty && !confirm('You have unsaved changes on this trip. Discard them?')) return;
+      trip = newTrip({ clientName: '', email: '', title: '' }); isNew = true; dirty = false; lastCl = ''; receipts = {}; savedPaid = []; baseline = null;
+      editorOpen = true; $('editor').hidden = false;
+      fillFields(); renderLangs(); renderDays(); renderPay(); renderLines(); renderBook(); renderChecklist(); renderTranslations(); renderLive();
+      $('dirty').textContent = 'New trip, not saved yet'; $('see').style.display = 'none'; editingText();
+      setNav(); renderTable(); autosizeAll(); requestAnimationFrame(autosizeAll);
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      $('client').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(function () { $('f-client').focus({ preventScroll: true }); }, 400);
+    }
+    function openTrip(id) {
+      if (editorOpen && dirty && !confirm('You have unsaved changes on this trip. Discard them?')) return;
+      trip = loadTripById(id); dirty = false; lastCl = ''; baseline = clone(trip);
+      editorOpen = true; $('editor').hidden = false;
+      fillFields(); renderLangs(); renderDays(); renderPay(); renderLines(); renderBook(); renderChecklist(); renderTranslations(); renderLive();
+      $('dirty').textContent = 'No unsaved changes';
+      isNew = false; $('see').style.display = ''; $('see').href = 'trip.html?trip=' + id; editingText();
+      savedPaid = trip.payments.filter(function (p) { return p.paid; }).map(function (p) { return p.id; });
+      loadReceipts(id);
+      setNav(); renderTable(); autosizeAll(); requestAnimationFrame(autosizeAll);
+      try { history.replaceState(null, '', '?trip=' + id); } catch (e) {}
+      $('client').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function closeEditor() {
+      if (dirty && !confirm('You have unsaved changes on this trip. Close without saving?')) return;
+      dirty = false; isNew = false; editorOpen = false; $('editor').hidden = true;
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      setNav(); renderTable(); $('trips').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    $('back').addEventListener('click', closeEditor);
+    $('close').addEventListener('click', closeEditor);
+
+    /* ---------- client and trip fields ---------- */
+    var map = { 'f-client': 'clientName', 'f-first': 'firstName', 'f-email': 'email', 'f-title': 'title', 'f-start': 'start', 'f-sub': 'subtitle' };
+    /* pick a guide from the Database: copies name, base, languages, WhatsApp and email into this trip (the client page cannot read the Database) */
+    function dbGuides() { return Object.keys(FIN.guides || {}).map(function (k) { return FIN.guides[k]; }).sort(function (a, b) { return String(gName(a)).localeCompare(String(gName(b))); }); }
+    function gName(r) { return [r.first, r.last].filter(Boolean).join(' ') || r.name || ''; }
+    function gWhats(r) { var c = r.contact || {}; return c.whatsapp ? ((c.cc ? c.cc + ' ' : '') + c.whatsapp) : ''; }
+    function renderPick() {
+      var q = String($('g-q').value || '').toLowerCase(), cur = (trip.guide || {}).guideId, list = dbGuides();
+      $('g-pick-h').textContent = list.length ? '' : (FIN.error || 'No guides in the Database yet. Add one on the Database page, or type the details below.');
+      $('g-list').innerHTML = list.filter(function (r) { return !q || (gName(r) + ' ' + (r.base || '') + ' ' + (r.company || '')).toLowerCase().indexOf(q) >= 0; }).map(function (r) {
+        return '<button type="button" class="dial-o' + (r.id === cur ? ' on' : '') + '" role="option" aria-selected="' + (r.id === cur) + '" data-gid="' + esc(r.id) + '"><span>' + esc(gName(r)) + (r.company ? ' <small>' + esc(r.company) + '</small>' : '') + '</span><b>' + esc(r.base || '') + '</b></button>';
+      }).join('') || '<p class="dial-none">No guide matches.</p>';
+    }
+    function closePick() { $('g-pick').setAttribute('aria-expanded', 'false'); $('g-pop').hidden = true; }
+    $('g-pick').addEventListener('click', function () {
+      var open = this.getAttribute('aria-expanded') === 'true';
+      if (open) { closePick(); return; }
+      $('g-q').value = ''; renderPick(); this.setAttribute('aria-expanded', 'true'); $('g-pop').hidden = false; $('g-q').focus();
+    });
+    $('g-q').addEventListener('input', renderPick);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('g-pop').hidden) { closePick(); $('g-pick').focus(); } });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.gpick')) closePick(); });
+    $('g-list').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-gid]'); if (!b) return;
+      var r = FIN.guides[b.getAttribute('data-gid')]; if (!r) return;
+      trip.guide = trip.guide || {};
+      var g = trip.guide, c = r.contact || {};
+      g.guideId = r.id; g.name = gName(r); g.base = r.base || ''; g.languages = (r.languages || []).slice(); g.whatsapp = gWhats(r); g.email = c.email || ''; g.instagram = c.instagram || '';
+      fillGuide(); renderGT(); paintCodes(); closePick(); $('g-pick').focus(); mark(); toast('Guide details filled in from the Database.');
+    });
+    function fillGuide() {
+      var g = trip.guide || {}, db = g.guideId && FIN.guides && FIN.guides[g.guideId];
+      /* details added to the Database after the guide was picked flow into the trip (empty fields only, nothing typed here is overwritten) */
+      if (db) {
+        var c = db.contact || {}, got = [];
+        if (!g.email && c.email) { g.email = c.email; got.push('email'); }
+        if (!g.whatsapp && gWhats(db)) { g.whatsapp = gWhats(db); got.push('WhatsApp'); }
+        if (!g.instagram && c.instagram) { g.instagram = c.instagram; got.push('Instagram'); }
+        if (got.length) { trip.guide = g; setTimeout(mark, 0); toast('Guide\'s ' + got.join(' and ') + ' added from the Database. Press Save changes.'); }
+      }
+      $('g-pick-t').textContent = db ? gName(db) : 'Choose a guide';
+      $('g-name').value = g.name || ''; $('g-base').value = g.base || ''; $('g-wa').value = g.whatsapp || ''; $('g-mail').value = g.email || ''; $('g-ig').value = g.instagram || ''; $('g-share').checked = !!g.share; guideHint();
+    }
+    function guideHint() {
+      var g = trip.guide || {}, has = g.whatsapp || g.email || g.instagram;
+      $('g-hint').textContent = g.share ? (has ? 'The client can see these contact details and the notice "You can now contact your tour guide".' : 'Ticked, but nothing is shown until you add a WhatsApp number, an email or an Instagram.') : 'The client does not see the guide\'s contact details yet.';
+    }
+    [['g-name', 'name'], ['g-base', 'base'], ['g-wa', 'whatsapp'], ['g-mail', 'email'], ['g-ig', 'instagram']].forEach(function (p) {
+      $(p[0]).addEventListener('input', function () { trip.guide = trip.guide || {}; trip.guide[p[1]] = this.value; guideHint(); mark(); });
+    });
+    $('g-share').addEventListener('change', function () { trip.guide = trip.guide || {}; trip.guide.share = this.checked; guideHint(); mark(); });
+    /* ---------- updates log: what the client sees under "View last updates" ---------- */
+    var baseline = null;
+    function dFmt(iso) { return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); }
+    function describeChanges(a, b) {
+      var out = [], ad = a.days || [], bd = b.days || [];
+      bd.forEach(function (d, i) {
+        var o = ad[i];
+        if (!o) out.push('Day ' + (i + 1) + ' was added' + (d.title || d.place ? ': ' + (d.title || d.place) : '') + '.');
+        else if (['title', 'place', 'desc', 'stay', 'meals'].some(function (k) { return (o[k] || '') !== (d[k] || ''); })) out.push('Day ' + (i + 1) + (d.place ? ' (' + d.place + ')' : '') + ' was updated.');
+      });
+      if (ad.length > bd.length) out.push('A day was removed from the itinerary.');
+      if ((a.start || '') !== (b.start || '') && b.start) out.push('Your departure date is now ' + dFmt(b.start + 'T12:00:00') + '.');
+      (b.payments || []).forEach(function (p) { var o = (a.payments || []).filter(function (x) { return x.id === p.id; })[0]; if (p.paid && !(o && o.paid)) out.push('Payment received: ' + (p.note || 'payment') + '.'); });
+      (b.bookings || []).forEach(function (x) { var o = (a.bookings || []).filter(function (y) { return y.name === x.name; })[0]; if (x.status === 'confirmed' && !(o && o.status === 'confirmed')) out.push('Confirmed: ' + x.name + '.'); });
+      var ga = a.guide || {}, gb = b.guide || {};
+      if (gb.share && (gb.whatsapp || gb.email || gb.instagram) && (!ga.share || ga.whatsapp !== gb.whatsapp || ga.email !== gb.email || ga.instagram !== gb.instagram)) out.push('You can now contact your tour guide.');
+      else if (gb.name && (ga.name || '') !== gb.name) out.push('Your guide is now ' + gb.name + '.');
+      if (+a.price !== +b.price) out.push('The price of your trip was updated.');
+      if (JSON.stringify([a.included, a.excluded]) !== JSON.stringify([b.included, b.excluded])) out.push('What is included in your trip was updated.');
+      var items = function (t) { var m = {}; (t.checklist || []).forEach(function (g) { (g.items || []).forEach(function (i) { if (!i.dynamic) m[i.id] = i.title; }); }); return m; }, ia = items(a), ib = items(b);
+      Object.keys(ib).forEach(function (id) { if (!(id in ia) && ib[id]) out.push('New item in your checklist: ' + ib[id] + '.'); });
+      return out;
+    }
+    /* what the guide sees under "Last updates": never prices or payments */
+    function describeGuideChanges(a, b) {
+      var out = [], ad = a.days || [], bd = b.days || [];
+      bd.forEach(function (d, i) {
+        var o = ad[i];
+        if (!o) out.push('Day ' + (i + 1) + ' was added' + (d.title || d.place ? ': ' + (d.title || d.place) : '') + '.');
+        else if (['title', 'place', 'desc', 'stay', 'meals'].some(function (k) { return (o[k] || '') !== (d[k] || ''); })) out.push('Day ' + (i + 1) + (d.place ? ' (' + d.place + ')' : '') + ' was updated.');
+      });
+      if (ad.length > bd.length) out.push('A day was removed from the itinerary.');
+      if ((a.start || '') !== (b.start || '') && b.start) out.push('The departure date is now ' + dFmt(b.start + 'T12:00:00') + '.');
+      if ((+a.travellers || 1) !== (+b.travellers || 1)) out.push('The number of travellers is now ' + (+b.travellers || 1) + '.');
+      (b.bookings || []).forEach(function (x) { var o = (a.bookings || []).filter(function (y) { return y.name === x.name; })[0]; if (x.status === 'confirmed' && !(o && o.status === 'confirmed')) out.push('Confirmed: ' + x.name + '.'); });
+      var ga = a.guide || {}, gb = b.guide || {};
+      if (gb.share && !ga.share) out.push('You and the client can now contact each other. Their phone number and email are in "Client contact".');
+      var ta = {}; guideTasksOf(a).forEach(function (k) { ta[k.id] = k; });
+      guideTasksOf(b).forEach(function (k) { var o = ta[k.id]; if (!o) out.push('New task: ' + k.title + '.'); else if (o.rel ? false : (o.due || '') !== (k.due || '') && k.due) out.push('New due date for "' + k.title + '": ' + dFmt(k.due + 'T12:00:00') + '.'); });
+      if (JSON.stringify([a.included, a.excluded]) !== JSON.stringify([b.included, b.excluded])) out.push('What is included in the trip was updated.');
+      return out;
+    }
+    function addUpdate(list, text) {
+      var day = new Date().toISOString().slice(0, 10);
+      if (list.some(function (u) { return u.text === text && String(u.date).slice(0, 10) === day; })) return list;
+      return [{ id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), date: new Date().toISOString(), text: text }].concat(list);
+    }
+    function renderUpdates() {
+      var ups = (trip.updates || []).slice().sort(function (x, y) { return String(y.date).localeCompare(String(x.date)); });
+      $('u-list').innerHTML = ups.length ? ups.map(function (u) { return '<li data-uid="' + esc(u.id) + '"><span class="upd-date">' + esc(dFmt(u.date)) + '</span><span class="upd-text">' + esc(u.text) + '</span><button type="button" class="btn ghost small" data-urm aria-label="Remove this update">Remove</button></li>'; }).join('') : '<li class="upd-none">No updates yet. They appear here as you save changes.</li>';
+    }
+    $('u-add').addEventListener('click', function () {
+      var v = String($('u-new').value || '').trim(); if (!v) { $('u-new').focus(); return; }
+      trip.updates = addUpdate(trip.updates || [], v); $('u-new').value = ''; renderUpdates(); mark();
+    });
+    $('u-new').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('u-add').click(); } });
+    $('u-list').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-urm]'); if (!b) return;
+      var id = b.closest('li').getAttribute('data-uid'); trip.updates = (trip.updates || []).filter(function (u) { return u.id !== id; }); renderUpdates(); mark();
+    });
+    function renderGU() {
+      var ups = (trip.guideUpdates || []).slice().sort(function (x, y) { return String(y.date).localeCompare(String(x.date)); });
+      $('gu-list').innerHTML = ups.length ? ups.map(function (u) { return '<li data-uid="' + esc(u.id) + '"><span class="upd-date">' + esc(dFmt(u.date)) + '</span><span class="upd-text">' + esc(u.text) + '</span><button type="button" class="btn ghost small" data-urm aria-label="Remove this update">Remove</button></li>'; }).join('') : '<li class="upd-empty">Nothing yet.</li>';
+    }
+    $('gu-add').addEventListener('click', function () {
+      var v = String($('gu-new').value || '').trim(); if (!v) { $('gu-new').focus(); return; }
+      trip.guideUpdates = addUpdate(trip.guideUpdates || [], v); $('gu-new').value = ''; renderGU(); mark();
+    });
+    $('gu-new').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('gu-add').click(); } });
+    $('gu-list').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-urm]'); if (!b) return;
+      var id = b.closest('li').getAttribute('data-uid'); trip.guideUpdates = (trip.guideUpdates || []).filter(function (u) { return u.id !== id; }); renderGU(); mark();
+    });
+    /* ---------- tasks for the guide ---------- */
+    function renderGT() {
+      if (!Array.isArray(trip.guideTasks) && guideTasksOf(trip).length) trip.guideTasks = clone(GUIDE_TASKS_DEFAULT);
+      var done = (DB.todos[trip.id] || {}).__gt || {}, rows = trip.guideTasks || [];
+      $('gt-rows').innerHTML = rows.length ? rows.map(function (k, i) {
+        return '<div class="gt-row" data-i="' + i + '"><textarea data-gk="title" rows="2" aria-label="Task ' + (i + 1) + '">' + esc(k.title) + '</textarea><div class="gt-due"><input data-gk="due" type="date" aria-label="Due date for task ' + (i + 1) + '" value="' + esc(taskDue(trip, k)) + '">' + (k.rel ? '<small>' + esc(taskWhen(k)) + '</small>' : '<small>Fixed date</small>') + '</div><span class="chip gt-state' + (done[k.id] ? ' ok' : '') + '">' + (done[k.id] ? 'Done' : 'Open') + '</span><button type="button" class="btn ghost small" data-grm aria-label="Remove task ' + (i + 1) + '">Remove</button></div>';
+      }).join('') : '<p class="hint" style="margin:0">No tasks yet. Add your own, or start from the usual list.</p>';
+      if (rows.length) $('gt-rows').insertAdjacentHTML('afterbegin', '<div class="gt-head" aria-hidden="true"><span>Task</span><span>Due</span><span>Status</span><span></span></div>');
+    }
+    function newTask(title) { return { id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: title || '', due: '' }; }
+    $('gt-add').addEventListener('click', function () { trip.guideTasks = (trip.guideTasks || []).concat([newTask('')]); renderGT(); mark(); var r = $('gt-rows').querySelectorAll('[data-gk=title]'); if (r.length) r[r.length - 1].focus(); });
+    $('gt-usual').addEventListener('click', function () {
+      var have = (trip.guideTasks || []).map(function (k) { return k.id; });
+      trip.guideTasks = (trip.guideTasks || []).concat(clone(GUIDE_TASKS_DEFAULT).filter(function (x) { return have.indexOf(x.id) < 0; })); renderGT(); mark();
+    });
+    $('gt-rows').addEventListener('input', function (e) { var r = e.target.closest('.gt-row'); if (!r || !e.target.dataset.gk) return; var k = trip.guideTasks[+r.dataset.i]; k[e.target.dataset.gk] = e.target.value; if (e.target.dataset.gk === 'due') delete k.rel; mark(); });
+    $('gt-rows').addEventListener('click', function (e) { var b = e.target.closest('[data-grm]'); if (!b) return; trip.guideTasks.splice(+b.closest('.gt-row').dataset.i, 1); renderGT(); mark(); });
+    function fillFields() {
+      fillGuide(); renderUpdates(); renderGU(); renderGT();
+      $('g-see').href = 'guide.html?trip=' + encodeURIComponent(trip.id || '') + (trip.guide && trip.guide.guideId ? '&guide=' + encodeURIComponent(trip.guide.guideId) : '');
+      Object.keys(map).forEach(function (id) { $(id).value = trip[map[id]] || ''; });
+      if (!Array.isArray(trip.countryList)) trip.countryList = guessCountries(trip);
+      $('f-code').value = trip.code || ''; paintCountry(); paintCodes(); setCountryBtn(false);
+      $('f-phone-wrap').innerHTML = phoneFieldHtml('f-phone', trip.phone || ''); $('f-phone').addEventListener('input', setPhone); $('f-phone-cc').addEventListener('input', setPhone); $('f-trav').value = trip.travellers || 1; paintTrav(); $('f-price').value = trip.price;
+      $('f-finaldays').value = finalDays(trip); $('f-warndays').value = finalWarn(trip);
+    }
+    Object.keys(map).forEach(function (id) {
+      $(id).addEventListener('input', function () {
+        trip[map[id]] = this.value;
+        if (id === 'f-start') { syncFinal(); ruleHints(); renderLive(); renderGT(); }
+        mark();
+      });
+    });
+    var CODE_HINT = 'The number never changes, even if you move the departure.';
+    function paintCodes() {
+      var h = $('f-code-h'), gc = guideCode(trip), clash = trip.code && codeTaken(trip.code, trip.id);
+      h.textContent = clash ? 'Another trip already has this number. Choose a different code.' : CODE_HINT + (gc ? ' Your guide sees it as ' + gc + '.' : ''); h.style.color = clash ? 'var(--alert-dark)' : '';
+    }
+    function paintCountry() {
+      var l = trip.countryList || [];
+      $('f-country-t').textContent = !l.length ? 'Choose' : l.length <= 2 ? l.join(', ') : l.length + ' selected';
+      $('f-country-pop').innerHTML = COUNTRIES.map(function (c) { return '<label class="ms-o"><input type="checkbox" data-country value="' + c[0] + '"' + (l.indexOf(c[0]) >= 0 ? ' checked' : '') + '><span class="ms-sq" aria-hidden="true"></span><span class="ms-t">' + c[0] + '<small>' + c[1] + '</small></span></label>'; }).join('');
+    }
+    function setCountryBtn(open) { $('f-country-btn').setAttribute('aria-expanded', String(open)); $('f-country-pop').hidden = !open; }
+    $('f-country-btn').addEventListener('click', function (e) { e.stopPropagation(); setCountryBtn($('f-country-pop').hidden); });
+    $('f-country-pop').addEventListener('click', function (e) { e.stopPropagation(); });
+    document.addEventListener('click', function () { setCountryBtn(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('f-country-pop').hidden) { setCountryBtn(false); $('f-country-btn').focus(); } });
+    $('f-country-pop').addEventListener('change', function () {
+      trip.countryList = [].map.call($('f-country-pop').querySelectorAll('[data-country]:checked'), function (c) { return c.value; });
+      if (trip.code && !trip.codeManual) { trip.code = makeCode(trip); $('f-code').value = trip.code; }
+      paintCountry(); paintCodes(); mark();
+    });
+    $('f-code').addEventListener('input', function () {
+      trip.code = normCode(this.value); trip.codeManual = true; paintCodes(); mark();
+    });
+    $('f-code').addEventListener('blur', function () { this.value = trip.code || ''; });
+    function setPhone() { trip.phone = phoneJoin($('f-phone-cc').value, $('f-phone').value); mark(); }
+    function paintTrav() {
+      var n = Math.max(1, Math.min(30, Math.floor(+$('f-trav').value) || 1));
+      $('f-trav-n').textContent = n;
+      $('f-trav-minus').disabled = n <= 1; $('f-trav-plus').disabled = n >= 30;
+    }
+    $('f-trav').addEventListener('input', function () { var n = Math.floor(+this.value); trip.travellers = n >= 1 ? Math.min(n, 30) : 1; paintTrav(); mark(); });
+    [['f-trav-minus', -1], ['f-trav-plus', 1]].forEach(function (p) {
+      $(p[0]).addEventListener('click', function () { var n = Math.max(1, Math.min(30, (Math.floor(+$('f-trav').value) || 1) + p[1])); $('f-trav').value = n; $('f-trav').dispatchEvent(new Event('input')); });
+    });
+    $('f-price').addEventListener('input', function () { trip.price = +this.value || 0; syncFinal(); renderLive(); mark(); });
+    $('f-finaldays').addEventListener('input', function () { trip.finalDueDays = this.value === '' ? 14 : +this.value; syncFinal(); renderLive(); mark(); });
+    $('f-warndays').addEventListener('input', function () { trip.finalWarnDays = this.value === '' ? 20 : +this.value; syncFinal(); renderLive(); mark(); });
+
+    /* ---------- days ---------- */
+    function renderDays() {
+      $('day-list').innerHTML = trip.days.map(function (d, i) {
+        return '<div class="day-edit" data-i="' + i + '"><div class="day-edit-head"><b>Day ' + (i + 1) + '</b><button type="button" class="btn ghost small rm-day" aria-label="Remove day ' + (i + 1) + '">Remove</button></div>' +
+          '<div class="form-grid"><div class="field"><label>Title</label><input data-k="title" value="' + esc(d.title) + '"></div><div class="field"><label>Place</label><input data-k="place" value="' + esc(d.place) + '"></div></div>' +
+          '<div class="field"><label>Description</label><textarea data-k="desc" rows="4">' + esc(d.desc) + '</textarea></div>' +
+          '<div class="form-grid"><div class="field"><label>Where you stay</label><input data-k="stay" value="' + esc(d.stay) + '"></div><div class="field"><label>Meals (B / L / D)</label><input data-k="meals" value="' + esc(d.meals) + '"></div></div></div>';
+      }).join('');
+    }
+    $('day-list').addEventListener('input', function (e) {
+      var row = e.target.closest('.day-edit'); if (!row || !e.target.dataset.k) return;
+      trip.days[+row.dataset.i][e.target.dataset.k] = e.target.value; mark();
+    });
+    $('day-list').addEventListener('click', function (e) {
+      var b = e.target.closest('.rm-day'); if (!b) return;
+      if (trip.days.length < 2) { toast('A trip needs at least one day.'); return; }
+      trip.days.splice(+b.closest('.day-edit').dataset.i, 1); renderDays(); mark();
+    });
+    $('add-day').addEventListener('click', function () {
+      trip.days.push({ place: '', title: 'New day', desc: '', stay: '', meals: 'B / L / D' }); renderDays(); mark();
+      var last = $('day-list').lastElementChild; if (last) last.querySelector('input').focus();
+    });
+
+    /* ---------- payments: down payment, instalments, automatic final balance ---------- */
+    function dueText() { return trip.start ? fmt(addDays(trip.start, -finalDays(trip)), longDate) : 'the departure date once it is set'; }
+    function syncFinal() {
+      applyRules(trip);
+      var last = trip.payments[trip.payments.length - 1];
+      var a = $('pay-list').querySelector('[data-final-amount]'), d = $('pay-list').querySelector('[data-final-date]');
+      if (a) a.value = last.amount;
+      if (d) d.value = trip.start ? fmt(parseISO(last.date), shortDate) : 'Set the departure date first';
+      $('pay-rule').textContent = trip.start
+        ? 'The final balance is due ' + plural(finalDays(trip), 'day') + ' before departure, on ' + dueText() + '. The client sees an orange signal from ' + fmt(addDays(trip.start, -finalWarn(trip)), longDate) + ' and a red one after the due date if it is still unpaid.'
+        : 'Set the departure date to calculate the final payment date.';
+      paySum();
+    }
+    function paySum() {
+      var others = trip.payments.slice(0, -1).reduce(function (s, p) { return s + (+p.amount || 0); }, 0), last = trip.payments[trip.payments.length - 1];
+      $('pay-sum').textContent = others > trip.price
+        ? 'The down payment and instalments add up to ' + chf(others) + ', which is ' + chf(others - trip.price) + ' more than the total price of ' + chf(trip.price) + '.'
+        : 'Down payment and instalments: ' + chf(others) + '. Final balance: ' + chf(last.amount) + '. Total: ' + chf(trip.price) + '.';
+    }
+    function payRow(p, i, n) {
+      var first = i === 0, last = i === n - 1, role = last ? 'Final balance' : first ? 'Down payment' : 'Instalment ' + i, x = 'pay' + i;
+      var rm = (!first && !last) ? '<button type="button" class="btn ghost small rm-pay" aria-label="Remove ' + role + '">Remove</button>' : '';
+      var amount = last ? '<input id="' + x + 'a" data-final-amount readonly value="' + esc(p.amount) + '">' : '<input id="' + x + 'a" data-k="amount" type="number" inputmode="numeric" min="0" value="' + esc(p.amount) + '">';
+      var date = last ? '<input id="' + x + 'd" data-final-date readonly value="">' : '<input id="' + x + 'd" data-k="date" type="date" value="' + esc(p.date) + '">';
+      return '<div class="pay-row' + (last ? ' auto' : '') + '" data-i="' + i + '"><div class="pay-head"><b>' + role + '</b>' + (last ? '<span class="chip">' + icon('lock') + 'Fills itself in</span>' : '') + rm + (last ? receiptBox(p) : '') + '</div>' +
+        '<div class="field"><label for="' + x + 'a">Amount (CHF)</label>' + amount + '</div>' +
+        '<div class="field"><label for="' + x + 'd">' + (last ? 'Due date' : 'Date') + '</label>' + date + '</div>' +
+        '<div class="field"><label for="' + x + 'n">Note the client sees</label><input id="' + x + 'n" data-k="note" value="' + esc(p.note) + '"></div>' +
+        '<div><label class="check"><input type="checkbox" data-k="paid"' + (p.paid ? ' checked' : '') + '> Paid</label></div></div>';
+    }
+    function renderPay() {
+      applyRules(trip);
+      $('pay-list').innerHTML = trip.payments.map(function (p, i, a) { return payRow(p, i, a.length); }).join('');
+      syncFinal();
+    }
+    /* ---------- final payment receipt: a button, never automatic ---------- */
+    function receiptBox(p) {
+      if (!p.paid) return '';
+      if (savedPaid.indexOf(p.id) < 0) return '<span class="rc-note">Save first, then you can send the receipt.</span>';
+      if (!trip.email) return '<span class="rc-note">Add the client email to send the receipt.</span>';
+      var sent = receipts[p.id];
+      if (sent) return '<span class="rc rc-sent"><span class="chip ok">' + icon('check') + 'Receipt sent ' + esc(fmt(new Date(sent), longDate)) + '</span><button type="button" class="btn ghost small send-receipt" data-again="1">Send again</button></span>';
+      return '<span class="rc"><button type="button" class="btn small green send-receipt">Send receipt</button></span>';
+    }
+    function refreshReceipt() {
+      var head = document.querySelector('#pay-list .pay-row.auto .pay-head'), fin = trip.payments[trip.payments.length - 1];
+      if (!head || !fin) return;
+      Array.prototype.forEach.call(head.querySelectorAll('.rc, .rc-note'), function (n) { n.remove(); });
+      head.insertAdjacentHTML('beforeend', receiptBox(fin));
+    }
+    function loadReceipts(id) {
+      receipts = {};
+      if (!sb) return;
+      sb.from('receipt_log').select('payment_id,sent_at').eq('trip_id', id).then(function (r) {
+        if (r.error || !r.data || !editorOpen || trip.id !== id) return;
+        r.data.forEach(function (x) { if (!receipts[x.payment_id] || x.sent_at > receipts[x.payment_id]) receipts[x.payment_id] = x.sent_at; });
+        renderPay();
+      });
+    }
+    var rcAgain = false;
+    $('pay-list').addEventListener('click', function (e) {
+      var b = e.target.closest('.send-receipt'); if (!b || sending) return;
+      if (dirty) { toast('Save your changes first, then send the receipt.'); return; }
+      rcAgain = !!b.dataset.again; b.disabled = true;
+      sb.rpc('receipt_email', { p_trip_id: trip.id }).then(function (r) {
+        b.disabled = false;
+        if (r.error || !r.data) { console.error(r.error); toast('Could not prepare the email: ' + ((r.error && r.error.message) || 'unknown error')); return; }
+        var d = r.data;
+        $('rc-h').textContent = rcAgain ? 'Send the receipt again?' : 'Send the final payment receipt?';
+        $('rc-to').textContent = d.to; $('rc-lang').textContent = langLabel(d.lang); $('rc-subj').textContent = d.subject; $('rc-frame').srcdoc = '<!doctype html><meta charset="utf-8"><body style="margin:16px;background:#fff">' + d.html;
+        $('rc').showModal(); $('rc-cancel').focus();
+      });
+    });
+    $('rc-cancel').addEventListener('click', function () { $('rc').close(); });
+    /* manual backup: every admin table in one file. Contains client data, so it is for Rafael only. */
+    $('bk-open').addEventListener('click', function () {
+      if (!confirm('This file holds all client data in plain text. Save it somewhere private, such as your password manager, and never send it by email. Download it now?')) return;
+      var tables = ['admins', 'trips', 'trip_progress', 'guides', 'trip_costs', 'receipt_log', 'admin_todos', 'cost_items'];
+      Promise.all(tables.map(function (t) { return sb.from(t).select('*').then(function (r) { return { t: t, r: r }; }); })).then(function (rs) {
+        var out = { taken_at: new Date().toISOString(), tables: {} }, bad = [];
+        rs.forEach(function (x) { if (x.r.error) bad.push(x.t); else out.tables[x.t] = x.r.data || []; });
+        if (bad.length) { toast('Could not read: ' + bad.join(', ') + '. No file was saved.'); return; }
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
+        a.download = 'kabani-backup-' + out.taken_at.slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+        toast('Backup downloaded. Keep the file private.');
+      });
+    });
+    /* admin password: set once here, then sign in with it at admin-login.html */
+    function pwMsg(t) { $('pw-msg').textContent = t; }
+    $('pw-open').addEventListener('click', function () { $('pw-form').reset(); pwMsg(''); $('pw-form').elements.username.value = DB.email || ''; $('pw').showModal(); $('pw-new').focus(); });
+    $('pw-cancel').addEventListener('click', function () { $('pw').close(); });
+    $('pw-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var a = $('pw-new').value, b = $('pw-new2').value;
+      if (a.length < 12) { pwMsg('Please use at least 12 characters.'); return; }
+      if (a !== b) { pwMsg('The two passwords do not match.'); return; }
+      $('pw-save').disabled = true; pwMsg('Saving…');
+      sb.auth.updateUser({ password: a }).then(function (r) {
+        $('pw-save').disabled = false;
+        if (r.error) { pwMsg('Could not save: ' + (r.error.message || 'unknown error')); return; }
+        $('pw-form').reset(); pwMsg(''); $('pw').close();
+        toast('Admin password saved. Sign in with it at admin-login.html.');
+      });
+    });
+    $('rc-form').addEventListener('submit', function (e) {
+      e.preventDefault(); $('rc').close();
+      var fin = trip.payments[trip.payments.length - 1], b = document.querySelector('.send-receipt');
+      sending = true; if (b) { b.disabled = true; b.textContent = 'Sending…'; }
+      var done = function (msg) { sending = false; renderPay(); toast(msg); };
+      sb.rpc('send_final_receipt', { p_trip_id: trip.id, p_again: rcAgain }).then(function (r) {
+        if (r.error) { console.error(r.error); done('Could not send: ' + (r.error.message || 'unknown error')); return; }
+        var d = r.data || {};
+        if (d.status === 'already_sent') { receipts[fin.id] = d.sent_at; done('The receipt was already sent on ' + fmt(new Date(d.sent_at), longDate) + '.'); return; }
+        receipts[fin.id] = new Date().toISOString();
+        setTimeout(function () {
+          sb.rpc('receipt_result', { p_request_id: d.request_id }).then(function (q) {
+            var c = q && q.data;
+            done(c >= 200 && c < 300 ? 'Receipt sent to ' + d.to + '.' : 'Handed to the mail service, but it has not confirmed yet. Check Resend before telling the client.');
+          });
+        }, 3000);
+      });
+    });
+    $('pay-list').addEventListener('input', function (e) {
+      var row = e.target.closest('.pay-row'); if (!row || !e.target.dataset.k) return;
+      var k = e.target.dataset.k, p = trip.payments[+row.dataset.i];
+      p[k] = k === 'paid' ? e.target.checked : (k === 'amount' ? +e.target.value || 0 : e.target.value);
+      if (k === 'paid') refreshReceipt();
+      syncFinal(); renderLive(); mark();
+    });
+    $('pay-list').addEventListener('click', function (e) {
+      var b = e.target.closest('.rm-pay'); if (!b) return;
+      trip.payments.splice(+b.closest('.pay-row').dataset.i, 1); renderPay(); renderLive(); mark();
+    });
+    $('add-pay').addEventListener('click', function () {
+      var at = trip.payments.length - 1;
+      trip.payments.splice(at, 0, { id: Date.now(), amount: 0, date: trip.start ? toISO(addDays(trip.start, -30)) : '', note: 'Instalment', paid: false });
+      renderPay(); mark();
+      var row = $('pay-list').children[at]; if (row) row.querySelector('input').focus();
+    });
+
+    /* ---------- included / not included, one line each ---------- */
+    var lineBoxes = { included: 'inc-lines', excluded: 'exc-lines' };
+    function renderLines() {
+      Object.keys(lineBoxes).forEach(function (k) {
+        var arr = trip[k]; if (!arr.length) arr.push('');
+        $(lineBoxes[k]).innerHTML = arr.map(function (s, i) {
+          return '<div class="line" data-k="' + k + '" data-i="' + i + '"><span class="ln">' + (i + 1) + '</span><textarea rows="1" aria-label="' + (k === 'included' ? 'Included' : 'Not included') + ' line ' + (i + 1) + '" enterkeyhint="next">' + esc(s) + '</textarea><button type="button" class="icon-btn rm-line" aria-label="Remove line ' + (i + 1) + '">' + icon('x') + '</button></div>';
+        }).join('');
+      });
+      autosizeAll();
+    }
+    function autosize(t) { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; }
+    function autosizeAll() { [].forEach.call(document.querySelectorAll('.line textarea'), autosize); }
+    function focusLine(k, i) { var r = $(lineBoxes[k]).children[i]; if (r) { var t = r.querySelector('textarea'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }
+    Object.keys(lineBoxes).forEach(function (k) {
+      var box = $(lineBoxes[k]);
+      box.addEventListener('input', function (e) {
+        var row = e.target.closest('.line'); if (!row) return;
+        trip[k][+row.dataset.i] = e.target.value.replace(/\n/g, ' '); autosize(e.target); mark();
+      });
+      box.addEventListener('keydown', function (e) {
+        var row = e.target.closest('.line'); if (!row) return; var i = +row.dataset.i;
+        if (e.key === 'Enter') { e.preventDefault(); trip[k].splice(i + 1, 0, ''); renderLines(); focusLine(k, i + 1); mark(); }
+        else if (e.key === 'Backspace' && e.target.value === '' && trip[k].length > 1) { e.preventDefault(); trip[k].splice(i, 1); renderLines(); focusLine(k, Math.max(0, i - 1)); mark(); }
+      });
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest('.rm-line'); if (!b) return; var i = +b.closest('.line').dataset.i;
+        trip[k].splice(i, 1); renderLines(); mark();
+      });
+    });
+    [].forEach.call(document.querySelectorAll('.add-line'), function (b) {
+      b.addEventListener('click', function () { var k = b.dataset.for; trip[k].push(''); renderLines(); focusLine(k, trip[k].length - 1); mark(); });
+    });
+    window.addEventListener('resize', autosizeAll);
+
+    /* ---------- bookings ---------- */
+    function renderBook() {
+      $('book-list').innerHTML = trip.bookings.map(function (b, i) {
+        var x = 'bk' + i;
+        return '<div class="bk" data-i="' + i + '"><div class="field"><label for="' + x + 'n">Booking</label><input id="' + x + 'n" data-k="name" value="' + esc(b.name) + '"></div>' +
+          '<div class="field"><label for="' + x + 'd">Details shown to client</label><input id="' + x + 'd" data-k="detail" value="' + esc(b.detail) + '"></div>' +
+          '<div class="field"><label for="' + x + 'k">Type</label><select id="' + x + 'k" data-k="kind"><option value="stay"' + (b.kind === 'stay' ? ' selected' : '') + '>Stay</option><option value="other"' + (b.kind !== 'stay' ? ' selected' : '') + '>Other</option></select></div>' +
+          '<label class="check"><input type="checkbox" data-k="status"' + (b.status === 'confirmed' ? ' checked' : '') + '> Confirmed</label>' +
+          (b.status !== 'confirmed' && guideTick(b, DB.todos[trip.id]) ? '<span class="chip ok" title="The guide ticked this booking. The client already sees it as confirmed by the guide.">' + icon('check') + 'Ticked by the guide</span>' : '') +
+          '<button type="button" class="icon-btn rm-book" aria-label="Remove ' + esc(b.name) + '">' + icon('x') + '</button></div>';
+      }).join('');
+    }
+    $('book-list').addEventListener('input', function (e) {
+      var row = e.target.closest('.bk'); if (!row || !e.target.dataset.k) return; var k = e.target.dataset.k, b = trip.bookings[+row.dataset.i];
+      b[k] = k === 'status' ? (e.target.checked ? 'confirmed' : 'pending') : e.target.value; mark();
+    });
+    $('book-list').addEventListener('click', function (e) {
+      var b = e.target.closest('.rm-book'); if (!b) return;
+      trip.bookings.splice(+b.closest('.bk').dataset.i, 1); renderBook(); mark();
+    });
+    $('add-book').addEventListener('click', function () {
+      trip.bookings.push({ id: 'b' + Date.now(), name: '', detail: '', status: 'pending', kind: 'stay' }); renderBook(); mark();
+      var last = $('book-list').lastElementChild; if (last) last.querySelector('input').focus();
+    });
+
+    /* ---------- checklist editor: items, deadlines and live ticks ---------- */
+    function itemRow(it, gi, ii) {
+      var dyn = it.dynamic === 'balance', x = 'ci' + gi + '_' + ii;
+      var main = '<div class="ci-main"><div class="field"><label class="m-label" for="' + x + 't">Item</label><input id="' + x + 't" data-k="title" aria-label="Item" placeholder="Item" value="' + esc(it.title) + '"></div>' +
+        '<div class="field">' + (dyn ? '<input readonly aria-label="Detail" value="Filled in from the payment schedule">' : '<label class="m-label" for="' + x + 'd">Detail shown to the client</label><input id="' + x + 'd" data-k="detail" aria-label="Detail shown to the client" placeholder="Detail shown to the client" value="' + esc(it.detail) + '">') + '</div></div>';
+      var rule = dyn
+        ? '<div class="ci-auto">Follows the final payment: due ' + plural(finalDays(trip), 'day') + ' before departure.</div>'
+        : '<div class="ci-due field"><label class="m-label" for="' + x + 'a">Tick by, days before departure</label><input id="' + x + 'a" data-k="due" type="number" min="0" inputmode="numeric" aria-label="Must be ticked this many days before departure" placeholder="None" value="' + esc(it.due == null ? '' : it.due) + '"></div>' +
+          '<div class="ci-warn field"><label class="m-label" for="' + x + 'w">Signal from, days before</label><input id="' + x + 'w" data-k="warn" type="number" min="0" inputmode="numeric" aria-label="Signal starts this many days before departure" placeholder="Auto" value="' + esc(it.warn == null ? '' : it.warn) + '"></div>';
+      return '<div class="ci' + (dyn ? ' dyn' : '') + '" data-g="' + gi + '" data-i="' + ii + '" data-id="' + esc(it.id) + '">' + main + rule + '<div class="ci-state" data-state></div>' +
+        '<div class="ci-x">' + (dyn ? '' : '<button type="button" class="icon-btn rm-item" aria-label="Remove ' + esc(it.title) + '">' + icon('x') + '</button>') + '</div><p class="ci-hint" data-hint></p></div>';
+    }
+    function renderChecklist() {
+      $('cl-groups').innerHTML = trip.checklist.map(function (g, gi) {
+        return '<div class="gedit" data-g="' + gi + '"><div class="gedit-head"><div class="field"><label for="g' + gi + '">Group</label><input id="g' + gi + '" data-gk="group" value="' + esc(g.group) + '"></div><span class="todo-count" data-gcount></span><button type="button" class="btn ghost small rm-group">Remove group</button></div>' +
+          '<div class="ci-cols" aria-hidden="true"><span>Item and detail</span><span>Tick by<small>days before</small></span><span>Signal from<small>days before</small></span><span></span></div>' +
+          g.items.map(function (it, ii) { return itemRow(it, gi, ii); }).join('') +
+          '<button type="button" class="btn ghost small add-item" data-icon="plus">Add an item</button></div>';
+      }).join('') + '<button type="button" class="btn ghost small" id="add-group" data-icon="plus" style="margin-top:26px">Add a group</button>';
+      paintIcons($('cl-groups')); ruleHints();
+    }
+    function ruleHints() {
+      [].forEach.call($('cl-groups').querySelectorAll('.ci'), function (row) {
+        var it = trip.checklist[+row.dataset.g] && trip.checklist[+row.dataset.g].items[+row.dataset.i], h = row.querySelector('[data-hint]'); if (!it || !h) return;
+        var r = itemRule(trip, it);
+        h.textContent = r ? 'Must be ticked by ' + fmt(r.deadline, shortDate) + '. Signal from ' + fmt(r.from, shortDate) + (it.warn == null || it.warn === '' ? ' (a week before, automatic).' : '.') : '';
+        h.hidden = !r;
+      });
+    }
+    $('cl-groups').addEventListener('input', function (e) {
+      var t = e.target;
+      if (t.dataset.gk) { trip.checklist[+t.closest('.gedit').dataset.g].group = t.value; mark(); return; }
+      var row = t.closest('.ci'); if (!row || !t.dataset.k) return;
+      var it = trip.checklist[+row.dataset.g].items[+row.dataset.i], k = t.dataset.k;
+      it[k] = (k === 'due' || k === 'warn') ? (t.value === '' ? null : +t.value) : t.value;
+      if (k === 'due' || k === 'warn') { ruleHints(); renderLive(); }
+      mark();
+    });
+    $('cl-groups').addEventListener('click', function (e) {
+      var rm = e.target.closest('.rm-item'), add = e.target.closest('.add-item'), rg = e.target.closest('.rm-group');
+      if (rm) { var r = rm.closest('.ci'); trip.checklist[+r.dataset.g].items.splice(+r.dataset.i, 1); renderChecklist(); renderLive(); mark(); }
+      else if (add) {
+        var gi = +add.closest('.gedit').dataset.g; trip.checklist[gi].items.push({ id: 'i' + Date.now(), title: '', detail: '', due: null }); renderChecklist(); renderLive(); mark();
+        var rows = $('cl-groups').querySelectorAll('.gedit')[gi].querySelectorAll('.ci'); rows[rows.length - 1].querySelector('input').focus();
+      }
+      else if (rg) {
+        var g = trip.checklist[+rg.closest('.gedit').dataset.g];
+        if (g.items.length && !confirm('Remove the group "' + g.group + '" and its ' + plural(g.items.length, 'item') + '?')) return;
+        trip.checklist.splice(+rg.closest('.gedit').dataset.g, 1); renderChecklist(); renderLive(); mark();
+      }
+      else if (e.target.closest('#add-group')) {
+        trip.checklist.push({ group: 'New group', key: 'g' + Date.now(), icon: 'bag', items: [] }); renderChecklist(); renderLive(); mark();
+        var gi2 = $('cl-groups').querySelectorAll('.gedit'); var inp = gi2[gi2.length - 1].querySelector('input'); inp.focus(); inp.select();
+      }
+    });
+    function stateHTML(it, todo) {
+      var dyn = it.dynamic === 'balance', done = dyn ? paidSum(trip) >= trip.price : !!todo[it.id];
+      if (done) return '<span class="chip ok">' + icon('check') + (dyn ? 'Paid' : 'Ticked') + '</span>';
+      var s = itemSignal(trip, todo, it);
+      return s ? sigChip(s) : '<span class="chip">' + (dyn ? 'Not paid yet' : 'Not ticked') + '</span>';
+    }
+    function renderLive() {
+      if (!editorOpen) return;
+      var todo = loadTodoById(trip.id), tot = 0, done = 0;
+      [].forEach.call($('cl-groups').querySelectorAll('.gedit'), function (ge) {
+        var g = trip.checklist[+ge.dataset.g], d = 0;
+        [].forEach.call(ge.querySelectorAll('.ci'), function (row) {
+          var it = g.items[+row.dataset.i], el = row.querySelector('[data-state]'), html = stateHTML(it, todo);
+          if (el.innerHTML !== html) el.innerHTML = html;
+          tot++; if (todo[it.id]) { done++; d++; }
+        });
+        ge.querySelector('[data-gcount]').textContent = d + ' of ' + g.items.length + ' ticked';
+      });
+      var key = JSON.stringify(todo);
+      $('cl-count').textContent = done + ' of ' + tot + ' done';
+      $('cl-bar').style.width = (tot ? Math.round(done / tot * 100) : 0) + '%';
+      $('cl-note').textContent = key !== lastCl && lastCl !== '' ? 'Updated just now by the client.' : 'Updates by itself when the client ticks a box.';
+      lastCl = key; renderTable();
+    }
+    setInterval(function () { if (editorOpen) refreshProgress(trip.id).then(function () { if (editorOpen && JSON.stringify(loadTodoById(trip.id)) !== lastCl) renderLive(); }); }, 8000);
+
+    /* ---------- save, reset, misc actions ---------- */
+    $('save').addEventListener('click', function () {
+      if (isNew) {
+        var nm = String(trip.clientName || '').trim(), em = String(trip.email || '').trim(), tt = String(trip.title || '').trim();
+        var bad = !nm ? 'f-client' : !/^\S+@\S+\.\S+$/.test(em) ? 'f-email' : !tt ? 'f-title' : '';
+        if (bad) { toast(bad === 'f-client' ? 'Add the client name first.' : bad === 'f-email' ? 'Add a valid sign-in email first. It decides who can open this trip.' : 'Add the trip title first.'); $(bad).focus(); return; }
+        trip.id = newTrip({ clientName: nm, email: em, title: tt }).id;
+        if (!String(trip.firstName || '').trim()) trip.firstName = nm.split(/\s|&/)[0];
+      }
+      if (!trip.code) trip.code = makeCode(trip);
+      if (codeTaken(trip.code, trip.id)) { toast('Another trip already has the code ' + trip.code + '. Choose a different one.'); $('f-code').focus(); return; }
+      trip.included = clean(trip.included); trip.excluded = clean(trip.excluded);
+      trip.bookings = trip.bookings.filter(function (b) { return (b.name || '').trim(); });
+      trip.checklist.forEach(function (g) { g.items = g.items.filter(function (i) { return i.dynamic || (i.title || '').trim(); }); });
+      applyRules(trip);
+      var prevUps = (trip.updates || []).slice(), prevGU = (trip.guideUpdates || []).slice();
+      if (baseline) { describeChanges(baseline, trip).reverse().forEach(function (tx) { trip.updates = addUpdate(trip.updates || [], tx); }); describeGuideChanges(baseline, trip).reverse().forEach(function (tx) { trip.guideUpdates = addUpdate(trip.guideUpdates || [], tx); }); }
+      var fresh = trip.payments.filter(function (p) { return p.paid && savedPaid.indexOf(p.id) < 0; });
+      $('dirty').textContent = 'Saving…';
+      saveTrip(trip).then(function (ok) {
+        if (!ok) { trip.updates = prevUps; trip.guideUpdates = prevGU; $('dirty').textContent = 'Not saved'; toast('Could not save. Check your connection and try again.'); return; }
+        var wasNew = isNew;
+        if (isNew) { isNew = false; $('see').style.display = ''; $('see').href = 'trip.html?trip=' + trip.id; editingText(); try { history.replaceState(null, '', '?trip=' + trip.id); } catch (e) {} setNav(); renderTable(); }
+        dirty = false; $('dirty').textContent = 'Saved'; baseline = clone(trip); renderUpdates(); renderGU();
+        savedPaid = trip.payments.filter(function (p) { return p.paid; }).map(function (p) { return p.id; });
+        renderLines(); renderBook(); renderChecklist(); renderPay(); renderTranslations(); renderLive();
+        if (wasNew) { toast('Trip created. ' + trip.email + ' can now sign in to the portal.'); return; }
+        toast(fresh.some(function (p) { return p === trip.payments[trip.payments.length - 1]; }) ? 'Saved. Press "Send receipt" on the final balance when you want the client to get the email.' : 'Saved. The client sees the update now.');
+      });
+    });
+    $('delete').addEventListener('click', function () {
+      if (isNew) { if (dirty && !confirm('Discard this new trip? Nothing has been saved yet.')) return; dirty = false; isNew = false; editorOpen = false; $('editor').hidden = true; setNav(); renderTable(); $('trips').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+      if (!confirm('Delete the trip for ' + trip.clientName + '? This removes the trip and the client\'s ticks for good and cannot be undone.')) return;
+      deleteTrip(trip.id).then(function (ok) { if (!ok) { toast('Could not delete the trip.'); return; } dirty = false; editorOpen = false; $('editor').hidden = true; try { history.replaceState(null, '', location.pathname); } catch (e) {} setNav(); renderTable(); toast('Trip deleted.'); });
+    });
+    $('invite').addEventListener('click', function () {
+      var link = location.origin + location.pathname.replace(/admin\.html$/, '') + (trip.defaultLang && trip.defaultLang !== 'en' ? '?lang=' + trip.defaultLang : '');
+      (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { toast('Portal link copied: ' + link); }, function () { toast('Portal link: ' + link); });
+    });
+    /* ---------- languages: East Africa first, then the world's most spoken, then Europe, then Asia; each language once ---------- */
+    var LANG_GROUPS = [
+      { name: 'East Africa', note: 'Where your trips happen', items: ['Swahili'] },
+      { name: 'Most spoken in the world', note: 'English is always included', items: ['Mandarin Chinese', 'Hindi', 'Spanish', 'Arabic'] },
+      { name: 'Europe', note: 'Spanish is listed above', items: ['French', 'German', 'Italian', 'Russian'] },
+      { name: 'Asia and Central Asia', note: 'Mandarin and Hindi are listed above', items: ['Bengali', 'Urdu', 'Indonesian'] }
+    ];
+    function langLabel(c) { return c === 'fr' ? 'French' : c === 'es' ? 'Spanish' : 'English'; }
+    function renderDefaultLang() {
+      var el = $('f-deflang'); if (!el) return;
+      var codes = tripLangCodes(trip);
+      if (codes.indexOf(trip.defaultLang) < 0) trip.defaultLang = 'en';
+      el.innerHTML = codes.map(function (c) { return '<option value="' + c + '"' + (c === trip.defaultLang ? ' selected' : '') + '>' + langLabel(c) + '</option>'; }).join('');
+      el.disabled = codes.length < 2;
+    }
+    function renderLangs() {
+      var chosen = trip.languages || [], h = '<label class="check"><input type="checkbox" checked disabled> English <span class="hint-inline">main version, always included</span></label>';
+      LANG_GROUPS.forEach(function (g, gi) {
+        h += '<div class="lang-group"><h4>' + esc(g.name) + '<small>' + esc(g.note) + '</small></h4><div class="lang-grid">' + g.items.map(function (l) {
+          var live = !!LANG_CODES[l], on = chosen.indexOf(l) > -1;
+          return '<label class="check' + (!live && !on ? ' is-off' : '') + '"><input type="checkbox" data-lang="' + esc(l) + '"' + (on ? ' checked' : '') + (!live && !on ? ' disabled' : '') + '> ' + esc(l) + (live ? '' : ' <span class="hint-inline">not available yet</span>') + '</label>';
+        }).join('') + '</div></div>';
+      });
+      h += '<div class="lang-group"><div class="lang-grid"><label class="check"><input type="checkbox" id="l-other"' + (trip.langOther ? ' checked' : '') + '> Other language on request</label></div></div>';
+      h += '<div class="field" style="margin-top:18px;max-width:320px"><label for="f-deflang">Client opens the portal in</label><select id="f-deflang"></select></div>';
+      $('lang-list').innerHTML = h;
+      renderDefaultLang();
+    }
+    $('lang-list').addEventListener('change', function (e) {
+      var t = e.target; if (!t) return;
+      if (t.id === 'f-deflang') { trip.defaultLang = t.value; mark(); return; }
+      if (t.type !== 'checkbox') return;
+      if (t.id === 'l-other') trip.langOther = t.checked;
+      else if (t.getAttribute('data-lang')) {
+        var l = t.getAttribute('data-lang'), list = trip.languages = trip.languages || [], i = list.indexOf(l);
+        if (t.checked && i < 0) list.push(l); else if (!t.checked && i > -1) list.splice(i, 1);
+        renderDefaultLang(); renderTranslations();
+      }
+      mark();
+    });
+    $('new-trip').addEventListener('click', startNewTrip);
+    window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+
+    /* ---------- translations (French / Spanish text of this trip) ---------- */
+    var trLang = 'fr';
+    function trFields() {
+      var f = [];
+      function add(sec, label, path, en, area) { if (en != null && String(en).trim() !== '') f.push({ sec: sec, label: label, path: path, en: String(en), area: !!area }); }
+      add('Trip', 'Title', ['title'], trip.title);
+      add('Trip', 'One-line summary', ['subtitle'], trip.subtitle, true);
+      var g = trip.guide || {};
+      add('Guide', 'Biography', ['guide', 'bio'], g.bio, true);
+      add('Guide', 'Line under the name', ['guide', 'daysLabel'], g.daysLabel);
+      (g.languages || []).forEach(function (l, i) { add('Guide', 'Language ' + (i + 1), ['guide', 'languages', i], l); });
+      (trip.days || []).forEach(function (d, i) {
+        add('Itinerary', 'Day ' + (i + 1) + ': title', ['days', i, 'title'], d.title);
+        add('Itinerary', 'Day ' + (i + 1) + ': description', ['days', i, 'desc'], d.desc, true);
+        add('Itinerary', 'Day ' + (i + 1) + ': stay', ['days', i, 'stay'], d.stay);
+        add('Itinerary', 'Day ' + (i + 1) + ': meals', ['days', i, 'meals'], d.meals);
+      });
+      (trip.included || []).forEach(function (x, i) { add('Included', 'Line ' + (i + 1), ['included', i], x, true); });
+      (trip.excluded || []).forEach(function (x, i) { add('Not included', 'Line ' + (i + 1), ['excluded', i], x, true); });
+      (trip.offers || []).forEach(function (x, i) { add('What Kabani Safaris offers', 'Line ' + (i + 1), ['offers', i], x, true); });
+      add('Terms line', 'Booking terms', ['policy'], trip.policy, true);
+      (trip.payments || []).forEach(function (p, i) { add('Payments', 'Payment ' + (i + 1) + ' name', ['payments', i, 'note'], p.note); });
+      (trip.bookings || []).forEach(function (b, i) {
+        add('Bookings', 'Booking ' + (i + 1) + ': name', ['bookings', i, 'name'], b.name);
+        add('Bookings', 'Booking ' + (i + 1) + ': details', ['bookings', i, 'detail'], b.detail);
+      });
+      (trip.checklist || []).forEach(function (grp, gi) {
+        add('Checklist', 'Group ' + (gi + 1) + ' name', ['checklist', gi, 'group'], grp.group);
+        (grp.items || []).forEach(function (it, ii) {
+          add('Checklist', 'Group ' + (gi + 1) + ', item ' + (ii + 1) + ': title', ['checklist', gi, 'items', ii, 'title'], it.title);
+          if (!it.dynamic) add('Checklist', 'Group ' + (gi + 1) + ', item ' + (ii + 1) + ': details', ['checklist', gi, 'items', ii, 'detail'], it.detail, true);
+        });
+      });
+      return f;
+    }
+    function trGet(path) {
+      var o = trip.i18n && trip.i18n[trLang];
+      for (var i = 0; i < path.length && o != null; i++) o = o[path[i]];
+      return typeof o === 'string' ? o : '';
+    }
+    function trSet(path, val) {
+      trip.i18n = trip.i18n || {}; var o = trip.i18n[trLang] = trip.i18n[trLang] || {};
+      for (var i = 0; i < path.length - 1; i++) {
+        if (o[path[i]] == null || typeof o[path[i]] !== 'object') o[path[i]] = typeof path[i + 1] === 'number' ? [] : {};
+        o = o[path[i]];
+      }
+      o[path[path.length - 1]] = val;
+    }
+    function renderTranslations() {
+      var act = tripLangCodes(trip).filter(function (c) { return c !== 'en'; });
+      [].forEach.call(document.querySelectorAll('.tr-tabs button'), function (b) { b.hidden = act.indexOf(b.getAttribute('data-tr')) < 0; });
+      $('tr-body').hidden = !act.length; $('tr-none').hidden = !!act.length;
+      if (!act.length) return;
+      if (act.indexOf(trLang) < 0) trLang = act[0];
+      var f = trFields(), done = f.filter(function (x) { return trGet(x.path).trim() !== ''; }).length, name = trLang === 'fr' ? 'French' : 'Spanish';
+      [].forEach.call(document.querySelectorAll('.tr-tabs button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-tr') === trLang); });
+      $('tr-note').textContent = name + ': ' + done + ' of ' + f.length + ' lines translated.' + (done === 0 ? ' Clients who choose ' + name + ' will see this trip in English.' : '');
+      var h = '', last = '';
+      f.forEach(function (x, n) {
+        if (x.sec !== last) { if (last) h += '</div>'; h += '<div class="tr-group"><h4>' + esc(x.sec) + '</h4>'; last = x.sec; }
+        h += '<div class="tr-row"><label for="tr-' + n + '" class="tr-label">' + esc(x.label) + '</label><div class="tr-en" lang="en">' + esc(x.en) + '</div>' +
+          '<textarea id="tr-' + n + '" rows="1" lang="' + trLang + '" data-p="' + esc(JSON.stringify(x.path)) + '" placeholder="' + esc('Empty: clients see the English') + '">' + esc(trGet(x.path)) + '</textarea></div>';
+      });
+      if (last) h += '</div>';
+      $('tr-list').innerHTML = h || '<p class="hint">Nothing to translate yet. Add the trip title and itinerary first.</p>';
+      [].forEach.call($('tr-list').querySelectorAll('textarea'), autosize);
+    }
+    [].forEach.call(document.querySelectorAll('.tr-tabs button'), function (b) {
+      b.addEventListener('click', function () { trLang = b.getAttribute('data-tr'); renderTranslations(); });
+    });
+    $('tr-list').addEventListener('input', function (e) {
+      var t = e.target; if (!t || t.tagName !== 'TEXTAREA') return;
+      trSet(JSON.parse(t.getAttribute('data-p')), t.value.replace(/\n/g, ' '));
+      autosize(t); mark();
+      var f = trFields(); $('tr-note').textContent = (trLang === 'fr' ? 'French' : 'Spanish') + ': ' + f.filter(function (x) { return trGet(x.path).trim() !== ''; }).length + ' of ' + f.length + ' lines translated.';
+    });
+    $('tr-clear').addEventListener('click', function () {
+      var name = trLang === 'fr' ? 'French' : 'Spanish';
+      if (!trip.i18n || !trip.i18n[trLang]) { toast('Nothing to clear.'); return; }
+      if (!confirm('Remove all ' + name + ' text from this trip? Clients who choose ' + name + ' will see the English. (You still have to save.)')) return;
+      delete trip.i18n[trLang]; mark(); renderTranslations();
+    });
+
+
+    /* "Translate empty lines": sends the English text of this trip (never the client's name or email) to the
+       translation service through the protected Supabase function "translate", then fills the empty boxes. */
+    var TR_NAMES = { fr: 'French', es: 'Spanish' }, MEAL_MAP = { fr: { B: 'PD', L: 'D', D: 'S' }, es: { B: 'D', L: 'A', D: 'C' } };
+    function trMeals(en) {
+      var parts = String(en).split('/').map(function (x) { return x.trim(); });
+      return parts.every(function (x) { return x === 'B' || x === 'L' || x === 'D'; }) ? parts.map(function (x) { return MEAL_MAP[trLang][x]; }).join(' / ') : null;
+    }
+    $('tr-auto').addEventListener('click', function () {
+      var name = TR_NAMES[trLang], btn = this, todo = [], local = 0;
+      trFields().forEach(function (x) {
+        if (trGet(x.path).trim() !== '') return;
+        var last = x.path[x.path.length - 1];
+        if (last === 'stay') return;                                  /* lodge names stay as written */
+        if (last === 'meals') { var m = trMeals(x.en); if (m) { trSet(x.path, m); local++; } return; }
+        todo.push(x);
+      });
+      if (!todo.length && !local) { toast('Every line already has ' + name + ' text.'); return; }
+      if (todo.length && !confirm('Translate ' + todo.length + ' empty lines into ' + name + '?\n\nThe English text of this trip (not the client name or email) is sent to our translation service, DeepL. Nothing is saved until you read the result and press Save.')) { if (local) { renderTranslations(); mark(); } return; }
+      if (!todo.length) { renderTranslations(); mark(); toast('Filled ' + local + ' meal lines.'); return; }
+      btn.disabled = true; btn.textContent = 'Translating…'; $('tr-auto-note').textContent = '';
+      var chunks = [], i; for (i = 0; i < todo.length; i += 40) chunks.push(todo.slice(i, i + 40));
+      var filled = 0;
+      chunks.reduce(function (p, ch) {
+        return p.then(function () {
+          return sb.functions.invoke('translate', { body: { lang: trLang, texts: ch.map(function (x) { return x.en; }) } }).then(function (r) {
+            var d = r && r.data, msg = d && d.error;
+            if (r.error || msg || !d || !Array.isArray(d.translations) || d.translations.length !== ch.length) throw new Error(msg || 'failed');
+            ch.forEach(function (x, k) { if (d.translations[k]) { trSet(x.path, d.translations[k]); filled++; } });
+          });
+        });
+      }, Promise.resolve()).then(function () {
+        toast('Filled ' + (filled + local) + ' lines in ' + name + '. Please read them, then press Save.');
+      }).catch(function (e) {
+        $('tr-auto-note').textContent = /not_configured/.test(String(e && e.message)) ? 'The translation service is not connected yet, so nothing was sent.' : 'The translation did not work. Please try again in a moment.';
+        toast('Could not translate. ' + (filled ? 'Some lines were filled; check them.' : 'Nothing changed.'));
+      }).then(function () {
+        btn.disabled = false; btn.textContent = 'Translate empty lines'; paintIcons(btn.parentNode);
+        renderTranslations(); if (filled || local) mark();
+      });
+    });
+
+    /* ---------- side menu highlight ---------- */
+    function onScroll() {
+      var home = document.querySelector('#nav > a[href="#trips"]'), links = [].slice.call($('trip-menu-list').querySelectorAll('a')), y = window.scrollY + 140, cur = -1;
+      if (editorOpen) links.forEach(function (a, i) { var sec = document.querySelector(a.getAttribute('href')); if (sec && sec.offsetTop <= y) cur = i; });
+      home.classList.toggle('active', cur < 0);
+      links.forEach(function (a, i) { a.classList.toggle('active', i === cur); });
+      $('trip-menu-btn').classList.toggle('active', cur >= 0);
+      if (editorOpen) { $('trip-menu-client').textContent = (trip.clientName || '').trim() || 'New trip'; $('trip-menu-sec').textContent = cur >= 0 ? links[cur].textContent : 'Choose a section'; }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    /* ---------- start ---------- */
+    var seenNo = {};
+    DB.ids.forEach(function (id) {
+      var t0 = DB.trips[id]; if (!t0) return;
+      var n0 = codeNumber(t0.code), old = !n0 || seenNo[n0];
+      if (old) { if (!Array.isArray(t0.countryList)) t0.countryList = guessCountries(t0); t0.code = makeCode(Object.assign({}, t0, { id: id, code: '' })); saveTrip(t0); n0 = codeNumber(t0.code); }
+      seenNo[n0] = 1;
+    });
+    renderTable(); setNav();
+    var wanted = new URLSearchParams(location.search).get('trip');
+    if (wanted && loadTripById(wanted)) openTrip(wanted);
+  });
+  </script>
+<script src="/kabani-test/test-banner.js"></script>
+</body>
+</html>

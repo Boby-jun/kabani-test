@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Agreement and signing demo — Kabani Safaris</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="theme-fonts/fonts.css">
+  <style>
+    :root {
+      --tan: #A26730; --tan-text: #7F4E1F; --navy: #2C5064; --navy-dark: #1A3344; --green-dark: #354F28; --ochre: #E2B04A;
+      --dark: #2D2D2D; --ink: #3A2F25; --off-white: #FAF7F2; --cream: #F6EEDF; --sand: #EEE4D4; --muted: #6A5A4A; --line: rgba(45,45,45,0.18);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    * { box-sizing: border-box; margin: 0; }
+    html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    body { font-family: 'Space Grotesk', sans-serif; background: var(--cream); color: var(--dark); line-height: 1.5; padding-bottom: 64px; }
+    button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+    input { font: inherit; font-size: 16px; color: var(--ink); }
+    :focus-visible { outline: 3px solid var(--ochre); outline-offset: 3px; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+
+    .head { display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; flex-wrap: wrap; padding: 24px 0 0; }
+    .brand { font-weight: 700; font-size: 22px; letter-spacing: -.01em; color: var(--navy-dark); text-decoration: none; }
+    .brand span { color: var(--tan); }
+    .tag { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--tan-text); }
+    .banner { background: var(--ochre); border: 2px solid var(--dark); padding: 12px 16px; font-size: 15px; line-height: 1.45; margin: 20px 0; }
+
+    /* the bar above the agreement: what it is, and the two things you can always do */
+    .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 0; margin-bottom: 14px; background: var(--cream); border-bottom: 1px solid var(--line); }
+    @media (min-width: 700px) { .bar { position: sticky; top: 0; z-index: 20; } }
+    .bar h1 { font-size: 20px; line-height: 1.2; color: var(--navy-dark); }
+    .chip { display: inline-block; margin-left: 10px; padding: 3px 10px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; vertical-align: middle; background: var(--ochre); border: 1px solid var(--dark); }
+    .chip.done { background: #D6E5CC; border-color: var(--green-dark); color: var(--green-dark); }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; background: var(--tan); color: #fff; border: 2px solid var(--dark); font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; transition: transform .15s var(--ease), background .2s; }
+    .btn:active { transform: scale(0.97); }
+    .btn.ghost { background: var(--off-white); color: var(--ink); }
+    .btn.small { min-height: 44px; padding: 0 16px; font-size: 13px; }
+    .btn[disabled], .btn[aria-disabled=true] { opacity: .45; cursor: not-allowed; transform: none; }
+    .btn[hidden] { display: none; }
+    label.file:focus-within { outline: 3px solid var(--ochre); outline-offset: 3px; }
+    @media (hover: hover) and (pointer: fine) { .btn:hover:not([disabled]) { background: var(--navy); color: #fff; } .btn.ghost:hover:not([disabled]) { background: var(--sand); color: var(--ink); } }
+
+    /* the agreement itself: the house template (navy band, teal headings with a rule, sand boxes) */
+    .paper { background: #fff; border: 2px solid var(--dark); padding-bottom: clamp(20px, 4vw, 36px); font: 15.5px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #2A2A2A; }
+    .band { background: var(--navy-dark); color: #fff; text-align: center; padding: 28px 20px 24px; }
+    .band img { display: block; width: 52px; height: 52px; margin: 0 auto 10px; border-radius: 50%; }
+    .band .word { font: bold 22px/1.2 Georgia, serif; letter-spacing: .02em; }
+    .band .rule { width: 30%; height: 1px; background: var(--sand); margin: 10px auto; }
+    .band .title { font: bold 17px/1.2 Georgia, serif; letter-spacing: .1em; text-transform: uppercase; }
+    .band .sub { font: italic 14px/1.3 Georgia, serif; color: var(--sand); margin-top: 8px; }
+    .inner { padding: 0 clamp(18px, 4vw, 40px); }
+    .draftnote { font: italic 13.5px/1.4 Georgia, serif; color: #6B6357; margin: 14px 0 2px; }
+    .inner h2 { font: bold 18px/1.25 Georgia, serif; color: var(--navy); text-transform: uppercase; letter-spacing: .05em; border-bottom: 1.2px solid var(--navy); padding-bottom: 6px; margin: 30px 0 12px; }
+    .inner h2 .num::after { content: ".\00a0\00a0"; }
+    .cl { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); margin-bottom: 8px; }
+    .cl.intro { grid-template-columns: minmax(0, 1fr); padding-left: 3.2rem; }
+    .cn { font: bold 13px/2 Georgia, serif; color: var(--navy); font-variant-numeric: tabular-nums; }
+    .lead { font-weight: 700; color: var(--navy-dark); }
+    .tbl { border-collapse: collapse; width: 100%; max-width: 440px; margin-top: 10px; }
+    .tbl th { background: var(--navy-dark); color: #fff; font: bold 13px Helvetica, Arial, sans-serif; padding: 8px 12px; text-align: left; }
+    .tbl td { background: var(--sand); padding: 6px 12px; border-bottom: 1px solid #DDD0BA; font-size: 14.5px; }
+    .tbl td.r, .tbl th.r { text-align: right; font-variant-numeric: tabular-nums; }
+    .tbl td.r { font-weight: 700; color: var(--navy-dark); }
+    .tblnote { font: italic 13px/1.4 Georgia, serif; color: #6B6357; max-width: 440px; margin-top: 6px; }
+    @media (max-width: 560px) { .cl { grid-template-columns: 2.6rem minmax(0, 1fr); } .cl.intro { padding-left: 2.6rem; } }
+
+    .signgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 700px) { .signgrid { grid-template-columns: minmax(0, 1fr); } }
+    .party { background: var(--sand); padding: 14px 16px 16px; }
+    .party h3 { font: bold 15px Georgia, serif; color: var(--navy-dark); margin-bottom: 10px; }
+    .party dl { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 8px 10px; align-items: end; }
+    .party dt { font: bold 13px Georgia, serif; color: var(--navy-dark); padding-bottom: 3px; }
+    .party dd { font-size: 14.5px; min-height: 2rem; display: flex; align-items: flex-end; border-bottom: 1px solid transparent; overflow-wrap: anywhere; }
+    .party dd.line { border-bottom-color: var(--navy-dark); }
+    .party dd.sig { min-height: 74px; }
+    .party dd.sig svg, .party dd.sig img { display: block; max-height: 70px; max-width: 100%; width: auto; height: auto; }
+    .party dd .wait { font-size: 13px; color: var(--muted); font-style: italic; padding-bottom: 4px; }
+    @media (max-width: 420px) { .party dl { grid-template-columns: minmax(0, 1fr); gap: 2px; } .party dt { padding-top: 8px; } }
+
+    /* the signing section at the bottom */
+    .card { margin-top: 24px; background: var(--off-white); border: 2px solid var(--dark); padding: clamp(18px, 3vw, 28px); display: grid; gap: 20px; scroll-margin-top: 90px; }
+    .card h2 { font-size: 22px; line-height: 1.2; color: var(--navy-dark); }
+    .card h3 { font-size: 15px; font-weight: 600; color: var(--navy-dark); margin-bottom: 8px; }
+    .hint { font-size: 14px; color: var(--muted); }
+    .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+    @media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
+    .pad-wrap { position: relative; background: #fff; border: 2px solid var(--dark); }
+    #pad { display: block; width: 100%; aspect-ratio: 5 / 2; touch-action: none; cursor: crosshair; }
+    @media (max-width: 560px) { #pad { aspect-ratio: 3 / 2; } }
+    .pad-wrap::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: 24%; border-bottom: 1px solid var(--line); pointer-events: none; }
+    .pad-hint { position: absolute; left: 0; right: 0; bottom: calc(24% - 26px); text-align: center; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
+    .pad-wrap.has .pad-hint { display: none; }
+    .pad-wrap.locked { opacity: .6; pointer-events: none; }
+    .preview { background: #fff; border: 2px solid var(--dark); min-height: 120px; padding: 12px; display: flex; align-items: center; justify-content: center; text-align: center; }
+    #clean { max-width: 100%; max-height: 120px; width: auto; height: auto; }
+    .preview .empty { font-size: 14px; color: var(--muted); }
+    .tune { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; margin-top: 12px; }
+    @media (max-width: 560px) { .tune { grid-template-columns: minmax(0, 1fr); } }
+    .tune label { display: grid; gap: 4px; font-size: 14px; font-weight: 500; }
+    .tune .val { font-weight: 400; color: var(--muted); }
+    input[type=range] { width: 100%; min-height: 44px; accent-color: var(--tan); }
+    .field { display: grid; gap: 6px; font-size: 14px; font-weight: 500; max-width: 420px; }
+    .field input[type=text] { min-height: 48px; padding: 0 12px; border: 2px solid var(--dark); background: #fff; }
+    .check { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; color: var(--ink); }
+    .check input { width: 24px; height: 24px; margin-top: 1px; flex: none; accent-color: var(--tan); }
+    #status.err { color: #8A2A1A; font-weight: 500; }
+    .step { display: inline-grid; place-items: center; width: 26px; height: 26px; margin-right: 8px; background: var(--navy-dark); color: #fff; font-size: 13px; font-weight: 600; border-radius: 50%; }
+
+    .record { border: 2px solid var(--green-dark); background: #fff; padding: 16px; display: grid; gap: 10px; }
+    .record[hidden] { display: none; }
+    .record h3 { color: var(--green-dark); margin: 0; }
+    .record dl { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 6px 16px; font-size: 14px; }
+    .record dt { color: var(--muted); }
+    .record dd { overflow-wrap: anywhere; color: var(--ink); }
+    .record code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    @media (max-width: 560px) { .record dl { grid-template-columns: minmax(0, 1fr); gap: 0; } .record dd { margin-bottom: 8px; } }
+
+    .how { margin-top: 32px; }
+    .how h2 { font-size: 20px; color: var(--navy-dark); margin-bottom: 8px; }
+    .how ul { padding-left: 20px; display: grid; gap: 6px; font-size: 15px; color: var(--ink); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="head">
+      <a class="brand" href="index.html">Kabani <span>Safaris</span></a>
+      <span class="tag">Agreement and signing demo</span>
+    </header>
+    <p class="banner"><b>Demo only.</b> This is a sample agreement with made-up text, not a real contract. Nothing you draw is saved or sent anywhere: it stays in this browser tab.</p>
+
+    <div class="bar">
+      <h1>Field Partner Agreement <span class="chip" id="chip">Waiting for your signature</span></h1>
+      <div class="row">
+        <a class="btn ghost small" id="goSign" href="#sign">Go to signature</a>
+        <a class="btn small" id="dlMain" href="sample-agreement.pdf" download="Field-Partner-Agreement.pdf">Download PDF</a>
+      </div>
+    </div>
+
+    <article class="paper" aria-label="The agreement">
+      <header class="band">
+        <img src="apple-touch-icon.png" alt="">
+        <div class="word">KABANI CONSULTING</div>
+        <div class="rule"></div>
+        <div class="title">Field Partner Agreement</div>
+        <div class="sub">Kabani Safaris and Example Tours Ltd</div>
+      </header>
+      <div class="inner">
+        <p class="draftnote">Sample text for the signing demo. This is not a real contract.</p>
+        <div id="body"><p class="hint" style="margin-top:18px">Loading the agreement…</p></div>
+
+        <section>
+          <h2><span class="num" id="signNum">6</span><span>Signatures</span></h2>
+          <div class="cl intro"><p>By signing, each Party confirms that it is authorised to enter this agreement.</p></div>
+          <div class="signgrid">
+            <div class="party">
+              <h3>For Kabani Safaris</h3>
+              <dl>
+                <dt>Name</dt><dd>Rafael Barakat</dd>
+                <dt>Title</dt><dd>Founder</dd>
+                <dt>Signature</dt>
+                <dd class="line sig"><svg viewBox="0 0 160 80" role="img" aria-label="Signature of Kabani Safaris (sample)"><path d="M8 62 C22 8 40 8 48 56 C54 66 74 70 92 30 C100 12 120 8 128 30 C136 48 146 50 158 36" fill="none" stroke="#1A3344" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></dd>
+                <dt>Date and place</dt><dd class="line">23 Dec 2026, Geneva (sample)</dd>
+              </dl>
+            </div>
+            <div class="party">
+              <h3>For Example Tours Ltd</h3>
+              <dl>
+                <dt>Name</dt><dd>Example Guide (sample)</dd>
+                <dt>Title</dt><dd>Founder</dd>
+                <dt>Signature</dt>
+                <dd class="line sig" id="sigBox"><span class="wait">Sign below, then your signature appears here</span></dd>
+                <dt>Date and place</dt><dd class="line" id="docWhen"><span class="wait">Added automatically</span></dd>
+              </dl>
+            </div>
+          </div>
+        </section>
+      </div>
+    </article>
+
+    <section class="card" id="sign" aria-labelledby="sd-h">
+      <h2 id="sd-h">Sign this agreement</h2>
+      <p class="hint">You can read the agreement first, close this page and come back: the signing steps stay here at the bottom. You can also download the PDF at any time with the button at the top.</p>
+
+      <div class="two">
+        <div>
+          <h3><span class="step">1</span>Draw your signature</h3>
+          <div class="pad-wrap" id="padWrap">
+            <canvas id="pad" role="img" aria-label="Signature box. Draw your signature here with a finger, a stylus or the mouse."></canvas>
+            <span class="pad-hint">Sign here</span>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button type="button" class="btn ghost small" id="undo">Undo last stroke</button>
+            <button type="button" class="btn ghost small" id="clear">Clear</button>
+            <label class="btn ghost small file">Use a photo instead
+              <input class="sr" type="file" id="photo" accept="image/*">
+            </label>
+          </div>
+        </div>
+        <div>
+          <h3><span class="step">2</span>Check the clean version</h3>
+          <div class="preview" id="preview" aria-live="polite">
+            <span class="empty" id="previewEmpty">Draw your signature to see the clean version.</span>
+            <canvas id="clean" hidden aria-label="Clean version of your signature"></canvas>
+          </div>
+          <div class="tune">
+            <label>Smoothing <span class="val" id="smoothVal">Medium</span>
+              <input type="range" id="smooth" min="0" max="3" step="1" value="2">
+            </label>
+            <label>Boldness <span class="val" id="boldVal">Medium</span>
+              <input type="range" id="bold" min="1" max="3" step="1" value="2">
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3><span class="step">3</span>Confirm and sign</h3>
+        <label class="field">Place of signing
+          <input type="text" id="place" value="Kampala, Uganda" autocomplete="off">
+        </label>
+        <p class="hint" style="margin:8px 0 12px">The date and time are not typed: they are recorded automatically when you press Sign, and shown in Geneva time.</p>
+        <label class="check"><input type="checkbox" id="agree"><span>I have read the agreement and I agree to sign it electronically.</span></label>
+        <div class="row" style="margin-top:14px">
+          <button type="button" class="btn" id="signBtn" disabled>Sign agreement</button>
+          <button type="button" class="btn ghost" id="again" hidden>Start again</button>
+        </div>
+        <p class="hint" id="status" role="status" aria-live="polite" style="margin-top:8px">Draw your signature to continue.</p>
+      </div>
+
+      <div class="record" id="record" hidden>
+        <h3>Record kept with the signed agreement</h3>
+        <dl>
+          <dt>Signed at</dt><dd id="rGeneva"></dd>
+          <dt>Same moment in UTC</dt><dd id="rUtc"></dd>
+          <dt>Place</dt><dd id="rPlace"></dd>
+          <dt>What was provided</dt><dd id="rOrig"></dd>
+          <dt>Agreement signed</dt><dd><code id="rHash0"></code></dd>
+          <dt>Original signature</dt><dd><code id="rHash1"></code></dd>
+          <dt>Clean signature</dt><dd><code id="rHash2"></code></dd>
+          <dt>Device</dt><dd id="rDev"></dd>
+        </dl>
+        <p class="hint">A fingerprint changes completely if even one dot of a file changes, so it proves the agreement and the original signature were not altered after signing. The signed PDF ends with a page showing this record.</p>
+        <div class="row">
+          <a class="btn small" id="dlSigned" download="Field-Partner-Agreement-signed.pdf">Download signed PDF</a>
+          <a class="btn ghost small" id="dlClean" download="signature-clean.png">Clean signature</a>
+          <a class="btn ghost small" id="dlOrig" download="signature-original">Original drawing</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="how">
+      <h2>How this works</h2>
+      <ul>
+        <li><b>One source.</b> The page you read and the PDF you download are built from the same text by the contract generator, so they always say the same thing.</li>
+        <li><b>Fixed rules, not AI.</b> The tidy-up only smooths shaky lines, evens out the thickness, tapers the ends and removes the background. It never redraws your shape.</li>
+        <li><b>The signature goes into the contract.</b> It is placed in the Partner's signature box of the PDF, found from the box's own position, followed by a record page with the time and the fingerprints.</li>
+        <li><b>The original is kept.</b> Your raw drawing or photo is stored next to the clean one, so anyone can check what was really signed. In this demo the time comes from your device; in the real portal it would come from the server.</li>
+        <li><b>Not in this demo:</b> a typed-name option for people who cannot draw, saving to the portal, and private storage. A lawyer should confirm the signature level before this is used on real contracts.</li>
+      </ul>
+    </section>
+  </div>
+
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="sign-tidy.js"></script>
+<script src="sign-pdf.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var PDF_URL = 'sample-agreement.pdf';
+  var pad = $('pad'), ctx = pad.getContext('2d');
+  var strokes = [], cur = null, photo = null, clean = null, signed = false;
+  var view = { w: 0, h: 0 };
+  var LEVELS = ['None', 'Light', 'Medium', 'Strong'], BOLD = ['', 'Light', 'Medium', 'Bold'];
+
+  /* the agreement text comes from the generator (same source as the PDF) */
+  fetch('sample-agreement-body.html').then(function (r) { return r.text(); }).then(function (h) {
+    $('body').innerHTML = h;
+    $('signNum').textContent = document.querySelectorAll('#body h2').length + 1;
+  }).catch(function () { $('body').textContent = 'The agreement could not be loaded.'; });
+
+  /* ---- the signature box ---- */
+  function fit() {
+    var r = pad.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 3);
+    if (!r.width) return;
+    pad.width = Math.round(r.width * dpr); pad.height = Math.round(r.height * dpr);
+    view = { w: r.width, h: r.height };
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawRaw();
+  }
+  function drawRaw() {
+    ctx.clearRect(0, 0, view.w, view.h);
+    if (photo) {
+      var s = Math.min(view.w / photo.img.naturalWidth, view.h / photo.img.naturalHeight);
+      var w = photo.img.naturalWidth * s, h = photo.img.naturalHeight * s;
+      ctx.drawImage(photo.img, (view.w - w) / 2, (view.h - h) / 2, w, h);
+      return;
+    }
+    ctx.strokeStyle = '#2D2D2D'; ctx.fillStyle = '#2D2D2D'; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    strokes.forEach(function (s) {
+      if (s.length === 1) { ctx.beginPath(); ctx.arc(s[0][0] * view.w, s[0][1] * view.h, 1.2, 0, 6.2832); ctx.fill(); return; }
+      ctx.beginPath(); ctx.moveTo(s[0][0] * view.w, s[0][1] * view.h);
+      for (var i = 1; i < s.length; i++) ctx.lineTo(s[i][0] * view.w, s[i][1] * view.h);
+      ctx.stroke();
+    });
+  }
+  function addPoint(e) {
+    var r = pad.getBoundingClientRect();
+    var x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+    cur.push([+x.toFixed(4), +y.toFixed(4), Math.round(e.timeStamp)]);
+  }
+  pad.addEventListener('pointerdown', function (e) {
+    if (photo || signed) return;
+    try { pad.setPointerCapture(e.pointerId); } catch (x) { /* a synthetic pointer has nothing to capture */ }
+    cur = []; strokes.push(cur); addPoint(e); drawRaw(); e.preventDefault();
+  });
+  pad.addEventListener('pointermove', function (e) {
+    if (!cur) return;
+    var list = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    (list.length ? list : [e]).forEach(addPoint); drawRaw();
+  });
+  function end() { if (!cur) return; cur = null; refresh(); }
+  pad.addEventListener('pointerup', end);
+  pad.addEventListener('pointercancel', end);
+  if ('ResizeObserver' in window) new ResizeObserver(fit).observe(pad); else window.addEventListener('resize', fit);
+
+  /* ---- keep the preview and the buttons in step ---- */
+  function say(msg, err) { var s = $('status'); s.textContent = msg; s.className = 'hint' + (err ? ' err' : ''); }
+  function refresh() {
+    var sm = +$('smooth').value, bd = +$('bold').value, has = photo || strokes.length;
+    $('smoothVal').textContent = LEVELS[sm]; $('boldVal').textContent = BOLD[bd];
+    $('padWrap').classList.toggle('has', !!has);
+    clean = null;
+    if (photo) clean = KabaniSignTidy.tidyPhoto(photo.img, bd);
+    else if (strokes.length) clean = KabaniSignTidy.tidyDrawing(strokes, view.w, view.h, sm, bd);
+    var cv = $('clean');
+    if (clean) { cv.width = clean.width; cv.height = clean.height; cv.getContext('2d').drawImage(clean, 0, 0); }
+    cv.hidden = !clean; $('previewEmpty').hidden = !!clean;
+    $('previewEmpty').textContent = (photo && !clean) ? 'We could not find a signature in this photo. Try again on plain white paper, in good light.' : 'Draw your signature to see the clean version.';
+    if (photo && !clean) $('previewEmpty').hidden = false;
+    gate();
+  }
+  function gate() {
+    var ok = !!clean && $('agree').checked && $('place').value.trim() && !signed;
+    $('signBtn').disabled = !ok;
+    if (signed) return;
+    if (!clean) say(photo ? 'Choose another photo, or press Clear to draw instead.' : 'Draw your signature to continue.');
+    else if (!$('agree').checked) say('Tick the box to agree, then press Sign agreement.');
+    else if (!$('place').value.trim()) say('Add the place of signing.');
+    else say('Ready to sign.');
+  }
+  $('smooth').addEventListener('input', refresh); $('bold').addEventListener('input', refresh);
+  $('agree').addEventListener('change', gate); $('place').addEventListener('input', gate);
+  $('undo').addEventListener('click', function () { if (!photo && !signed) { strokes.pop(); drawRaw(); refresh(); } });
+  $('clear').addEventListener('click', function () { if (signed) return; strokes = []; photo = null; $('photo').value = ''; drawRaw(); refresh(); });
+  $('photo').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f || signed) return;
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function () { strokes = []; photo = { img: img, file: f }; drawRaw(); refresh(); };
+    img.onerror = function () { say('That file could not be read as a picture.', true); };
+    img.src = url;
+  });
+
+  /* ---- signing: the system stamps the time; the original, the clean copy and the agreement are fingerprinted ---- */
+  function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  function sha(bytes) { return (window.crypto && crypto.subtle) ? crypto.subtle.digest('SHA-256', bytes).then(hex) : Promise.resolve('not available in this browser'); }
+  function toBlob(cv) { return new Promise(function (res) { cv.toBlob(res, 'image/png'); }); }
+  function size(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  function fmt(d, opts) { return new Intl.DateTimeFormat('en-GB', Object.assign({ timeZone: 'Europe/Zurich' }, opts)).format(d); }
+
+  $('signBtn').addEventListener('click', function () {
+    if (!clean || signed) return;
+    var now = new Date(), place = $('place').value.trim();
+    var geneva = fmt(now, { dateStyle: 'long', timeStyle: 'medium' }) + ' (Geneva time)';
+    var short = fmt(now, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) + ' Geneva';
+    var utc = now.toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC');
+    var origBytes, origText, origBlob, origName;
+    if (photo) {
+      origBytes = photo.file.arrayBuffer(); origText = 'A photo, ' + size(photo.file.size); origBlob = photo.file; origName = photo.file.name || 'signature-photo';
+    } else {
+      var pts = strokes.reduce(function (a, s) { return a + s.length; }, 0);
+      var json = JSON.stringify({ type: 'drawing', box: { w: Math.round(view.w), h: Math.round(view.h) }, strokes: strokes });
+      origBytes = Promise.resolve(new TextEncoder().encode(json)); origBlob = new Blob([json], { type: 'application/json' }); origName = 'signature-original.json';
+      origText = 'A drawing: ' + strokes.length + (strokes.length === 1 ? ' stroke, ' : ' strokes, ') + pts + ' points';
+    }
+    $('signBtn').disabled = true; say('Signing…');
+    var pdfBytes;
+    Promise.all([toBlob(clean), origBytes, fetch(PDF_URL).then(function (r) { return r.arrayBuffer(); })]).then(function (r) {
+      pdfBytes = r[2];
+      return Promise.all([r[0], r[0].arrayBuffer(), sha(r[1]), sha(pdfBytes)]);
+    }).then(function (r) {
+      var blob = r[0], pngBuf = r[1], hOrig = r[2], hPdf = r[3];
+      return sha(pngBuf).then(function (hClean) {
+        var dev = (navigator.userAgent || '').slice(0, 90);
+        return KabaniSignPdf.stamp(PDFLib, pdfBytes, {
+          png: new Uint8Array(pngBuf), title: 'Founder', dateShort: short, place: place, docTitle: 'Field Partner Agreement (sample)',
+          record: [['Signed at', geneva], ['Same moment in UTC', utc], ['Place', place], ['Signer', 'Example Guide (sample)'], ['What was provided', origText],
+                   ['Agreement signed', hPdf], ['Original signature', hOrig], ['Clean signature', hClean], ['Device', dev]],
+          note: 'This page records the signature. Each fingerprint is a SHA-256 value: it changes completely if even one byte of the file changes, so it shows the agreement and the original signature were not altered after signing.'
+        }).then(function (out) { return { blob: blob, hOrig: hOrig, hPdf: hPdf, hClean: hClean, out: out, dev: dev }; });
+      });
+    }).then(function (r) {
+      signed = true;
+      var url = URL.createObjectURL(r.blob), pdfUrl = URL.createObjectURL(new Blob([r.out], { type: 'application/pdf' }));
+      var box = $('sigBox'); box.textContent = '';
+      var im = new Image(); im.src = url; im.alt = 'Signature of Example Guide'; box.appendChild(im);
+      $('docWhen').textContent = short + ', ' + place;
+      $('rGeneva').textContent = geneva; $('rUtc').textContent = utc; $('rPlace').textContent = place; $('rOrig').textContent = origText;
+      $('rHash0').textContent = r.hPdf; $('rHash1').textContent = r.hOrig; $('rHash2').textContent = r.hClean; $('rDev').textContent = r.dev;
+      $('dlClean').href = url; $('dlOrig').href = URL.createObjectURL(origBlob); $('dlOrig').setAttribute('download', origName); $('dlSigned').href = pdfUrl;
+      /* the bar at the top now offers the signed copy */
+      $('dlMain').href = pdfUrl; $('dlMain').setAttribute('download', 'Field-Partner-Agreement-signed.pdf'); $('dlMain').textContent = 'Download signed PDF';
+      $('goSign').hidden = true; $('chip').textContent = 'Signed'; $('chip').className = 'chip done';
+      $('record').hidden = false; $('again').hidden = false; $('signBtn').hidden = true;
+      $('padWrap').classList.add('locked'); ['smooth', 'bold', 'place', 'agree', 'undo', 'clear', 'photo'].forEach(function (k) { $(k).disabled = true; });
+      say('Signed. The agreement now shows your signature, the date and time, and the record below was created.');
+      $('record').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+    }).catch(function (e) { say('Something went wrong while signing (' + (e && e.message ? e.message : 'unknown') + '). Please try again.', true); gate(); });
+  });
+  $('again').addEventListener('click', function () { location.reload(); });
+
+  fit(); refresh();
+})();
+</script>
+<script src="/kabani-test/test-banner.js"></script>
+</body>
+</html>

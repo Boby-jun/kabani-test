@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Your Trip — Kabani Safaris</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="theme-fonts/fonts.css">
+  <link rel="stylesheet" href="portal.css?v=20261224i">
+  <link rel="stylesheet" href="theme.css?v=1798367359">
+</head>
+<body>
+  <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+  <div class="sidebar-backdrop"></div>
+  <aside class="sidebar" id="site-menu">
+    <button class="sidebar-close" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+    <a class="sidebar-logo" href="#overview">Kabani <span>Safaris</span></a>
+    <div class="sidebar-sub">Client portal</div>
+    <nav class="sidebar-nav" id="nav">
+      <a href="#overview">Overview</a>
+      <a href="#itinerary">Itinerary</a>
+      <a href="#guide">Your guide</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#trip">Your trip</a>
+      <a href="#about">Prepare your departure</a>
+      <a href="#esim" class="gold">Travel eSIM</a>
+      <a href="#whatsnew" id="nav-wn" hidden>What's new</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a class="sidebar-web" id="side-admin" href="admin.html" data-icon="arrow-left" hidden>Back to admin</a>
+    <a class="sidebar-web" href="https://boby-jun.github.io/kabani-test/v2/" data-icon="arrow-left">Back to website</a>
+    <div class="sidebar-foot">
+      <div class="lang-switch" data-lang-switch></div>
+      Signed in as<br><span id="who"></span><br>
+      <a href="index.html" data-signout>Sign out</a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="admin-bar" id="admin-strip" role="region" aria-label="Admin preview" hidden><span><b>Admin preview</b><i> of this client page</i></span><a href="admin.html" data-icon="arrow-left">Back to admin</a></div>
+
+    <section id="overview" class="hero" style="padding-top:88px">
+      <div class="hero-in">
+        <h1 id="h-title"></h1>
+        <p class="lede" id="h-sub"></p>
+        <div class="hero-grid">
+          <div>
+            <div class="count"><b id="count-n">0</b><span id="count-l"></span></div>
+            <div class="stats" id="stats"></div>
+            <p class="trip-code" id="h-code" hidden></p>
+          </div>
+          <div class="ready">
+            <div class="ring"><svg viewBox="0 0 112 112" aria-hidden="true"><circle class="bg" cx="56" cy="56" r="46"/><circle class="fg" id="ring-fg" cx="56" cy="56" r="46"/></svg><strong id="ring-n">0%</strong></div>
+            <div class="ready-txt"><h2>Trip readiness</h2><p id="ready-p"></p><div id="ready-bars"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="card updates" id="updates-card" hidden></div>
+      <div class="card attn" id="attn" hidden></div>
+      <div class="stamps" id="stamps" aria-label="Milestones"></div>
+
+      <section id="itinerary">
+        <div class="sec-head"><h2>Your itinerary, day by day</h2><p class="lede">Tap a day to open it. Rafael adjusts details around wildlife and weather, and you always see the latest version here.</p></div>
+        <div class="timeline" id="days"></div>
+      </section>
+
+      <section id="guide">
+        <div class="sec-head"><h2>Your guide</h2></div>
+        <div class="card guide" id="guide-card"></div>
+      </section>
+
+      <section id="pricing">
+        <div class="sec-head"><h2>Your investment</h2></div>
+        <div class="card">
+          <div class="price-top">
+            <div><div class="price-total" id="p-total"></div><p class="price-note" id="p-note"></p></div>
+            <div>
+              <div class="bar" role="progressbar" aria-label="Amount paid" id="p-bar"><i></i></div>
+              <div class="pay-meta"><span id="p-paid"></span><span id="p-left"></span></div>
+            </div>
+          </div>
+          <div class="inst" id="inst"></div>
+        </div>
+        <div class="two">
+          <div class="card"><h3>Included</h3><ul class="list" id="inc"></ul></div>
+          <div class="card"><h3>Not included</h3><ul class="list no" id="exc"></ul></div>
+        </div>
+        <div class="card" id="offers-card" style="margin-top:28px" hidden><h3>What Kabani Safaris offers</h3><ul class="list" id="offers"></ul></div>
+        <p class="fine" id="policy">A booking is confirmed once at least 50% of the price is received. The balance is due 14 days before the safari starts. The full terms and conditions will be linked here.</p>
+      </section>
+
+      <section id="trip">
+        <div class="sec-head"><h2>Your trip, step by step</h2><p class="lede">What is confirmed, and what is left for you to do before you travel.</p></div>
+        <div class="card"><h3 style="margin-bottom:16px">Bookings</h3><div class="book" id="book"></div></div>
+        <div class="card" style="margin-top:28px">
+          <div class="todo-head"><h3>Before you travel</h3><span class="todo-count" id="todo-count"></span></div>
+          <div class="bar gold" role="progressbar" aria-label="Checklist progress" id="todo-bar"><i></i></div>
+          <div id="groups"></div>
+        </div>
+      </section>
+
+      <section id="about">
+        <div class="sec-head"><h2>Prepare your departure</h2><p class="lede">Tell your tour guide about your flights, your food and anything that would make the trip better. Only your guide sees this.</p></div>
+        <div class="card"><form id="about-form" autocomplete="off"><div class="form-grid" id="about-fields"></div>
+          <div class="row" style="margin-top:18px;align-items:center;gap:16px;flex-wrap:wrap"><button class="btn" type="submit">Save for my guide</button><span class="fine" id="about-msg" role="status" aria-live="polite"></span></div>
+          <p class="fine" style="margin-top:14px" id="about-share"></p>
+          <p class="fine" style="margin-top:8px">Please do not write medical details here. If something affects your safety, tell Rafael directly. You can change your answers at any time.</p></form></div>
+      </section>
+
+      <section id="esim">
+        <div class="esim">
+          <span class="badge" data-icon="signal"></span>
+          <div><h3>Stay connected with a travel eSIM</h3><p>No roaming bills and no SIM card. Activated in minutes, in more than 190 countries.</p></div>
+          <a class="btn" href="https://boby-jun.github.io/kabani-test/v2/travel-esim.html">Get your eSIM</a>
+        </div>
+      </section>
+
+      <section id="whatsnew" hidden>
+        <div class="sec-head"><h2>What's new in your portal</h2><p class="lede">New things you can now do here, newest first.</p></div>
+        <div class="card"><ol class="upd-list wn-list" id="wn-list"></ol></div>
+      </section>
+
+      <section id="contact">
+        <div class="sec-head"><h2>Asante sana. Questions?</h2><p class="lede">Rafael is available by phone every day until you are back home.</p></div>
+        <div class="contact">
+          <a class="card" id="wa" href="#"><span class="badge" data-icon="chat"></span><span><b>WhatsApp</b><small id="wa-n"></small></span></a>
+          <a class="card" id="em" href="#"><span class="badge" data-icon="mail"></span><span><b>Email</b><small id="em-n"></small></span></a>
+        </div>
+        <p class="web-back"><a class="btn ghost" href="https://boby-jun.github.io/kabani-test/v2/" data-icon="arrow-left">Back to kabanisafaris.com</a></p>
+        <p class="fine" data-th="trip-fine">Itinerary, lodges and activities can change with wildlife and weather. <a href="terms.html">Terms and conditions</a> and <a href="privacy.html">privacy notice</a>.</p>
+      </section>
+    </div>
+  </main>
+
+  <script src="vendor/supabase.js?v=1798367359"></script>
+  <script src="config.js?v=20261117a"></script>
+  <script src="i18n.js?v=20261224i"></script>
+  <script src="portal.js?v=20261224i"></script>
+  <script src="whatsnew.js?v=20261223a"></script>
+  <script>
+  portalStart('any').then(function () {
+    bindSignOut();
+    var trip = loadTrip(), todo = loadTodo();
+    var $ = function (id) { return document.getElementById(id); };
+    if (DB.admin) { $('admin-strip').hidden = false; $('side-admin').hidden = false; paintIcons(); }
+    if (!trip) {
+      $('nav').style.display = 'none'; $('who').textContent = DB.email;
+      document.querySelector('main').innerHTML = '<div class="wrap" style="padding:96px 24px"><div class="sec-head"><h1 style="font-size:clamp(30px,4vw,44px)">' + t('No trip here yet') + '</h1><p class="lede">' + esc(t('We could not find an active trip for {email}. Trip pages close 3 months after the trip ends. If you expect one, write to', { email: DB.email })) + ' <a href="mailto:reservations@kabanisafaris.com">reservations@kabanisafaris.com</a> ' + t('and we will sort it out.') + '</p></div><p><a class="btn ghost" href="' + WEBSITE + '" data-icon="arrow-left">' + t('Back to kabanisafaris.com') + '</a></p></div>';
+      paintIcons(); return;
+    }
+
+    setAllowedLanguages(tripLangCodes(trip), trip.defaultLang);
+    $('who').textContent = DB.email;
+    $('h-title').innerHTML = esc(trip.title).replace(/(\S+)$/, '<em>$1</em>');
+    $('h-sub').textContent = t('Welcome, {name}.', { name: trip.firstName }) + ' ' + t(trip.subtitle);
+
+    /* countdown */
+    var du = daysUntil(trip.start);
+    var nDays = trip.days.length, nights = Math.max(0, nDays - 1);
+    var end = addDays(trip.start, nDays - 1);
+    var target = du > 0 ? du : 0;
+    if (trip.code) { $('h-code').hidden = false; $('h-code').innerHTML = esc(t('Trip code')) + ' <b>' + esc(trip.code) + '</b>'; }
+    $('count-l').textContent = du > 0 ? t('days until your safari begins on {date}', { date: fmt(parseISO(trip.start), { day: 'numeric', month: 'long', year: 'numeric' }) })
+      : (du >= -(nDays - 1) ? t('You are on safari. Enjoy every moment.') : t('Welcome back. We hope it was unforgettable.'));
+    var n = $('count-n'), reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || target === 0) { n.textContent = target; }
+    else { var t0 = null; (function step(ts) { t0 = t0 || ts; var p = Math.min(1, (ts - t0) / 900); n.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); })(performance.now()); }
+
+    $('stats').innerHTML = (trip.stats || [[nDays, nDays === 1 ? 'day' : 'days'], [nights, nights === 1 ? 'night' : 'nights'], [trip.countries, trip.countries === 1 ? 'country' : 'countries']])
+      .filter(function (s) { return s[1] !== 'places'; })
+      .map(function (s) { return '<div class="stat"><b>' + s[0] + '</b><span>' + esc(t(s[1])) + '</span></div>'; }).join('');
+
+    /* itinerary */
+    $('days').innerHTML = trip.days.map(function (d, i) {
+      var date = fmt(addDays(trip.start, i), { weekday: 'long', day: 'numeric', month: 'long' });
+      return '<details class="day"' + (i === 0 ? ' open' : '') + '><summary><span class="day-no">' + t('Day {n}', { n: i + 1 }) + '</span><span><span class="day-title">' + esc(d.title) + '</span><span class="day-date">' + date + ' · ' + esc(d.place) + '</span></span>' + icon('chevron') + '</summary>' +
+        '<div class="day-body"><p>' + esc(d.desc) + '</p><div class="day-meta"><div>' + icon('bed') + '<span><small>' + t('Stay') + '</small>' + esc(d.stay) + '</span></div><div>' + icon('meal') + '<span><small>' + t('Meals') + '</small>' + esc(d.meals) + '</span></div></div></div></details>';
+    }).join('');
+
+    /* guide */
+    var g = trip.guide;
+    $('guide-card').innerHTML = '<div class="avatar">' + (mediaUrl(g.photo) ? '<img src="' + esc(mediaUrl(g.photo)) + '" alt="' + esc(g.name) + '">' : esc(g.name.charAt(0))) + '</div><div><h3>' + esc(g.name) + '</h3><p style="margin-top:2px;color:#6A5A4A">' + t('Based in {place}', { place: esc(g.base) }) + (g.daysLabel ? ' · ' + esc(g.daysLabel) : '') + '</p><p>' + esc(g.bio) + '</p><div class="tags">' + g.languages.map(function (l) { return '<span class="chip">' + esc(l) + '</span>'; }).join('') + '</div></div>';
+
+    /* contact the guide: inside the guide card, only when Rafael has switched it on for this trip and filled in a WhatsApp number or an email */
+    function igUrl(v) { v = String(v || '').trim(); if (!v) return ''; if (/^https?:\/\//i.test(v)) return v; v = v.replace(/^@/, ''); return /instagram\.com/i.test(v) ? 'https://' + v : 'https://instagram.com/' + v; }
+    var gShare = !!(g.share && (g.whatsapp || g.email || g.instagram)), gIgUrl = igUrl(g.instagram), gFirst = String(g.name || '').split(/\s+/)[0] || t('your guide'), gWa = String(g.whatsapp || '').replace(/[^0-9]/g, '');
+    if (gShare) {
+      $('guide-card').lastElementChild.insertAdjacentHTML('beforeend', '<div class="guide-contact"><h4>' + t('You can now contact your tour guide') + '</h4><p class="guide-contact-sub">' + t('Say hello to {name} before you travel and ask anything about the trip.', { name: esc(gFirst) }) + '</p>' +
+        '<div class="guide-actions">' +
+        (gWa ? '<a class="btn" href="https://wa.me/' + gWa + '" target="_blank" rel="noopener">' + icon('chat') + t('WhatsApp {name}', { name: esc(gFirst) }) + '</a>' : '') +
+        (g.email ? '<a class="btn ghost" href="mailto:' + esc(g.email) + '">' + icon('mail') + t('Email {name}', { name: esc(gFirst) }) + '</a>' : '') +
+        (gIgUrl ? '<a class="btn ghost" href="' + esc(gIgUrl) + '" target="_blank" rel="noopener">' + icon('camera') + t('Instagram') + '</a>' : '') +
+        '</div><p class="guide-lines">' + (g.whatsapp ? '<span><b>WhatsApp</b> ' + esc(g.whatsapp) + '</span>' : '') + (g.email ? '<span><b>' + t('Email') + '</b> ' + esc(g.email) + '</span>' : '') + '</p></div>');
+    }
+
+    /* prepare your departure: what the client tells the guide, kept in the client's own progress record.
+       One traveller: "About yourself". Two or more: "About your group", one card per person (Client 1, Client 2…). */
+    (function () {
+      var saved = todo.__info || {}, group = isGroupTrip(trip, saved), people;
+      if (saved.people && saved.people.length) people = saved.people.map(function (p) { var c = {}; for (var k in p) c[k] = p[k]; return c; });
+      else { var first = {}; PERSON_KEYS.forEach(function (k) { first[k] = saved[k] || ''; }); people = [first]; }
+      while (group && people.length < (+trip.travellers || 1)) people.push({});
+      var shared = clientInfoShared();
+      var fld = function (id, label, inner, cls) { return '<div class="field' + (cls ? ' ' + cls : '') + '"><label for="' + id + '">' + esc(label) + '</label>' + inner + '</div>'; };
+
+      function langBox(i, p) {
+        var on = String(p.languages || '').split(/\s*,\s*/).filter(Boolean), other = on.filter(function (l) { return CLIENT_LANGS.indexOf(l) < 0; }).join(', ');
+        var chosen = on.filter(function (l) { return CLIENT_LANGS.indexOf(l) >= 0; });
+        return '<div class="field ms"><span class="ms-l">' + esc(t(group ? 'Languages spoken' : 'Languages you speak')) + '</span><button type="button" class="ms-btn" data-ms aria-haspopup="true" aria-expanded="false"><span data-ms-t>' + esc(msText(chosen)) + '</span><i class="db-chev" aria-hidden="true"></i></button><div class="ms-pop" hidden>' +
+          CLIENT_LANGS.map(function (n) { return '<label class="ms-o"><input type="checkbox" data-lang value="' + esc(n) + '"' + (chosen.indexOf(n) >= 0 ? ' checked' : '') + '><span class="ms-sq" aria-hidden="true"></span><span class="ms-t">' + esc(t(n)) + '</span></label>'; }).join('') + '</div></div>' +
+          fld('ab-' + i + '-other', t('Another language'), '<input id="ab-' + i + '-other" data-other placeholder="' + esc(t('Any other language')) + '" value="' + esc(other) + '">');
+      }
+      function msText(on) { return !on.length ? t('Choose') : on.length <= 3 ? on.map(function (x) { return t(x); }).join(', ') : t('{n} selected', { n: on.length }); }
+      function personHtml(p, i) {
+        var inner = (group ? fld('ab-' + i + '-name', t('Name'), '<input id="ab-' + i + '-name" data-p="name" placeholder="' + esc(t('Client {n}', { n: i + 1 })) + '" value="' + esc(p.name || '') + '">', 'full') : '') +
+          fld('ab-' + i + '-diet', t('Dietary requirements'), '<input id="ab-' + i + '-diet" data-p="diet" placeholder="' + esc(t('Vegetarian, halal, no pork, no fish…')) + '" value="' + esc(p.diet || '') + '">') +
+          fld('ab-' + i + '-allergies', t('Food allergies'), '<input id="ab-' + i + '-allergies" data-p="allergies" placeholder="' + esc(t('Peanuts, shellfish… or none')) + '" value="' + esc(p.allergies || '') + '">') +
+          fld('ab-' + i + '-needs', t('Special needs'), '<textarea id="ab-' + i + '-needs" data-p="needs" rows="2" placeholder="' + esc(t('Step-free access, does not like the sun, extra time… (no medical details, please)')) + '">' + esc(p.needs || '') + '</textarea>', 'full') +
+          langBox(i, p);
+        if (!group) return '<div class="person form-grid" data-i="0">' + inner + '</div>';
+        return '<fieldset class="person" data-i="' + i + '"><legend>' + esc(p.name || t('Client {n}', { n: i + 1 })) + '</legend><div class="form-grid">' + inner + '</div>' + (people.length > 1 ? '<button type="button" class="btn ghost small" data-rm="' + i + '">' + esc(t('Remove {name}', { name: p.name || t('Client {n}', { n: i + 1 }) })) + '</button>' : '') + '</fieldset>';
+      }
+      function readPeople() {
+        return [].map.call($('about-fields').querySelectorAll('.person'), function (b) {
+          var o = {}; [].forEach.call(b.querySelectorAll('[data-p]'), function (el) { o[el.getAttribute('data-p')] = el.value.trim(); });
+          var on = [].map.call(b.querySelectorAll('[data-lang]:checked'), function (c) { return c.value; }), other = b.querySelector('[data-other]').value.trim();
+          o.languages = on.concat(other ? [other] : []).join(', '); return o;
+        });
+      }
+      function render() {
+        var lastG = '', html = '<h3 class="ab-group">' + esc(t(group ? 'About your group' : 'About yourself')) + '</h3>';
+        html += '<div class="people" id="ab-people">' + people.map(personHtml).join('') + '</div>';
+        html += group ? '<div class="ab-add"><button type="button" class="btn ghost small" id="ab-addp">' + esc(t('Add a traveller')) + '</button></div>' : '<div class="ab-add"><button type="button" class="btn ghost small" id="ab-addp">' + esc(t('Travelling with someone? Add another traveller')) + '</button></div>';
+        shared.forEach(function (f) {
+          var head = f.g !== lastG ? '<h3 class="ab-group">' + esc(t(f.g)) + '</h3>' : ''; lastG = f.g;
+          var v = esc(saved[f.k] || (f.k === 'whatsapp' ? trip.phone || '' : '')), id = 'ab-' + f.k, ph = ' placeholder="' + esc(t(f.ph || '')) + '"';
+          var hint = f.k === 'whatsapp' && trip.phone && !saved.whatsapp ? '<small class="fine">' + t('We took this number from your booking. Change it if another one suits you better.') + '</small>' : '';
+          html += head + '<div class="field' + (f.area ? ' full' : '') + '"' + (f.area ? ' style="grid-column:1/-1"' : '') + '><label for="' + id + '">' + esc(t(f.label)) + '</label>' + (f.k === 'whatsapp' ? phoneFieldHtml(id, saved[f.k] || trip.phone || '', '', ' data-k="whatsapp"') : f.area ? '<textarea id="' + id + '" data-k="' + f.k + '" rows="3"' + ph + '>' + v + '</textarea>' : '<input id="' + id + '" data-k="' + f.k + '"' + ph + ' value="' + v + '">') + hint + '</div>';
+        });
+        $('about-fields').innerHTML = html;
+      }
+      render();
+      var form = $('about-form');
+      function closeMs(except) { [].forEach.call(form.querySelectorAll('.ms-btn[aria-expanded="true"]'), function (b) { if (b !== except) { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.hidden = true; } }); }
+      form.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-ms]');
+        if (b) { var open = b.getAttribute('aria-expanded') === 'true'; closeMs(b); b.setAttribute('aria-expanded', String(!open)); b.nextElementSibling.hidden = open; return; }
+        if (e.target.closest('#ab-addp')) { people = readPeople(); group = true; people.push({}); render(); var last = form.querySelectorAll('.person'); var n = last[last.length - 1].querySelector('[data-p=name]'); if (n) n.focus(); return; }
+        var rm = e.target.closest('[data-rm]');
+        if (rm) { people = readPeople(); people.splice(+rm.getAttribute('data-rm'), 1); render(); }
+      });
+      form.addEventListener('change', function (e) { if (e.target.hasAttribute('data-lang')) { var box = e.target.closest('.ms'), on = [].map.call(box.querySelectorAll('[data-lang]:checked'), function (c) { return c.value; }); box.querySelector('[data-ms-t]').textContent = msText(on); } });
+      form.addEventListener('input', function (e) { if (e.target.getAttribute('data-p') === 'name') { var lg = e.target.closest('.person').querySelector('legend'); lg.textContent = e.target.value.trim() || t('Client {n}', { n: +e.target.closest('.person').getAttribute('data-i') + 1 }); } });
+      document.addEventListener('click', function (e) { if (!e.target.closest('.ms')) closeMs(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var o = form.querySelector('.ms-btn[aria-expanded="true"]'); if (o) { closeMs(); o.focus(); } } });
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var info = {}; for (var p in saved) info[p] = saved[p]; info.at = new Date().toISOString();
+        [].forEach.call($('about-fields').querySelectorAll('[data-k]'), function (el) { info[el.getAttribute('data-k')] = el.value.trim(); });
+        var wcc = document.getElementById('ab-whatsapp-cc'); if (wcc) info.whatsapp = phoneJoin(wcc.value, info.whatsapp);
+        var ppl = readPeople();
+        if (group) { info.people = ppl; PERSON_KEYS.forEach(function (k) { delete info[k]; }); }
+        else { delete info.people; PERSON_KEYS.forEach(function (k) { info[k] = ppl[0][k] || ''; }); }
+        todo.__info = info; $('about-msg').textContent = t('Saving…');
+        saveTodo(todo).then(function (ok) { $('about-msg').textContent = ok ? t('Saved. Your guide can see this.') : t('Could not save. Check your connection and try again.'); });
+      });
+      $('about-share').textContent = gShare ? t('You can now contact your tour guide, and they can contact you. They see your name, phone number and email, and what you write here.') : t('Your tour guide sees your phone number and email only once you have been given their contact details.');
+    })();
+
+    /* last updates: a dated record of what changed in this trip; "new" = since the visitor last opened the list */
+    (function () {
+      var gb = []; (trip.bookings || []).forEach(function (b) { var tk = guideTick(b, todo) && todo.__bk[bookingKey(b)]; if (tk && tk.at && b.status !== 'confirmed') gb.push({ id: 'gb-' + bookingKey(b), date: tk.at, text: t('Confirmed by your guide: {name}.', { name: b.name }) }); });
+      var ups = (trip.updates || []).concat(gb).sort(function (x, y) { return String(y.date).localeCompare(String(x.date)); });
+      if (!ups.length) return;
+      var key = 'kabani_seen_' + (trip.id || ''), seen = 0; try { seen = +localStorage.getItem(key) || 0; } catch (e) {}
+      var fresh = DB.admin ? 0 : ups.filter(function (u) { return +new Date(u.date) > seen; }).length;
+      var box = $('updates-card');
+      /* "Show me": each update that belongs to a part of the page gets a button that takes the visitor straight there. An update can name its target (u.link) or it is worked out from its text. */
+      var UPD_SECTIONS = ['overview', 'itinerary', 'guide', 'pricing', 'trip', 'about', 'esim', 'contact'];
+      function updTarget(u) {
+        if (u.link && UPD_SECTIONS.indexOf(u.link) >= 0) return u.link;
+        var x = String(u.text || '');
+        if (/Prepare your departure/i.test(x)) return 'about';
+        if (/^Day \d|day was removed|departure date/i.test(x)) return 'itinerary';
+        if (/Payment received|price of your trip|included in your trip/i.test(x)) return 'pricing';
+        if (/tour guide|Your guide is now/i.test(x) && !/Confirmed by your guide/i.test(x)) return 'guide';
+        if (/Confirmed|booking|checklist/i.test(x)) return 'trip';
+        return '';
+      }
+      function list() {
+        return ups.map(function (u) { var isNew = !DB.admin && +new Date(u.date) > seen, go = updTarget(u); return '<li' + (isNew ? ' class="is-new"' : '') + '><span class="upd-date">' + esc(fmt(new Date(u.date), { day: 'numeric', month: 'long', year: 'numeric' })) + (isNew ? ' <b class="upd-new">' + t('New') + '</b>' : '') + '</span><span class="upd-text">' + esc(u.text) + '</span>' + (go ? '<button type="button" class="btn ghost small upd-go" data-go="' + go + '">' + t('Show me') + '</button>' : '') + '</li>'; }).join('');
+      }
+      box.innerHTML = '<div class="attn-head"><span class="badge">' + icon('bell') + '</span><div><h3>' + t('Last updates') + '</h3><p>' + t('Changes to your trip, newest first.') + '</p></div><button type="button" class="btn ghost upd-btn" id="upd-btn" aria-expanded="false" aria-controls="upd-list">' + t('View last updates') + (fresh ? ' <b class="upd-count">' + fresh + '</b>' : '') + '</button></div><ol class="upd-list" id="upd-list" hidden></ol>';
+      box.hidden = false;
+      $('upd-list').addEventListener('click', function (e) {
+        var b = e.target.closest('.upd-go'); if (!b) return;
+        var el = document.getElementById(b.getAttribute('data-go')); if (!el) return;
+        var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+        el.classList.remove('upd-flash'); void el.offsetWidth; el.classList.add('upd-flash');
+        setTimeout(function () { el.classList.remove('upd-flash'); }, 2600);
+        if (history.replaceState) history.replaceState(null, '', '#' + el.id);
+      });
+      $('upd-btn').addEventListener('click', function () {
+        var open = this.getAttribute('aria-expanded') === 'true', ol = $('upd-list');
+        if (open) { ol.hidden = true; this.setAttribute('aria-expanded', 'false'); this.firstChild.textContent = t('View last updates'); return; }
+        ol.innerHTML = list(); ol.hidden = false; this.setAttribute('aria-expanded', 'true'); this.firstChild.textContent = t('Hide last updates');
+        var c = this.querySelector('.upd-count'); if (c) c.remove();
+        if (!DB.admin) { try { localStorage.setItem(key, String(Date.now())); } catch (e) {} }
+      });
+    })();
+
+    /* what's new in the portal (list kept in whatsnew.js); entries from the last 14 days carry a "New" tag */
+    (function () {
+      var items = (window.WHATS_NEW || []).slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+      if (!items.length) return;
+      var L = window.LANG || 'en', recent = Date.now() - 14 * 86400000;
+      $('wn-list').innerHTML = items.map(function (it) {
+        var x = it[L] || it.en, isNew = +new Date(it.date + 'T12:00:00') > recent;
+        return '<li><span class="upd-date">' + esc(fmt(new Date(it.date + 'T12:00:00'), { day: 'numeric', month: 'long', year: 'numeric' })) + (isNew ? ' <b class="upd-new">' + t('New') + '</b>' : '') + '</span><span class="upd-text"><b>' + esc(x.t) + '</b><br>' + esc(x.d) + '</span></li>';
+      }).join('');
+      $('whatsnew').hidden = false; $('nav-wn').hidden = false;
+      $('nav-wn').textContent = t("What's new");
+      $('whatsnew').querySelector('h2').textContent = t("What's new in your portal");
+      $('whatsnew').querySelector('.lede').textContent = t('New things you can now do here, newest first.');
+    })();
+
+    /* pricing */
+    var paid = paidSum(trip), left = Math.max(0, trip.price - paid), pct = trip.price ? Math.round(paid / trip.price * 100) : 0;
+    $('p-total').textContent = chf(trip.price);
+    $('p-note').textContent = tn(nDays, '{n} day', '{n} days') + ', ' + tn(nights, '{n} night', '{n} nights') + ', ' + trip.clientName;
+    $('p-paid').textContent = t('{amount} paid ({pct}%)', { amount: chf(paid), pct: pct });
+    $('p-left').textContent = left === 0 ? t('Fully paid') : t('{amount} remaining', { amount: chf(left) });
+    $('p-bar').setAttribute('aria-valuenow', pct);
+    $('inst').innerHTML = trip.payments.map(function (p, i) {
+      var s = paySignal(trip, i), last = i === trip.payments.length - 1;
+      return '<div><span><b style="font-weight:500">' + esc(t(p.note)) + '</b><small>' + (p.paid ? t('Received on') : t('Due on')) + ' ' + fmt(parseISO(p.date), { day: 'numeric', month: 'long', year: 'numeric' }) + (last && !p.paid ? t(', {n} days before departure', { n: finalDays(trip) }) : '') + '</small></span><span class="row"><b style="font-weight:500">' + chf(p.amount) + '</b>' +
+        (p.paid ? '<span class="chip ok">' + icon('check') + t('Paid') + '</span>' : (s ? sigChip(s) : '<span class="chip wait">' + t('Due') + '</span>')) + '</span></div>';
+    }).join('');
+    trip.included = trip.included.filter(Boolean); trip.excluded = trip.excluded.filter(Boolean);
+    $('inc').innerHTML = trip.included.map(function (x) { return '<li>' + icon('check') + '<span>' + esc(t(x)) + '</span></li>'; }).join('');
+    $('exc').innerHTML = trip.excluded.map(function (x) { return '<li>' + icon('x') + '<span>' + esc(t(x)) + '</span></li>'; }).join('');
+
+    if (trip.offers && trip.offers.length) { $('offers-card').hidden = false; $('offers').innerHTML = trip.offers.map(function (x) { return '<li>' + icon('check') + '<span>' + esc(t(x)) + '</span></li>'; }).join(''); }
+    if (trip.policy) $('policy').textContent = t(trip.policy);
+    else $('policy').textContent = t('A booking is confirmed once at least 50% of the price is received. The balance is due {n} days before the safari starts. The full terms and conditions will be linked here.', { n: finalDays(trip) });
+    if (trip.hero) $('overview').style.backgroundImage = "linear-gradient(180deg, rgba(26,51,68,0.5), rgba(26,51,68,0.9)), url('" + mediaUrl(trip.hero) + "')";
+    document.title = trip.title + ' — Kabani Safaris';
+
+    /* bookings */
+    $('book').innerHTML = trip.bookings.map(function (b) {
+      return '<div><span class="badge" style="width:42px;height:42px">' + icon(b.kind === 'stay' ? 'bed' : 'route') + '</span><span><b>' + esc(b.name) + '</b><small>' + esc(b.detail) + '</small></span>' +
+        (b.status === 'confirmed' ? '<span class="chip ok">' + icon('check') + t('Confirmed') + '</span>' : guideTick(b, todo) ? '<span class="chip ok">' + icon('check') + t('Confirmed by your guide') + '</span>' : '<span class="chip wait">' + t('Pending') + '</span>') + '</div>';
+    }).join('');
+
+    /* checklist + progress + stamps */
+    var lastStamps = null;
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /* send the client to what is missing, and light it up for a moment */
+    function flash(els) { els.forEach(function (e) { e.classList.add('hl'); }); setTimeout(function () { els.forEach(function (e) { e.classList.remove('hl'); }); }, 2600); }
+    function goTo(els, fallback) {
+      var list = els.filter(Boolean), first = list[0] || fallback; if (!first) return;
+      first.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+      if (list.length) flash(list);
+    }
+    function rows(id) { return [].slice.call($(id).children); }
+    function todoEl(id) { return document.querySelector('.todo[data-id="' + id + '"]'); }
+    function missingCounts() {
+      var docs = trip.checklist.filter(function (g) { return g.key === 'docs'; })[0];
+      return {
+        docs: docs ? docs.items.filter(function (i) { return !todo[i.id]; }).length : 0,
+        stays: trip.bookings.filter(function (b) { return b.kind === 'stay' && !bookingOk(b, todo); }).length
+      };
+    }
+    function missingFor(key) {
+      var payRows = rows('inst'), bookRows = rows('book');
+      var unpaid = payRows.filter(function (el, i) { return !trip.payments[i].paid; });
+      var pendingBk = bookRows.filter(function (el, i) { return !bookingOk(trip.bookings[i], todo); });
+      var open = function (g) { return g.items.map(function (i) { return !todo[i.id] && !(i.dynamic && paidSum(trip) >= trip.price) ? todoEl(i.id) : null; }).filter(Boolean); };
+      if (key === 'deposit') return { els: payRows.slice(0, 1).filter(function () { return !trip.payments[0].paid; }), fb: $('inst') };
+      if (key === 'stays') return { els: bookRows.filter(function (el, i) { return trip.bookings[i].kind === 'stay' && !bookingOk(trip.bookings[i], todo); }), fb: $('book') };
+      if (key === 'docs') { var g = trip.checklist.filter(function (x) { return x.key === 'docs'; })[0]; return { els: g ? open(g) : [], fb: document.querySelector('.group[data-key="docs"]') || $('groups') }; }
+      var items = [].concat.apply([], trip.checklist.map(open));
+      if (unpaid.length) return { els: unpaid, fb: $('inst'), note: t('Start with the payment.') };
+      if (pendingBk.length) return { els: pendingBk, fb: $('book'), note: t('These bookings are still pending with us.') };
+      if (items.length) return { els: items, fb: $('groups'), note: tn(items.length, '1 item left on your checklist.', '{n} items left on your checklist.') };
+      return { els: [], fb: $('stamps'), note: t('Everything is in place. See you in Kenya.') };
+    }
+    $('stamps').addEventListener('click', function (e) {
+      var b = e.target.closest('.stamp'); if (!b) return;
+      var m = missingFor(b.getAttribute('data-stamp')); goTo(m.els, m.fb); if (m.note) toast(m.note);
+    });
+    $('attn').addEventListener('click', function (e) {
+      var a = e.target.closest('a[data-ref]'); if (!a) return; e.preventDefault();
+      var ref = a.getAttribute('data-ref').split(':'), el = ref[0] === 'pay' ? rows('inst')[+ref[1]] : todoEl(ref[1]);
+      goTo([el], $(ref[0] === 'pay' ? 'pricing' : 'trip'));
+    });
+    function paintSignals() {
+      trip.checklist.forEach(function (g) { g.items.forEach(function (it) {
+        var b = document.querySelector('.todo[data-id="' + it.id + '"]'); if (!b) return;
+        var s = itemSignal(trip, todo, it), el = b.querySelector('.sig'), done = it.dynamic ? paidSum(trip) >= trip.price : !!todo[it.id];
+        el.innerHTML = (s && !done) ? sigChip(s) : '';
+      }); });
+      var al = alerts(trip, todo), box = $('attn');
+      box.hidden = !al.length;
+      if (al.length) {
+        var late = al.some(function (a) { return a.s.level === 'late'; });
+        box.innerHTML = '<div class="attn-head ' + (late ? 'late' : 'soon') + '"><span class="badge">' + icon('bell') + '</span><div><h3>' + (late ? t('Some things are overdue') : t('Coming up soon')) + '</h3><p>' + tn(al.length, '1 thing needs your attention before you travel.', '{n} things need your attention before you travel.') + '</p></div></div><ul>' +
+          al.map(function (a) { return '<li><a href="#' + a.where + '" data-ref="' + a.ref + '"><span class="l">' + esc(a.label) + '</span>' + sigChip(a.s) + icon('arrow') + '</a></li>'; }).join('') + '</ul>';
+      }
+      ['pricing', 'trip'].forEach(function (w) {
+        var link = document.querySelector('#nav a[href="#' + w + '"]'); if (!link) return;
+        var dot = link.querySelector('.nav-dot'); if (dot) dot.remove();
+        var here = al.filter(function (a) { return a.where === w; });
+        if (here.length) link.insertAdjacentHTML('beforeend', '<i class="nav-dot' + (here.some(function (a) { return a.s.level === 'late'; }) ? ' late' : '') + '" title="' + t('Needs attention') + '"></i>');
+      });
+    }
+    function paint(initial) {
+      var ts = todoStats(trip, todo), tp = ts.total ? Math.round(ts.done / ts.total * 100) : 0;
+      $('todo-count').textContent = t('{done} of {total} done', { done: ts.done, total: ts.total });
+      $('todo-bar').firstElementChild.style.width = tp + '%'; $('todo-bar').setAttribute('aria-valuenow', tp);
+      document.querySelectorAll('.group').forEach(function (el, gi) {
+        var items = trip.checklist[gi].items, d = items.filter(function (i) { return todo[i.id]; }).length;
+        el.querySelector('.gcount').textContent = d + ' / ' + items.length;
+      });
+      paintSignals();
+      var r = readiness(trip, todo);
+      $('ready-bars').innerHTML = topicBars(r, true);
+      $('ring-n').textContent = r.total + '%';
+      $('ring-fg').style.strokeDashoffset = 289 - 289 * r.total / 100;
+      $('ready-p').textContent = r.total === 100 ? t('Everything is in place. See you in Kenya.') : t('Payments, bookings and your checklist. Complete them to earn all four stamps.');
+      var st = stamps(trip, todo);
+      var missing = missingCounts(), fresh = function (i) { return initial || !lastStamps || (st[i].on && !lastStamps[i].on); };
+      $('stamps').innerHTML = st.map(function (s, i) {
+        var sub = s.on ? t('Earned') : s.key === 'docs' ? tn(missing.docs, '1 item left', '{n} items left') : s.key === 'stays' ? tn(missing.stays, '1 stay pending', '{n} stays pending') : s.key === 'ready' ? t('{n}% there', { n: r.total }) : t('Not yet');
+        return '<button type="button" class="stamp' + (s.on ? ' earned' : '') + (s.on && fresh(i) ? ' pop' : '') + '" data-stamp="' + s.key + '"><span class="badge">' + icon(s.on ? 'check' : s.icon) + '</span><b>' + s.label + '</b><span class="s-sub">' + sub + '</span><span class="s-go">' + (s.on ? t('View') : t('See what’s missing')) + icon('arrow') + '</span></button>';
+      }).join('');
+      if (lastStamps && !initial) st.forEach(function (s, i) { if (s.on && !lastStamps[i].on) toast(t('Stamp earned: {label}', { label: s.label })); });
+      lastStamps = st;
+    }
+    $('groups').innerHTML = trip.checklist.map(function (g) {
+      return '<div class="group" data-key="' + esc(g.key) + '"><h4><span>' + esc(t(g.group)) + '</span><span class="gcount"></span></h4>' + g.items.map(function (i) {
+        return '<button type="button" class="todo' + (todo[i.id] ? ' done' : '') + '" data-id="' + i.id + '" aria-pressed="' + (!!todo[i.id]) + '"><span class="box">' + icon('check') + '</span><span><b>' + esc(t(i.title)) + '</b><small>' + esc(itemDetail(trip, i)) + '</small></span><span class="sig"></span></button>';
+      }).join('') + '</div>';
+    }).join('');
+    $('groups').addEventListener('click', function (e) {
+      var b = e.target.closest('.todo'); if (!b) return;
+      var id = b.getAttribute('data-id'); todo[id] = !todo[id]; saveTodo(todo).then(function (ok) { if (!ok) toast(t('Could not save your tick. Check your connection and try again.')); });
+      b.classList.toggle('done', !!todo[id]); b.setAttribute('aria-pressed', !!todo[id]);
+      paint(false);
+    });
+    paint(true);
+    // fill bars after first paint so they animate
+    requestAnimationFrame(function () { requestAnimationFrame(function () { $('p-bar').firstElementChild.style.width = pct + '%'; }); });
+
+    /* contact */
+    var wa = trip.contact.whatsapp;
+    $('wa').href = 'https://wa.me/' + wa.replace(/[^0-9]/g, ''); $('wa-n').textContent = wa;
+    $('em').href = 'mailto:' + trip.contact.email; $('em-n').textContent = trip.contact.email;
+
+    /* active nav */
+    var links = [].slice.call(document.querySelectorAll('#nav a'));
+    var secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+    function onScroll() { var y = window.scrollY + 140, cur = 0; secs.forEach(function (s, i) { if (s && s.offsetTop <= y) cur = i; }); links.forEach(function (a, i) { a.classList.toggle('active', i === cur); }); }
+    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  });
+  </script>
+<script src="/kabani-test/test-banner.js"></script>
+</body>
+</html>
