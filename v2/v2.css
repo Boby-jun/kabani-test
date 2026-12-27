@@ -142,7 +142,7 @@
 .cta ~ .share-row, .share-row + .cta { margin-top: 0; }
 article .share-row:not(:first-of-type) { margin: 40px 0 8px; }
 @media (hover: hover) { .share-btn:hover { background: var(--sun); color: var(--ink); } }
-.share-dlg { border: 0; border-radius: 28px; padding: 0; background: var(--bone); color: var(--ink); width: min(520px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); overflow: auto; box-shadow: 0 30px 90px rgba(23,17,11,.4); }
+.share-dlg { margin: auto; border: 0; border-radius: 28px; padding: 0; background: var(--bone); color: var(--ink); width: min(520px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); overflow: auto; box-shadow: 0 30px 90px rgba(23,17,11,.4); }
 .share-dlg::backdrop { background: rgba(23,17,11,.55); }
 .share-pane { padding: clamp(20px, 4vw, 30px); }
 .share-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
