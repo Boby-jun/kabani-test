@@ -317,6 +317,10 @@ h3 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
 .table td:last-child .row { display: grid; grid-template-columns: auto 1fr; gap: 6px; }
 .table td:last-child .row a:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .table td:last-child .btn.small { padding: 0 11px; letter-spacing: 0.05em; }
+/* Trips list: the four actions form one tidy block, two equal columns (manage on top, preview below) */
+.table td:last-child .row.trip-acts { display: grid; grid-template-columns: repeat(2, 8.75rem); gap: 8px; max-width: none; justify-content: stretch; }
+.table td:last-child .row.trip-acts .btn { width: 100%; justify-content: center; text-align: center; }
+.table td:last-child .row.trip-acts .btn:last-child:nth-child(3) { grid-column: 1 / -1; }
 .table td .tb { min-width: 112px; }
 .table th, .table td { padding-right: 10px; }
 .table td.dl { padding-right: 12px; }
@@ -514,6 +518,7 @@ button.stamp:active { transform: scale(0.97); }
   .table tbody td:last-child:not(.empty) { grid-area: 3 / 2 / 4 / 4; padding-top: 14px; }
   .table td:last-child .row { justify-content: flex-end; gap: 6px; }
   .table td:last-child .row .btn { flex: 0 0 auto; }
+  .table td:last-child .row.trip-acts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .table tbody td.empty { grid-area: 1 / 1 / 2 / 4; padding: 28px 0; }
 }
 
