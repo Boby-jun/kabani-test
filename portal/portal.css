@@ -1258,3 +1258,17 @@ small.gp-code { display: block; font-variant-numeric: tabular-nums; letter-spaci
 @media (max-width: 768px) { .dpanel .kpis, .dpanel .kpis.two { grid-template-columns: 1fr; } .dcard { min-height: 124px; padding-right: 40px; } }
 @container (max-width: 559px) { .dpanel .kpis, .dpanel .kpis.two { grid-template-columns: 1fr; } }
 @media (max-width: 768px) { .dash-wrap { padding-top: 76px; } }
+
+/* guide trips: one compact filter row (search, date, clear, count) */
+.gt-filter { padding: 16px 22px; margin-bottom: 20px; }
+.gt-frow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 14px; }
+.gt-frow .field { margin: 0; }
+.gt-q { flex: 0 1 320px; min-width: 200px; }
+.gt-d { flex: 0 1 190px; min-width: 150px; }
+.gt-clear { flex: none; min-height: 48px; }
+.gt-count { margin-left: auto; padding-bottom: 12px; white-space: nowrap; }
+@media (max-width: 768px) {
+  .gt-q { flex: 1 1 100%; }
+  .gt-d { flex: 1 1 0; }
+  .gt-count { flex: 1 1 100%; margin-left: 0; padding-bottom: 0; }
+}
