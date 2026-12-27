@@ -219,3 +219,16 @@ main { padding-inline: clamp(20px, 3.4vw, 56px); }
 /* travel eSIM card: the card is a light bone panel in this look, so its text is ink (it stays white only on the dark card of the old look) */
 .esim h3 { color: var(--ink); }
 .esim p { color: var(--ink); opacity: .78; }
+
+/* ---- admin dashboard (new look): soft bone topic cards, the open one in sun orange ---- */
+.dcard { background: var(--bone); border: 0; border-radius: 22px; color: var(--ink); padding: 18px 46px 18px 20px; }
+.dcard[aria-expanded="true"] { background: var(--sun); }
+.dcard:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.dc-l { font-weight: 700; font-size: .9375rem; }
+.dc-big { font-weight: 700; }
+.dc-of, .dc-s { color: var(--muted); }
+.dcard[aria-expanded="true"] .dc-of, .dcard[aria-expanded="true"] .dc-s { color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .dcard:hover { background: #fbf5e9; } .dcard[aria-expanded="true"]:hover { background: var(--sun); } }
+.yr button { border: 0; border-radius: 50%; background: var(--bone); }
+.dash-edit { border: 0; border-radius: 22px; background: var(--bone); }
+.dp-head h2 { font-weight: 400; }

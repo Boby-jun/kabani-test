@@ -1206,13 +1206,36 @@ small.gp-code { display: block; font-variant-numeric: tabular-nums; letter-spaci
 .pp-none { padding: 14px; font-size: 14px; color: var(--muted); }
 @media (hover: hover) and (pointer: fine) { .pp-opt:hover { background: var(--tan-pale, #F1E6D6); } }
 
-/* ---- admin dashboard (28 Dec 2026) ---- */
-.dash-sec { margin-top: 48px; }
-.dash-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
-.dash-head h2 { font-size: clamp(24px, 2.6vw, 32px); }
-.dash-head p { color: var(--muted); font-size: 15px; margin-top: 4px; max-width: 62ch; line-height: 1.5; }
-.dash-sec .kpis { margin-bottom: 16px; }
-.kpis.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* ---- admin dashboard: a row of topic cards, the open one shows its details underneath ---- */
+.dash-wrap { max-width: 1180px; padding-top: clamp(28px, 4vw, 52px); container-type: inline-size; }
+.dash-top { margin-bottom: 24px; }
+.dash-top h1 { font-size: clamp(32px, 3.6vw, 46px); }
+.dash-top .lede { margin-top: 8px; font-size: clamp(16px, 1.4vw, 18px); }
+.dcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.dcards .dcard:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.dcard { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 132px; padding: 16px 44px 16px 18px; text-align: left; font: inherit; color: var(--dark); background: var(--off-white); border: 2px solid var(--dark); cursor: pointer; transition: background-color .18s var(--ease, ease-out), transform .12s ease-out; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.dcard:active { transform: scale(0.985); }
+.dcard[aria-expanded="true"] { background: var(--ochre); }
+.dcard:focus-visible { outline: 3px solid var(--navy-dark); outline-offset: 3px; }
+.dc-l { font-size: 15px; font-weight: 600; line-height: 1.3; }
+.dc-big { font-size: clamp(24px, 2.1vw, 30px); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; margin-top: 2px; }
+.dc-big.neg { color: var(--alert-dark); }
+.dc-of { font-size: 14px; font-weight: 500; color: var(--muted); }
+.dcard[aria-expanded="true"] .dc-of, .dcard[aria-expanded="true"] .dc-s { color: var(--dark); }
+.dc-s { font-size: 14px; line-height: 1.4; color: var(--muted); }
+.dc-ch { position: absolute; top: 14px; right: 14px; width: 24px; height: 24px; display: grid; place-items: center; transition: transform .2s ease-out; }
+.dc-ch svg { width: 20px; height: 20px; }
+.dcard[aria-expanded="true"] .dc-ch { transform: rotate(180deg); }
+@media (hover: hover) and (pointer: fine) { .dcard:hover { background: #fff; } .dcard[aria-expanded="true"]:hover { background: var(--ochre); } }
+@media (prefers-reduced-motion: reduce) { .dcard, .dc-ch { transition: none; } }
+.dpanel { margin-top: 24px; scroll-margin-top: 16px; }
+.dpanel[hidden] { display: none; }
+.dp-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.dp-head h2 { font-size: clamp(24px, 2.4vw, 32px); }
+.dp-note { color: var(--muted); font-size: 15px; line-height: 1.5; margin: 6px 0 16px; max-width: 62ch; }
+.dpanel .kpis { gap: 12px; margin-bottom: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dpanel .kpis.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dpanel .kpis:last-child { margin-bottom: 0; }
 .kpi .mbar { height: 12px; margin-top: 10px; min-width: 0; }
 .kpi.neg b { color: var(--alert-dark); }
 .kpi.key.neg b { color: #FFB9A8; }
@@ -1227,12 +1250,9 @@ small.gp-code { display: block; font-variant-numeric: tabular-nums; letter-spaci
 .dash-edit { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; padding: 18px 20px 6px; border: 2px solid var(--dark); background: var(--off-white); margin-bottom: 16px; }
 .dash-edit .field { flex: 1 1 200px; }
 .dash-edit .row { margin-bottom: 14px; }
-.dash-note { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0 0 14px; }
-.dash-sec .fin td:first-child a { color: inherit; text-decoration: none; }
-@media (hover: hover) and (pointer: fine) { .dash-sec .fin td:first-child a:hover { text-decoration: underline; text-underline-offset: 3px; } }
-@media (max-width: 768px) { .kpis.two { grid-template-columns: 1fr; } }
-/* the dashboard's cards stay three across (the plain .kpis grid goes to five on very wide screens) */
-.dash-sec .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.dash-sec .kpis.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.dash-sec .kpi b { white-space: normal; }
-@media (max-width: 768px) { .dash-sec .kpis, .dash-sec .kpis.two { grid-template-columns: 1fr; } }
+.dpanel .fin td:first-child a { color: inherit; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .dpanel .fin td:first-child a:hover { text-decoration: underline; text-underline-offset: 3px; } }
+@container (min-width: 560px) { .dcards { grid-template-columns: repeat(3, minmax(0, 1fr)); } .dcards .dcard:last-child:nth-child(odd) { grid-column: auto; } }
+@container (min-width: 980px) { .dcards { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 768px) { .dpanel .kpis, .dpanel .kpis.two { grid-template-columns: 1fr; } .dcard { min-height: 124px; padding-right: 40px; } }
+@container (max-width: 559px) { .dpanel .kpis, .dpanel .kpis.two { grid-template-columns: 1fr; } }

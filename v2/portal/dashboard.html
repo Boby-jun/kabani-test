@@ -11,8 +11,8 @@
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="theme-fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261228b">
-  <link rel="stylesheet" href="theme.css?v=1798406230">
+  <link rel="stylesheet" href="portal.css?v=20261228c">
+  <link rel="stylesheet" href="theme.css?v=1798406638">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -34,13 +34,13 @@
   </aside>
 
   <main>
-    <div class="wrap">
-      <div class="sec-head"><h1 style="font-size:clamp(34px,4.4vw,54px)">Dashboard</h1><p class="lede">Where the business stands today: this year’s objective, the trips on safari right now, what is coming, and the money in and out. Every amount is in CHF.</p></div>
-      <div id="view" aria-live="polite"><p class="empty-note">Loading…</p></div>
+    <div class="wrap dash-wrap">
+      <div class="sec-head dash-top"><h1>Dashboard</h1><p class="lede">Where the business stands today. Open a card to see the details. Every amount is in CHF.</p></div>
+      <div id="view"><p class="empty-note">Loading…</p></div>
     </div>
   </main>
 
-  <script src="vendor/supabase.js?v=1798406230"></script>
+  <script src="vendor/supabase.js?v=1798406638"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261224i"></script>
   <script src="portal.js?v=20261224i"></script>
@@ -64,85 +64,113 @@
     var $ = function (id) { return document.getElementById(id); };
     $('who').textContent = DB.email;
     var year = +(new URLSearchParams(location.search).get('year')) || new Date().getFullYear(), editing = false;
+    var CARDS = ['obj', 'cur', 'up', 'paid', 'ahead'], open = 'obj';
+    try { var sv = localStorage.getItem('kabani_dash_open'); if (sv !== null) open = CARDS.indexOf(sv) > -1 ? sv : ''; } catch (e) {}
     var longShort = { day: 'numeric', month: 'short', year: 'numeric' };
     function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+    function num(n) { return money(n).replace(/^CHF\s*/, ''); }
     function people(t) { return Math.max(1, +t.travellers || 1); }
     function nDays(t) { return (t.days || []).length || 1; }
     function status(t) { if (!t.start) return 'nodate'; var du = daysUntil(t.start); return du > 0 ? 'upcoming' : (-du < nDays(t) ? 'current' : 'past'); }
     function bar(n, of) { var p = of > 0 ? Math.max(0, Math.min(100, Math.round(n / of * 100))) : 0; return '<span class="mbar" role="img" aria-label="' + p + ' percent"><i style="width:' + p + '%"></i></span>'; }
     function kpi(label, big, small, cls) { return '<div class="kpi' + (cls ? ' ' + cls : '') + '"><span class="kpi-l">' + label + '</span><b>' + big + '</b><small>' + small + '</small></div>'; }
     function link(t) { return '<a href="admin.html?trip=' + encodeURIComponent(t.id) + '"><b>' + esc(t.clientName || 'Client') + '</b></a><small class="sub">' + esc(t.title) + '</small>'; }
+    function tripsTable(list, cols, rowFn) {
+      if (!list.length) return '';
+      return '<div class="card"><div class="table-wrap"><table class="fin"><thead><tr>' + cols.map(function (c, i) { return '<th' + (i ? ' class="num"' : '') + '>' + c + '</th>'; }).join('') + '</tr></thead><tbody>' + list.map(rowFn).join('') + '</tbody></table></div></div>';
+    }
+    function sumP(l) { return l.reduce(function (n, t) { return n + (+t.price || 0); }, 0); }
+    function sumC(l) { return l.reduce(function (n, t) { return n + people(t); }, 0); }
 
-    function objective() {
-      var yr = tripIds().map(function (id) { return DB.trips[id]; }).filter(function (t) { return t.start && +t.start.slice(0, 4) === year; });
+    function render(focusId) {
+      var all = tripIds().map(function (id) { return DB.trips[id]; }), cur = [], up = [];
+      all.forEach(function (t) { var s = status(t); if (s === 'current') cur.push(t); else if (s === 'upcoming') up.push(t); });
+      up.sort(function (a, b) { return a.start.localeCompare(b.start); });
+
+      /* year objective */
+      var yr = all.filter(function (t) { return t.start && +t.start.slice(0, 4) === year; });
       var booked = 0, got = 0, gone = 0; yr.forEach(function (t) { booked += +t.price || 0; got += tripIn(t).recv; if (status(t) === 'past') gone++; });
       var ob = SET.objectives[year] || {}, gt = +ob.trips || 0, gr = +ob.revenue || 0;
-      var tc = kpi('Trips objective', yr.length + ' <span class="kpi-of">' + (gt ? 'of ' + gt : 'no objective set') + '</span>',
-        (gt ? Math.round(yr.length / gt * 100) + '% of the objective' + (yr.length < gt ? ', ' + plural(gt - yr.length, 'trip') + ' to go' : ', reached') + '. ' : '') + gone + ' travelled, ' + (yr.length - gone) + ' still to travel.') ;
+
+      /* money, over all trips */
+      var rin = 0, rout = 0, fin = 0, fout = 0, noCost = 0, est = false, missing = 0;
+      all.forEach(function (t) { var i = tripIn(t), o = tripOut(t); rin += i.recv; rout += o.paid; fin += Math.max(0, i.price - i.recv); fout += o.owe; if (!o.count && i.price) noCost++; if (o.est) est = true; missing += o.unknown; });
+      var ap = est ? '≈ ' : '';
+      function net(a, b, label, sm) { var n = a - b; return kpi(label, signed(n), sm, 'key' + (n < 0 ? ' neg' : '')); }
+
+      var cards = {
+        obj: { label: 'Year objective', big: yr.length, of: gt ? 'of ' + gt + ' trips in ' + year : (yr.length === 1 ? 'trip' : 'trips') + ' in ' + year, sub: gr ? 'CHF ' + num(booked) + ' of ' + num(gr) : 'No objective set' },
+        cur: { label: 'Current trips', big: cur.length, of: cur.length === 1 ? 'trip on safari' : 'trips on safari', sub: cur.length ? plural(sumC(cur), 'client') + ', ' + money(sumP(cur)) : 'Nobody travelling today' },
+        up: { label: 'Trips upcoming', big: up.length, of: up.length === 1 ? 'trip ahead' : 'trips ahead', sub: up.length ? plural(sumC(up), 'client') + ', ' + money(sumP(up)) : 'Nothing booked ahead' },
+        paid: { label: 'Money so far', big: signed(rin - rout), of: 'net', sub: 'In ' + num(rin) + ', out ' + num(rout), neg: rin - rout < 0 },
+        ahead: { label: 'Still to come', big: signed(fin - fout), of: 'net', sub: 'In ' + num(fin) + ', out ' + ap + num(fout), neg: fin - fout < 0 }
+      };
+
+      var panels = {};
+      var tc = kpi('Trips', yr.length + ' <span class="kpi-of">' + (gt ? 'of ' + gt : 'no objective set') + '</span>',
+        (gt ? Math.round(yr.length / gt * 100) + '% of the objective' + (yr.length < gt ? ', ' + plural(gt - yr.length, 'trip') + ' to go' : ', reached') + '. ' : '') + gone + ' travelled, ' + (yr.length - gone) + ' still to travel.');
       tc = tc.replace('</small></div>', '</small>' + (gt ? bar(yr.length, gt) : '') + '</div>');
-      var rc = kpi('Revenue objective', money(booked) + ' <span class="kpi-of">' + (gr ? 'of ' + money(gr) : 'no objective set') + '</span>',
+      var rc = kpi('Revenue', money(booked) + ' <span class="kpi-of">' + (gr ? 'of ' + money(gr) : 'no objective set') + '</span>',
         (gr ? Math.round(booked / gr * 100) + '% of the objective' + (booked < gr ? ', ' + money(gr - booked) + ' to go' : ', reached') + '. ' : '') + money(got) + ' received so far.');
       rc = rc.replace('</small></div>', '</small>' + (gr ? bar(booked, gr) : '') + '</div>');
       var form = '';
       if (editing) form = '<form class="dash-edit" id="obj-form"><div class="field"><label for="o-trips">Trips in ' + year + '</label><input id="o-trips" type="number" min="0" step="1" inputmode="numeric" value="' + (gt || '') + '" placeholder="For example 12"></div>' +
         '<div class="field"><label for="o-rev">Revenue in ' + year + ' (CHF)</label><input id="o-rev" type="number" min="0" step="100" inputmode="numeric" value="' + (gr || '') + '" placeholder="For example 80000"></div>' +
         '<span class="row"><button class="btn green small" type="submit" data-icon="check">Save objective</button><button class="btn ghost small" type="button" id="obj-cancel">Cancel</button></span></form>';
-      return '<section class="dash-sec"><div class="dash-head"><div><h2>Year objective</h2><p>Trips are counted by departure year. Revenue is the agreed price of those trips.</p></div>' +
-        '<div class="yr" role="group" aria-label="Year"><button type="button" id="yr-prev" aria-label="Previous year">' + icon('chevron') + '</button><b>' + year + '</b><button type="button" id="yr-next" aria-label="Next year">' + icon('chevron') + '</button></div></div>' +
-        '<div class="kpis two">' + tc + rc + '</div>' + form +
-        (SET.error ? '<p class="dash-note">' + esc(SET.error) + '</p>' : (editing ? '' : '<button class="btn ghost small" type="button" id="obj-edit">' + (gt || gr ? 'Change the objective' : 'Set the objective') + '</button>')) + '</section>';
-    }
+      panels.obj = '<div class="dp-head"><h2>Year objective</h2><div class="yr" role="group" aria-label="Year"><button type="button" id="yr-prev" aria-label="Previous year">' + icon('chevron') + '</button><b>' + year + '</b><button type="button" id="yr-next" aria-label="Next year">' + icon('chevron') + '</button></div></div>' +
+        '<p class="dp-note">Trips are counted by departure year. Revenue is the agreed price of those trips.</p><div class="kpis two">' + tc + rc + '</div>' + form +
+        (SET.error ? '<p class="dp-note">' + esc(SET.error) + '</p>' : (editing ? '' : '<button class="btn ghost small" type="button" id="obj-edit">' + (gt || gr ? 'Change the objective' : 'Set the objective') + '</button>'));
 
-    function tripsTable(list, cols, rowFn, empty) {
-      if (!list.length) return empty ? '<p class="empty-note">' + empty + '</p>' : '';
-      return '<div class="card"><div class="table-wrap"><table class="fin"><thead><tr>' + cols.map(function (c, i) { return '<th' + (i ? ' class="num"' : '') + '>' + c + '</th>'; }).join('') + '</tr></thead><tbody>' + list.map(rowFn).join('') + '</tbody></table></div></div>';
-    }
-
-    function render() {
-      var all = tripIds().map(function (id) { return DB.trips[id]; }), cur = [], up = [];
-      all.forEach(function (t) { var s = status(t); if (s === 'current') cur.push(t); else if (s === 'upcoming') up.push(t); });
-      up.sort(function (a, b) { return a.start.localeCompare(b.start); });
-      var sumP = function (l) { return l.reduce(function (n, t) { return n + (+t.price || 0); }, 0); }, sumC = function (l) { return l.reduce(function (n, t) { return n + people(t); }, 0); };
-
-      var curSec = '<section class="dash-sec"><div class="dash-head"><div><h2>Current trips</h2><p>Trips on safari today.</p></div></div>' +
+      panels.cur = '<div class="dp-head"><h2>Current trips</h2></div><p class="dp-note">Trips on safari today.</p>' +
         '<div class="kpis">' + kpi('Trips on safari', cur.length, cur.length ? cur.map(function (t) { return esc(t.firstName || t.clientName); }).join(', ') : 'Nobody is travelling today') + kpi('Clients', sumC(cur), sumC(cur) === 1 ? 'person on safari' : 'people on safari') + kpi('Revenue', money(sumP(cur)), 'Agreed price of these trips') + '</div>' +
         tripsTable(cur, ['Client', 'Today', 'Guide', 'Revenue'], function (t) {
           var day = -daysUntil(t.start) + 1;
           return '<tr><td data-label="Client">' + link(t) + '</td><td class="num" data-label="Today">Day ' + day + ' of ' + nDays(t) + '</td><td class="num" data-label="Guide">' + esc(t.guide && t.guide.name || '–') + '</td><td class="num" data-label="Revenue">' + money(+t.price || 0) + '</td></tr>';
-        }, '') + '</section>';
+        });
 
-      var upSec = '<section class="dash-sec"><div class="dash-head"><div><h2>Trips upcoming</h2><p>Every trip that has not started yet, soonest first.</p></div></div>' +
+      panels.up = '<div class="dp-head"><h2>Trips upcoming</h2></div><p class="dp-note">Every trip that has not started yet, soonest first.</p>' +
         '<div class="kpis">' + kpi('Trips upcoming', up.length, up.length ? 'Next departure ' + esc(fmt(parseISO(up[0].start), longShort)) + ' (in ' + plural(daysUntil(up[0].start), 'day') + ')' : 'No trip booked ahead') + kpi('Clients', sumC(up), sumC(up) === 1 ? 'person booked' : 'people booked') + kpi('Revenue', money(sumP(up)), 'Agreed price of these trips') + '</div>' +
-        tripsTable(up, ['Client', 'Departure', 'Price', 'Received'], function (t) {
+        (up.length ? tripsTable(up, ['Client', 'Departure', 'Price', 'Received'], function (t) {
           var i = tripIn(t), d = daysUntil(t.start);
           return '<tr><td data-label="Client">' + link(t) + '</td><td class="num" data-label="Departure">' + esc(fmt(parseISO(t.start), longShort)) + '<small class="sub">in ' + plural(d, 'day') + '</small></td><td class="num" data-label="Price">' + (i.price ? money(i.price) : '–') + '</td><td class="num" data-label="Received">' + (i.price ? money(i.recv) + bar(i.recv, i.price) : '–') + '</td></tr>';
-        }, 'No upcoming trips yet.') + '</section>';
+        }) : '<p class="empty-note">No upcoming trips yet.</p>');
 
-      /* money: everything received and paid so far, then everything still to come, over all trips */
-      var rin = 0, rout = 0, fin = 0, fout = 0, noCost = 0, est = false, missing = 0;
-      all.forEach(function (t) { var i = tripIn(t), o = tripOut(t); rin += i.recv; rout += o.paid; fin += Math.max(0, i.price - i.recv); fout += o.owe; if (!o.count && i.price) noCost++; if (o.est) est = true; missing += o.unknown; });
-      var ap = est ? '≈ ' : '';
-      function net(a, b, label, sm) { var n = a - b; return kpi(label, signed(n), sm, 'key' + (n < 0 ? ' neg' : '')); }
-      var soFar = '<section class="dash-sec"><div class="dash-head"><div><h2>Money so far</h2><p>All trips: what clients have paid you and what you have paid out.</p></div></div><div class="kpis">' +
-        kpi('Total revenue', money(rin), 'Client payments received') + kpi('Total expenses', money(rout), 'Paid to guides and suppliers') + net(rin, rout, 'Net revenue', 'Revenue minus expenses') + '</div></section>';
-      var ahead = '<section class="dash-sec"><div class="dash-head"><div><h2>Still to come</h2><p>All trips: what clients still owe you and what you still have to pay.</p></div></div><div class="kpis">' +
+      panels.paid = '<div class="dp-head"><h2>Money so far</h2></div><p class="dp-note">All trips: what clients have paid you and what you have paid out.</p><div class="kpis">' +
+        kpi('Total revenue', money(rin), 'Client payments received') + kpi('Total expenses', money(rout), 'Paid to guides and suppliers') + net(rin, rout, 'Net revenue', 'Revenue minus expenses') + '</div>';
+
+      panels.ahead = '<div class="dp-head"><h2>Still to come</h2></div><p class="dp-note">All trips: what clients still owe you and what you still have to pay.</p><div class="kpis">' +
         kpi('Forward revenue', money(fin), 'Client payments still due') + kpi('Forward expenses', ap + money(fout), 'Still to pay to guides and suppliers') + net(fin, fout, 'Forward net revenue', 'Forward revenue minus forward expenses') + '</div>' +
-        '<p class="hint">' + (noCost ? plural(noCost, 'trip') + (noCost === 1 ? ' has' : ' have') + ' no costs entered yet, so the net looks higher than it will be. ' : '') + (est ? 'Amounts marked ≈ follow today’s exchange rate, so they can still move. ' : '') + (missing ? plural(missing, 'payment') + ' without an exchange rate ' + (missing === 1 ? 'is' : 'are') + ' left out. ' : '') + 'Costs are entered on the Payments page.</p></section>';
+        '<p class="hint">' + (noCost ? plural(noCost, 'trip') + (noCost === 1 ? ' has' : ' have') + ' no costs entered yet, so the net looks higher than it will be. ' : '') + (est ? 'Amounts marked ≈ follow today’s exchange rate, so they can still move. ' : '') + (missing ? plural(missing, 'payment') + ' without an exchange rate ' + (missing === 1 ? 'is' : 'are') + ' left out. ' : '') + 'Costs are entered on the Payments page.</p>';
 
-      $('view').innerHTML = objective() + curSec + upSec + soFar + ahead;
+      $('view').innerHTML = '<div class="dcards" role="group" aria-label="Dashboard topics">' + CARDS.map(function (id) {
+        var c = cards[id], on = open === id;
+        return '<button type="button" class="dcard" id="dc-' + id + '" aria-expanded="' + on + '" aria-controls="dpanel"><span class="dc-l">' + c.label + '</span>' +
+          '<span class="dc-big' + (c.neg ? ' neg' : '') + '">' + c.big + ' <span class="dc-of">' + c.of + '</span></span><span class="dc-s">' + c.sub + '</span><span class="dc-ch" aria-hidden="true">' + icon('chevron') + '</span></button>';
+      }).join('') + '</div><div id="dpanel" class="dpanel" role="region"' + (open ? ' aria-labelledby="dc-' + open + '">' + panels[open] : ' hidden>') + '</div>';
       paintIcons($('view'));
-      $('yr-prev').onclick = function () { year--; editing = false; render(); };
-      $('yr-next').onclick = function () { year++; editing = false; render(); };
-      if ($('obj-edit')) $('obj-edit').onclick = function () { editing = true; render(); $('o-trips').focus(); };
-      if ($('obj-cancel')) $('obj-cancel').onclick = function () { editing = false; render(); };
+
+      CARDS.forEach(function (id) {
+        $('dc-' + id).onclick = function () {
+          open = open === id ? '' : id; editing = false;
+          try { localStorage.setItem('kabani_dash_open', open); } catch (e) {}
+          render('dc-' + id);
+          var pn = $('dpanel');
+          if (open && pn.getBoundingClientRect().top > window.innerHeight - 220) pn.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+        };
+      });
+      if ($('yr-prev')) $('yr-prev').onclick = function () { year--; editing = false; render('yr-prev'); };
+      if ($('yr-next')) $('yr-next').onclick = function () { year++; editing = false; render('yr-next'); };
+      if ($('obj-edit')) $('obj-edit').onclick = function () { editing = true; render('o-trips'); };
+      if ($('obj-cancel')) $('obj-cancel').onclick = function () { editing = false; render('obj-edit'); };
       if ($('obj-form')) $('obj-form').onsubmit = function (e) {
         e.preventDefault();
         var d = { trips: Math.max(0, Math.round(+$('o-trips').value || 0)), revenue: Math.max(0, Math.round(+$('o-rev').value || 0)) };
         sb.from('admin_settings').upsert({ id: 'objective-' + year, data: d }).then(function (r) {
           if (r.error) { console.error(r.error); toast('Could not save the objective. Try again.'); return; }
-          SET.objectives[year] = d; editing = false; render(); toast('Objective saved for ' + year + '.');
+          SET.objectives[year] = d; editing = false; render('obj-edit'); toast('Objective saved for ' + year + '.');
         });
       };
+      if (focusId && $(focusId)) $(focusId).focus({ preventScroll: true });
     }
     render();
   });
