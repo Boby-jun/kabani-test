@@ -57,7 +57,7 @@ h3 { font-size: 1.1875rem; line-height: 1.2; }
 
 /* ---- layout ---- */
 main { padding-inline: clamp(20px, 3.4vw, 56px); }
-section { padding-top: 56px; }
+@media (min-width: 769px) { section { padding-top: 56px; } }
 .sec-head { margin-bottom: 26px; }
 .proto-strip { background: var(--sun); color: var(--ink); }
 
@@ -127,3 +127,30 @@ section { padding-top: 56px; }
 /* ---- phone: the sidebar becomes the slide-in menu, keep it ink with a sun menu button ---- */
 .menu-toggle { background: var(--sun); color: var(--ink); border: 0; border-radius: 999px; }
 .sidebar-close { color: var(--bone); }
+
+/* ---- small caption labels: sentence case, no wide tracking (forced, the old rules are many and specific) ---- */
+.ms-l, .lbl, .m-label, .pay-head b, .ci-cols small, .group h4, .kpi-l, .db-dl dt, .lang-group h4, .tr-group h4, .gp-kicker, .gt-head,
+.ab-group, .gp-group, .gp-glance dt, .gp-phase, .db-trips h4, .fin th, .guide-head b, .day-no, .day-meta small, .td-tag, .upd-new, .guide-edit .cover legend,
+.proto-date, .stamp .s-go, .trip-code, .trip-code b, .gp-code b, .back {
+  text-transform: none !important; letter-spacing: 0 !important; }
+.ms-l, .lbl, .m-label, .kpi-l, .db-dl dt, .gp-glance dt, .guide-head b, .fin th { font-size: .875rem; font-weight: 700; color: var(--muted); }
+.lang-group h4, .tr-group h4, .db-trips h4, .group h4, .gp-group, .ab-group { font-family: var(--display); font-weight: 400; font-size: 1.0625rem; color: var(--ink); }
+.td-tag, .upd-new { border-radius: 999px; }
+
+/* "Back to website" and similar sidebar buttons */
+.sidebar-web { border: 0; border-radius: 999px; background: rgba(243, 234, 217, .12); color: var(--bone); font-size: .9375rem; text-transform: none; letter-spacing: 0; }
+@media (hover: hover) and (pointer: fine) { .sidebar-web:hover { background: var(--sun); color: var(--ink); } }
+.admin-bar a { border: 0; border-radius: 999px; }
+
+/* ---- segmented controls: one rounded track, ink for the chosen button ---- */
+.seg, .td-seg { gap: 2px; padding: 2px; }
+.seg button, .td-seg button, .seg button + button, .td-seg button:first-child, .td-seg button { border: 0; border-radius: 999px; font-size: .9375rem; font-weight: 600; }
+.seg button[aria-selected="true"], .td-seg button[aria-pressed="true"] { background: var(--ink); color: var(--bone); }
+@media (hover: hover) and (pointer: fine) {
+  .seg button[aria-selected="false"]:hover, .td-seg button:not([aria-pressed="true"]):hover { background: var(--sun); color: var(--ink); }
+}
+@media (max-width: 768px) { .seg { border-radius: 24px; } .seg button { border-radius: 20px; } }
+
+/* phone: menu button in sentence case; table cell captions (the small labels above each value) */
+.menu-toggle { font: 600 .9375rem/1 var(--text); letter-spacing: 0; text-transform: none; padding: 12px 18px 12px 14px; }
+.table td::before, .fin td::before, .legal td::before, .table td[data-l]::before, [data-label]::before { text-transform: none !important; letter-spacing: 0 !important; font-size: .8125rem; font-weight: 700; color: var(--muted); }
