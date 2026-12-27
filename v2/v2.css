@@ -125,3 +125,6 @@
 
 /* footer: no car, no big wordmark; give the legal line breathing room */
 .foot .cols { padding-bottom: clamp(40px, 6vw, 88px); }
+
+/* Field Notes: air between the language switch and the heading */
+.lang-bar-end { margin-bottom: clamp(16px, 4vw, 28px); }
