@@ -171,3 +171,10 @@ main { padding-inline: clamp(20px, 3.4vw, 56px); }
 .badge { background: var(--sand-2); border: 0; color: var(--forest); }
 .day summary { border-radius: 18px; }
 .day-no { color: var(--muted); }
+
+/* ---- last roundings: small boxed items become pills, captions in the muted ink ---- */
+.stat { border-radius: 999px; }
+.trip-code b, .gp-code b, code.trip-code, .db-trip code, .ga-code code, #gcode { border-radius: 999px; }
+.gp-glance dt, dl dt, .gp-row dt, .gp-k { color: var(--muted); }
+.stats .stat, .gp-stats .stat { border-color: var(--ctl); }
+.hero .stat { border-color: rgba(243, 234, 217, .55); }
