@@ -128,3 +128,10 @@
 
 /* Field Notes: air between the language switch and the heading */
 .lang-bar-end { margin-bottom: clamp(16px, 4vw, 28px); }
+
+/* header (desktop): orange underline and orange hover on "Plan your journey" (same sun as Start planning) */
+@media (min-width: 1081px) {
+  .menu a:not(.btn)::after { background: var(--sun); height: 4px; }
+  .menu .btn { transition: transform .25s var(--out), background-color .2s, color .2s; }
+  .menu .btn.ink:hover, .menu .btn.ink:focus-visible { background: var(--sun); color: var(--ink); }
+}
