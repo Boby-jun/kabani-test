@@ -23,7 +23,7 @@
   var m = document.cookie.match(/(?:^|; )kb_portal=(client|admin)/);
   if (m) document.querySelectorAll('a.nav-login').forEach(function (a) {
     var admin = m[1] === 'admin';
-    a.href = 'https://boby-jun.github.io/kabani-test/v2/portal/' + (admin ? 'admin.html' : 'trip.html');
+    a.href = 'https://boby-jun.github.io/kabani-test/v2/portal/' + (admin ? 'dashboard.html' : 'trip.html');
     a.lastChild.nodeValue = admin ? 'Admin' : 'My trip';
   });
 })();
