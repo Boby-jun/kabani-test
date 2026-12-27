@@ -1,31 +1,6 @@
-// Home page: greeting, sun game, photo viewer, map.
+// Home page: sun game, photo viewer, map.
 (function () {
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // ── GREETING ── "Welcome" in 49 languages, Swahili first
-  var words = [
-    ['Karibu','sw'], ['Bienvenue','fr'], ['Bienvenido','es'], ['Bem-vindo','pt'], ['欢迎','zh'],
-    ['स्वागत है','hi'], ['مرحباً','ar'], ['স্বাগতম','bn'], ['Добро пожаловать','ru'], ['خوش آمدید','ur'], ['Selamat datang','id'],
-    ['Willkommen','de'], ['ようこそ','ja'], ['स्वागत आहे','mr'], ['స్వాగతం','te'], ['Hoş geldiniz','tr'], ['வரவேற்கிறோம்','ta'],
-    ['歡迎','yue'], ['Chào mừng','vi'], ['환영합니다','ko'], ['Benvenuto','it'], ['ยินดีต้อนรับ','th'], ['આપનું સ્વાગત છે','gu'],
-    ['Sugeng rawuh','jv'], ['Witamy','pl'], ['Ласкаво просимо','uk'], ['ਜੀ ਆਇਆਂ ਨੂੰ','pa'], ['ಸ್ವಾಗತ','kn'], ['സ്വാഗതം','ml'],
-    ['Barka da zuwa','ha'], ['ကြိုဆိုပါတယ်','my'], ['Welkom','nl'], ['Bine ați venit','ro'], ['Καλώς ήρθατε','el'], ['Vítejte','cs'],
-    ['Välkommen','sv'], ['Üdvözöljük','hu'], ['ברוכים הבאים','he'], ['እንኳን ደህና መጡ','am'], ['Siyakwamukela','zu'], ['Ẹ káàbọ̀','yo'],
-    ['Nnọọ','ig'], ['Maligayang pagdating','fil'], ['स्वागत छ','ne'], ['සාදරයෙන් පිළිගනිමු','si'], ['ស្វាគមន៍','km'], ['Murakaza neza','rw'],
-    ['Soo dhawoow','so'], ['Xush kelibsiz','uz']
-  ];
-  var greet = document.getElementById('greet'), gi = 0, names = new Intl.DisplayNames(['en'], { type: 'language' });
-  function next() {
-    greet.classList.add('swap');
-    setTimeout(function () {
-      gi = (gi + 1) % words.length;
-      var w = words[gi], b = greet.firstElementChild;
-      b.textContent = w[0]; b.lang = w[1]; b.dir = 'auto';
-      greet.lastElementChild.textContent = 'welcome in ' + names.of(w[1]);
-      greet.classList.remove('swap');
-    }, 380);
-  }
-  if (!calm) setInterval(next, 3000);
 
   // ── SUN GAME ── the sun in the photo is the Kabani ball; catch it with the paddle
   (function() {
