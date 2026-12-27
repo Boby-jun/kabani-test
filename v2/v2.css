@@ -166,6 +166,6 @@ article .share-row:not(:first-of-type) { margin: 40px 0 8px; }
 @media (max-width: 380px) { .share-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* home logo: "Safaris" in the sun orange, like the portal menu. On the pale scroll bar a deeper orange keeps it readable; in the open phone menu (sun background) it follows the text colour. */
-body.home .logo-s { color: var(--sun); }
-.stuck .top .logo-s { color: #b86500; }
-.menu-open .top .logo-s { color: inherit; }
+body.home .logo-s { color: var(--sun); text-shadow: 0 1px 8px rgba(23, 17, 11, .55), 0 0 2px rgba(23, 17, 11, .35); } /* soft shadow so the orange lifts off the sunset photo */
+.stuck .top .logo-s { color: #b86500; text-shadow: none; }
+.menu-open .top .logo-s { color: inherit; text-shadow: none; }
