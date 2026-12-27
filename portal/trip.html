@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="portal.css?v=20261224i">
-  <link rel="stylesheet" href="wildlife.css?v=20261227c">
+  <link rel="stylesheet" href="wildlife.css?v=20261227d">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -145,7 +145,7 @@
     </div>
   </main>
 
-  <script src="vendor/supabase.js?v=1798401668"></script>
+  <script src="vendor/supabase.js?v=1798402036"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261224i"></script>
   <script src="portal.js?v=20261224i"></script>
@@ -190,6 +190,26 @@
       return '<details class="day"' + (i === 0 ? ' open' : '') + '><summary><span class="day-no">' + t('Day {n}', { n: i + 1 }) + '</span><span><span class="day-title">' + esc(d.title) + '</span><span class="day-date">' + date + ' · ' + esc(d.place) + '</span></span>' + icon('chevron') + '</summary>' +
         '<div class="day-body"><p>' + esc(d.desc) + '</p><div class="day-meta"><div>' + icon('bed') + '<span><small>' + t('Stay') + '</small>' + esc(d.stay) + '</span></div><div>' + icon('meal') + '<span><small>' + t('Meals') + '</small>' + esc(d.meals) + '</span></div></div></div></details>';
     }).join('');
+
+    /* the trip moves forward by itself: today's card opens and is tagged "Today", days that have passed are tagged "Done" */
+    var dayEls = [].slice.call(document.querySelectorAll('#days details.day')), lastCur = -99;
+    function paintDays() {
+      var cur = -daysUntil(trip.start); /* position of today in the trip: negative = not started, beyond the last day = finished */
+      dayEls.forEach(function (el, i) {
+        var past = i < cur, today = i === cur, no = el.querySelector('.day-no'), f = no.querySelector('.day-flag');
+        el.classList.toggle('past', past); el.classList.toggle('today', today);
+        if (!past && !today) { if (f) f.remove(); return; }
+        if (!f) { f = document.createElement('span'); no.appendChild(f); }
+        f.className = 'day-flag ' + (past ? 'done' : 'now');
+        f.innerHTML = (past ? icon('check') : '') + esc(t(past ? 'Done' : 'Today'));
+      });
+      if (cur === lastCur) return; /* only on a new day, so a card the client closed stays closed */
+      lastCur = cur;
+      if (cur < 0) return;
+      dayEls.forEach(function (el, i) { if (i === cur) el.open = true; else if (i < cur) el.open = false; });
+    }
+    paintDays();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) paintDays(); }); /* a page left open overnight catches up */
 
     /* guide */
     var g = trip.guide;
