@@ -68,7 +68,7 @@
     </div>
   </div>
 
-  <script src="vendor/supabase.js?v=1798403487"></script>
+  <script src="vendor/supabase.js?v=1798403724"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261224f"></script>
   <script src="portal.js?v=20261224f"></script>
@@ -114,7 +114,7 @@
         $('lede').textContent = t('Signing you in…');
         if (PREVIEW) { location.replace(getRole() === 'guide' ? 'guide.html' : 'trip.html?trip=indre-demo'); return; }
         sb.rpc('is_admin').then(function (r) {
-          if (r.data === true) { location.replace('admin.html'); return; }
+          if (r.data === true) { location.replace('dashboard.html'); return; }
           if (getRole() === 'guide') { location.replace('guide.html'); return; }
           /* anyone on a guide card in the Database, with no trip of their own, lands on the guide portal whichever button they pressed */
           Promise.all([sb.from('trips').select('id'), sb.rpc('my_guide_ids')]).then(function (rs) {

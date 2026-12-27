@@ -10,16 +10,17 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261227f">
+  <link rel="stylesheet" href="portal.css?v=20261228a">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
   <div class="sidebar-backdrop"></div>
   <aside class="sidebar" id="site-menu">
     <button class="sidebar-close" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
-    <a class="sidebar-logo" href="#trips">Kabani <span>Safaris</span></a>
+    <a class="sidebar-logo" href="dashboard.html">Kabani <span>Safaris</span></a>
     <div class="sidebar-sub">Admin</div>
     <nav class="sidebar-nav" id="nav">
+      <a href="dashboard.html">Dashboard</a>
       <a href="#trips">Client trips</a>
       <a href="guide-trips.html">Guide trips</a>
       <div class="nav-trip" id="trip-menu" hidden>
@@ -256,7 +257,7 @@
     </form>
   </dialog>
 
-  <script src="vendor/supabase.js?v=1798403487"></script>
+  <script src="vendor/supabase.js?v=1798403724"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261224i"></script>
   <script src="portal.js?v=20261224i"></script>
@@ -322,7 +323,7 @@
     /* the trip's sections live in one dropdown, so the side menu never needs to scroll */
     function tripMenu(open) { $('trip-menu-list').hidden = !open; $('trip-menu-btn').setAttribute('aria-expanded', open ? 'true' : 'false'); }
     /* All trips (and the logo) take you back to the plain list: the open trip closes and the trip menu goes away */
-    [].forEach.call(document.querySelectorAll('.sidebar-logo, #nav > a[href="#trips"]'), function (a) {
+    [].forEach.call(document.querySelectorAll('#nav > a[href="#trips"]'), function (a) {
       a.addEventListener('click', function (e) { e.preventDefault(); if (editorOpen) closeEditor(); else $('trips').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     });
     $('trip-menu-btn').addEventListener('click', function () { tripMenu($('trip-menu-list').hidden); });

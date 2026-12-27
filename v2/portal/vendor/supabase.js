@@ -3,7 +3,7 @@
    No sign-in, no server, no emails. Edits stay on this device.
    ?demo-reset  puts the sample data back.   ?real=1  switches to the real test database (sign-in needed).   ?real=0  back to demo. */
 (function () {
-  var SEEDV = '2026-12-22-code3';
+  var SEEDV = '2026-12-28-dash1';
   var qs = location.search;
   try {
     if (/[?&]real=1\b/.test(qs)) localStorage.setItem('kabani_real', '1');
@@ -58,7 +58,16 @@
     ];
     trips[0].updates = [3, 9, 20].map(function (n, i) { return { id: 'u-' + i, date: new Date(Date.now() - n * 86400000).toISOString(), text: ['Payment received: Down payment.', 'Day 2 (Bwindi) was updated.', 'Confirmed: Sample Forest Camp.'][i] }; });
     trips[0].phone = '+41 79 000 00 00'; trips[0].bookings = [{ id: 'b1', name: 'Sample Lodge, Entebbe', detail: 'Night 1, bed and breakfast', status: 'pending', kind: 'stay' }, { id: 'b2', name: 'Sample Forest Camp, Bwindi', detail: 'Night 2, full board', status: 'pending', kind: 'stay' }, { id: 'b3', name: 'Gorilla permit, Bwindi', detail: 'Day 2 trek', status: 'confirmed', kind: 'other' }]; trips[0].guideUpdates = [2, 6, 12].map(function (n, i) { return { id: 'gu-' + i, date: new Date(Date.now() - n * 86400000).toISOString(), text: ['New task: Check dietary needs with every lodge.', 'Day 2 (Bwindi) was updated.', 'You and the client can now contact each other. Their phone number and email are in "Client contact".'][i] }; }); trips[1].travellers = 2; trips[1].phone = '+49 151 000 000 00';
-    trips[0].id = 'indre-demo'; trips[1].id = 'maya-demo'; trips[2].id = 'lukas-demo';
+    /* for the Dashboard: one trip on safari right now, one finished */
+    trips.push(trip('Sofia Rossi', 'sofia@example.com', 'Tanzania northern circuit', -1, 8900, [
+      { id: 1, amount: 4450, date: iso(-110), note: 'Down payment', paid: true },
+      { id: 2, amount: 4450, date: iso(-40), note: 'Final balance', paid: true }], g2,
+      [d('Arusha', 'Day 1: Arrival', 'Meet your guide in Arusha.', 'Sample Lodge'), d('Serengeti', 'Day 2: Game drive', 'Full day in the Serengeti.', 'Sample Tented Camp'), d('Ngorongoro', 'Day 3: Crater', 'Descend into the crater.', 'Sample Lodge'), d('Arusha', 'Day 4: Departure', 'Transfer to the airport.', 'None')]));
+    trips.push(trip('Tom Walker', 'tom@example.com', 'Uganda chimps and gorillas', -60, 5400, [
+      { id: 1, amount: 2700, date: iso(-170), note: 'Down payment', paid: true },
+      { id: 2, amount: 2700, date: iso(-90), note: 'Final balance', paid: true }], g1,
+      [d('Entebbe', 'Day 1: Arrival', 'Airport pick-up.', 'Sample Lodge'), d('Kibale', 'Day 2: Chimps', 'Chimpanzee trek.', 'Sample Forest Camp')]));
+    trips[0].id = 'indre-demo'; trips[1].id = 'maya-demo'; trips[2].id = 'lukas-demo'; trips[3].id = 'sofia-demo'; trips[4].id = 'tom-demo';
     var rows = trips.map(function (t) { return { id: t.id, client_email: t.email, data: t, updated_at: new Date().toISOString() }; });
     var td = function (id, title, note, group, priority, pos, topic) { return { id: id, data: { title: title, note: note, link: '', group: group, topic: topic || '', pos: pos, priority: priority, done: false, added: iso(-1) } }; };
     return {
@@ -86,6 +95,10 @@
         { id: 'c-1', trip_id: 'indre-demo', data: { supplier: 'Kofi Mensah', supplierId: 'g-1', label: 'Guide fee', currency: 'EUR', amount: 5000, pays: [
           { id: 'p-1', amount: 2500, due: iso(-100), paid: true, paidOn: iso(-100), rate: 0.93, rateManual: true },
           { id: 'p-2', amount: 2500, due: iso(30), paid: false, paidOn: '', rate: '', rateManual: false }] } },
+        { id: 'c-3', trip_id: 'sofia-demo', data: { supplier: 'Amina Wekesa', supplierId: 'g-2', label: 'Guide and lodges', currency: 'CHF', amount: 6200, due: iso(-30), paid: false, paidOn: '', rate: '', rateManual: false, pays: [
+          { id: 'p-3', amount: 4000, due: iso(-60), paid: true, paidOn: iso(-60), rate: 1, rateManual: false },
+          { id: 'p-4', amount: 2200, due: iso(5), paid: false, paidOn: '', rate: '', rateManual: false }] } },
+        { id: 'c-4', trip_id: 'tom-demo', data: { supplier: 'Kofi Mensah', supplierId: 'g-1', label: 'Guide fee', currency: 'CHF', amount: 3600, due: iso(-70), paid: true, paidOn: iso(-70), rate: '', rateManual: false } },
         { id: 'c-2', trip_id: 'maya-demo', data: { supplier: 'Sample Lodges', supplierId: '', label: 'Lodges', currency: 'CHF', amount: 3000, due: iso(-10), paid: true, paidOn: iso(-10), rate: '', rateManual: false } }
       ],
       cost_items: [
@@ -95,6 +108,7 @@
         { id: 'i-3', category: 'parkfee', data: { name: 'Bwindi Impenetrable National Park', kind: 'National park', country: 'Uganda', type: 'Gorilla permit', basis: 'per person', rate: { cur: 'USD', low: 700, high: 700 }, source: 'Park authority website', checked: iso(-30), notes: '' } }
       ],
       receipt_log: [],
+      admin_settings: [{ id: 'objective-' + new Date().getFullYear(), data: { trips: 6, revenue: 40000 } }],
       admin_todos: [
         td('demo-1', 'Send the lawyer the privacy notice', 'Sample to-do. Red means top priority.', 'mine', 1, 1, 'contract'),
         td('demo-2', 'Look at the new Payments page', 'Sample to-do.', 'mine', 2, 2, 'info'),
@@ -119,7 +133,7 @@
   function builder(table, mode, payload) {
     var filters = [], single = false, b = {};
     function run() {
-      var rows = load()[table]; if (guideMail && /^(trips|trip_progress|guides|trip_costs|cost_items|admin_todos|guide_access)$/.test(table)) return { data: mode === 'select' ? (single ? null : []) : null, error: mode === 'select' ? null : { message: 'Not allowed' } };
+      var rows = load()[table]; if (guideMail && /^(trips|trip_progress|guides|trip_costs|cost_items|admin_todos|admin_settings|guide_access)$/.test(table)) return { data: mode === 'select' ? (single ? null : []) : null, error: mode === 'select' ? null : { message: 'Not allowed' } };
       if (!rows) return { data: null, error: { message: 'Unknown table ' + table } };
       var key = pk(table);
       function hit(r) { return filters.every(function (f) { return String(r[f[0]]) === String(f[1]); }); }
