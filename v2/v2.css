@@ -164,3 +164,8 @@ article .share-row:not(:first-of-type) { margin: 40px 0 8px; }
 .share-live { min-height: 1.4em; padding: 0 clamp(20px, 4vw, 30px) 16px; font-weight: 600; }
 .share-live:empty { padding-bottom: 0; min-height: 0; }
 @media (max-width: 380px) { .share-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* home logo: "Safaris" in the sun orange, like the portal menu. On the pale scroll bar a deeper orange keeps it readable; in the open phone menu (sun background) it follows the text colour. */
+body.home .logo-s { color: var(--sun); }
+.stuck .top .logo-s { color: #b86500; }
+.menu-open .top .logo-s { color: inherit; }
