@@ -128,6 +128,8 @@
 
 /* Field Notes: air between the language switch and the heading */
 .lang-bar-end { margin-bottom: clamp(16px, 4vw, 28px); }
+/* Field Notes index: the language choice lives inside each note, so the title sits close under the header */
+.index .wrap { padding-top: clamp(20px, 3vw, 40px); }
 
 /* header (desktop): orange underline and orange hover on "Plan your journey" (same sun as Start planning) */
 @media (min-width: 1081px) {
