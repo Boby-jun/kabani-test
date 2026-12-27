@@ -197,3 +197,8 @@ main { padding-inline: clamp(20px, 3.4vw, 56px); }
 .wl-custom input { border-color: var(--ctl); border-radius: 14px; background: #fbf8f1; }
 .wl-r.r3 i { background: var(--sun); } .wl-r i { background: var(--sand-2); }
 .wl-r.r1 i:nth-child(1), .wl-r.r2 i:nth-child(-n+2) { background: var(--forest); }
+
+/* menu dot: sits inside the pill, never on its edge */
+.sidebar-nav a { position: relative; }
+.sidebar-nav .nav-dot { right: 18px; }
+.sidebar-nav a.active .nav-dot { background: var(--ink); box-shadow: 0 0 0 3px rgba(23, 17, 11, .18); }
