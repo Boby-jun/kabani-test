@@ -1257,3 +1257,4 @@ small.gp-code { display: block; font-variant-numeric: tabular-nums; letter-spaci
 @container (min-width: 980px) { .dcards { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (max-width: 768px) { .dpanel .kpis, .dpanel .kpis.two { grid-template-columns: 1fr; } .dcard { min-height: 124px; padding-right: 40px; } }
 @container (max-width: 559px) { .dpanel .kpis, .dpanel .kpis.two { grid-template-columns: 1fr; } }
+@media (max-width: 768px) { .dash-wrap { padding-top: 76px; } }
