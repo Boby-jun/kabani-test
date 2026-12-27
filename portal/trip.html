@@ -11,6 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="portal.css?v=20261224i">
+  <link rel="stylesheet" href="wildlife.css?v=20261227b">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -22,6 +23,7 @@
     <nav class="sidebar-nav" id="nav">
       <a href="#overview">Overview</a>
       <a href="#itinerary">Itinerary</a>
+      <a href="#wildlife">Animal checklist</a>
       <a href="#guide">Your guide</a>
       <a href="#pricing">Pricing</a>
       <a href="#trip">Your trip</a>
@@ -68,6 +70,11 @@
       <section id="itinerary">
         <div class="sec-head"><h2>Your itinerary, day by day</h2><p class="lede">Tap a day to open it. Rafael adjusts details around wildlife and weather, and you always see the latest version here.</p></div>
         <div class="timeline" id="days"></div>
+      </section>
+
+      <section id="wildlife">
+        <div class="sec-head"><h2>Animal checklist</h2><p class="lede">Tick every animal you see, park by park. The parks come from your itinerary, and you can add more.</p></div>
+        <div id="wild-root"></div>
       </section>
 
       <section id="guide">
@@ -138,11 +145,12 @@
     </div>
   </main>
 
-  <script src="vendor/supabase.js?v=1798367868"></script>
+  <script src="vendor/supabase.js?v=1798368231"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261224i"></script>
   <script src="portal.js?v=20261224i"></script>
   <script src="whatsnew.js?v=20261223a"></script>
+  <script src="wildlife.js?v=20261227b"></script>
   <script>
   portalStart('any').then(function () {
     bindSignOut();
@@ -458,6 +466,9 @@
     paint(true);
     // fill bars after first paint so they animate
     requestAnimationFrame(function () { requestAnimationFrame(function () { $('p-bar').firstElementChild.style.width = pct + '%'; }); });
+
+    /* animal checklist: saved with the other ticks */
+    initWildlife(trip, todo, function () { return saveTodo(todo); });
 
     /* contact */
     var wa = trip.contact.whatsapp;
