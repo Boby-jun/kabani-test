@@ -1219,6 +1219,7 @@ small.gp-code { display: block; font-variant-numeric: tabular-nums; letter-spaci
 .dcard:focus-visible { outline: 3px solid var(--navy-dark); outline-offset: 3px; }
 .dc-l { font-size: 15px; font-weight: 600; line-height: 1.3; }
 .dc-big { font-size: clamp(24px, 2.1vw, 30px); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; margin-top: 2px; }
+.dc-big, .dc-of { white-space: nowrap; }
 .dc-big.neg { color: var(--alert-dark); }
 .dc-of { font-size: 14px; font-weight: 500; color: var(--muted); }
 .dcard[aria-expanded="true"] .dc-of, .dcard[aria-expanded="true"] .dc-s { color: var(--dark); }

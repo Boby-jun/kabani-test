@@ -11,8 +11,8 @@
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="theme-fonts/fonts.css">
-  <link rel="stylesheet" href="portal.css?v=20261228c">
-  <link rel="stylesheet" href="theme.css?v=1798406638">
+  <link rel="stylesheet" href="portal.css?v=20261228d">
+  <link rel="stylesheet" href="theme.css?v=1798406736">
 </head>
 <body>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
@@ -40,7 +40,7 @@
     </div>
   </main>
 
-  <script src="vendor/supabase.js?v=1798406638"></script>
+  <script src="vendor/supabase.js?v=1798406736"></script>
   <script src="config.js?v=20261117a"></script>
   <script src="i18n.js?v=20261224i"></script>
   <script src="portal.js?v=20261224i"></script>
@@ -69,6 +69,7 @@
     var longShort = { day: 'numeric', month: 'short', year: 'numeric' };
     function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
     function num(n) { return money(n).replace(/^CHF\s*/, ''); }
+    function snum(n) { return (n < 0 ? '−' : '') + num(Math.abs(n)); }
     function people(t) { return Math.max(1, +t.travellers || 1); }
     function nDays(t) { return (t.days || []).length || 1; }
     function status(t) { if (!t.start) return 'nodate'; var du = daysUntil(t.start); return du > 0 ? 'upcoming' : (-du < nDays(t) ? 'current' : 'past'); }
@@ -99,11 +100,11 @@
       function net(a, b, label, sm) { var n = a - b; return kpi(label, signed(n), sm, 'key' + (n < 0 ? ' neg' : '')); }
 
       var cards = {
-        obj: { label: 'Year objective', big: yr.length, of: gt ? 'of ' + gt + ' trips in ' + year : (yr.length === 1 ? 'trip' : 'trips') + ' in ' + year, sub: gr ? 'CHF ' + num(booked) + ' of ' + num(gr) : 'No objective set' },
+        obj: { label: 'Year objective', big: gt ? yr.length + ' of ' + gt : yr.length, of: gt || yr.length !== 1 ? 'trips' : 'trip', sub: gr ? 'CHF ' + num(booked) + ' of ' + num(gr) + ' in ' + year : 'No objective set for ' + year },
         cur: { label: 'Current trips', big: cur.length, of: cur.length === 1 ? 'trip on safari' : 'trips on safari', sub: cur.length ? plural(sumC(cur), 'client') + ', ' + money(sumP(cur)) : 'Nobody travelling today' },
         up: { label: 'Trips upcoming', big: up.length, of: up.length === 1 ? 'trip ahead' : 'trips ahead', sub: up.length ? plural(sumC(up), 'client') + ', ' + money(sumP(up)) : 'Nothing booked ahead' },
-        paid: { label: 'Money so far', big: signed(rin - rout), of: 'net', sub: 'In ' + num(rin) + ', out ' + num(rout), neg: rin - rout < 0 },
-        ahead: { label: 'Still to come', big: signed(fin - fout), of: 'net', sub: 'In ' + num(fin) + ', out ' + ap + num(fout), neg: fin - fout < 0 }
+        paid: { label: 'Money so far', big: snum(rin - rout), of: 'CHF net', sub: 'In ' + num(rin) + ', out ' + num(rout), neg: rin - rout < 0 },
+        ahead: { label: 'Still to come', big: snum(fin - fout), of: 'CHF net', sub: 'In ' + num(fin) + ', out ' + ap + num(fout), neg: fin - fout < 0 }
       };
 
       var panels = {};
