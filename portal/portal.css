@@ -1231,3 +1231,8 @@ small.gp-code { display: block; font-variant-numeric: tabular-nums; letter-spaci
 .dash-sec .fin td:first-child a { color: inherit; text-decoration: none; }
 @media (hover: hover) and (pointer: fine) { .dash-sec .fin td:first-child a:hover { text-decoration: underline; text-underline-offset: 3px; } }
 @media (max-width: 768px) { .kpis.two { grid-template-columns: 1fr; } }
+/* the dashboard's cards stay three across (the plain .kpis grid goes to five on very wide screens) */
+.dash-sec .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dash-sec .kpis.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dash-sec .kpi b { white-space: normal; }
+@media (max-width: 768px) { .dash-sec .kpis, .dash-sec .kpis.two { grid-template-columns: 1fr; } }
