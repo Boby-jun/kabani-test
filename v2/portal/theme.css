@@ -215,3 +215,7 @@ main { padding-inline: clamp(20px, 3.4vw, 56px); }
 .tb-p { font-size: .875rem; font-weight: 700; color: var(--ink); }
 .tb-row { grid-template-columns: 16px minmax(0, 1fr) 44px; }
 .tb.lab .tb-row { grid-template-columns: 16px 78px minmax(0, 1fr) 44px; }
+
+/* travel eSIM card: the card is a light bone panel in this look, so its text is ink (it stays white only on the dark card of the old look) */
+.esim h3 { color: var(--ink); }
+.esim p { color: var(--ink); opacity: .78; }
