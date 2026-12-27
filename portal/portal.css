@@ -1156,7 +1156,7 @@ small.gp-code { display: block; font-variant-numeric: tabular-nums; letter-spaci
 /* login: keep the small links and notes close together */
 .login-card .msg:empty { min-height: 0; margin: 0; }
 .login-card .login-links { margin-top: 0; }
-.login-card .linkish { min-height: 36px; padding: 4px 0; }
+.login-card .linkish { min-height: 44px; padding: 4px 0; display: inline-flex; align-items: center; }
 .login-card #change-role, .login-card #g-change-role { font-size: 17px; font-weight: 600; color: var(--tan-text); }
 .login-card .hint { margin-top: 12px; }
 .login-card .hint.login-links { margin-top: 0; }
@@ -1271,4 +1271,11 @@ small.gp-code { display: block; font-variant-numeric: tabular-nums; letter-spaci
   .gt-q { flex: 1 1 100%; }
   .gt-d { flex: 1 1 0; }
   .gt-count { flex: 1 1 100%; margin-left: 0; padding-bottom: 0; }
+}
+
+/* payments overview on a phone: the "paid" note and its bar wrap onto their own lines instead of pushing the card wider than the screen */
+@media (max-width: 768px) {
+  .fin td { flex-wrap: wrap; }
+  .fin td .sub { flex: 0 0 100%; text-align: right; }
+  .fin td .mbar { flex: 0 0 100%; min-width: 0; margin-top: 6px; }
 }
