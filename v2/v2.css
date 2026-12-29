@@ -183,7 +183,7 @@ body:not(.home) .btn.quiet { background: #2f4a3b; }
 body:not(.home) :is(.foot, .on-sun, .on-forest, .on-lagoon, .on-tea, .cta, .qr, .post-card, .plan .side) { background-image: var(--grain); }
 
 /* header: solid acacia, saffron logo word, saffron button, thin saffron line under it */
-body:not(.x) .top { --ink: #1d3a2b; --sun: #f2a900; --bone: #f5ecd9; --sand: #e9dfca; color: var(--bone); background-color: var(--acacia); background-image: var(--grain); box-shadow: inset 0 -3px 0 var(--saffron); }
+body:not(.x) .top { position: fixed; animation: none; --ink: #1d3a2b; --sun: #f2a900; --bone: #f5ecd9; --sand: #e9dfca; color: var(--bone); background-color: var(--acacia); background-image: var(--grain); box-shadow: inset 0 -3px 0 var(--saffron); }
 body:not(.x) .top .logo-s { color: var(--saffron); }
 .top .menu .btn { background: var(--saffron); color: var(--acacia); }
 @media (min-width: 1081px) { .top .menu .btn.ink:hover, .top .menu .btn.ink:focus-visible { background: var(--bone); color: var(--acacia); } }
