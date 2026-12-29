@@ -1,18 +1,19 @@
 /* Kabani Safaris portal, NEW THEME layer (test copy at /v2/portal/ only).
    Loaded AFTER portal.css. It changes looks only: tokens, fonts, buttons, cards, forms, sidebar.
    Same palette and fonts as the v2 website (kabanisafaris.com new theme):
-   ink #17110b, sand #e5dfd0, bone #f3ead9, sun #ffb520, forest #1f3d2a, lagoon, cherry.
+   ACACIA (test): ink/deep #1d3a2b, sand #e9dfca, bone #f5ecd9, saffron #f2a900, green #2d5a3d, lagoon, cherry, fine paper grain (Subtle).
    Headings: Dela Gothic One. Text: Red Hat Text. Sentence case, pill buttons, no hard shadows. */
 
 :root {
-  --ink: #17110b; --dark: #17110b; --sand: #e5dfd0; --sand-2: #d3cbb7; --bone: #f3ead9; --sun: #ffb520;
-  --forest: #1f3d2a; --lagoon: #57bdb4; --cherry: #7c1a20; --tea: #b4c653;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 .96  0 0 0 0 .86  0 0 0 .12 -.04'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url%28%23n%29'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1  0 0 0 0 .07  0 0 0 0 .04  0 0 0 .19 -.05'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url%28%23n%29'/%3E%3C/svg%3E");
+  --ink: #1d3a2b; --dark: #1d3a2b; --sand: #e9dfca; --sand-2: #d9cfb6; --bone: #f5ecd9; --sun: #f2a900;
+  --forest: #2d5a3d; --lagoon: #57bdb4; --cherry: #7c1a20; --tea: #b4c653;
   /* old token names, re-pointed so every existing rule picks the new colours up */
   --cream: var(--sand); --off-white: var(--bone);
   --tan: var(--sun); --tan-light: var(--sun); --tan-pale: var(--sand-2); --tan-text: #6a4300;
   --navy: #1f6f78; --navy-dark: var(--ink);
   --green: #2d5a3d; --green-dark: var(--forest); --ochre: var(--sun);
-  --muted: #554d41; --line: rgba(23, 17, 11, .16);
+  --muted: #4d5a4f; --line: rgba(29, 58, 43, .16);
   --display: 'Dela Gothic One', 'Arial Black', sans-serif;
   --text: 'Red Hat Text', system-ui, sans-serif;
   --out: cubic-bezier(.16, 1, .3, 1);
@@ -20,7 +21,7 @@
 }
 
 body, input, textarea, select, button { font-family: var(--text); }
-body { background: var(--sand); color: var(--ink); font-size: 17px; -webkit-font-smoothing: antialiased; }
+body { background-color: var(--sand); background-image: var(--grain); color: var(--ink); font-size: 17px; -webkit-font-smoothing: antialiased; }
 ::selection { background: #b3d4fc; color: #000; }               /* blue text highlight, readable on sun and sand */
 :focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
 
@@ -36,7 +37,7 @@ h3 { font-size: 1.1875rem; line-height: 1.2; }
 .field label, .table th, .day-edit-head b { font-size: .875rem; font-weight: 700; color: var(--muted); }
 
 /* ---- sidebar: ink, with a sun pill on the current page ---- */
-.sidebar { background: var(--ink); border-right: 0; padding: 36px 26px 30px; }
+.sidebar { background-color: var(--ink); background-image: var(--grain); border-right: 0; padding: 36px 26px 30px; }
 .sidebar-logo { font-size: 1.5rem; color: var(--bone); line-height: 1.15; }
 .sidebar-logo span { color: var(--sun); }
 .sidebar-sub { color: rgba(243, 234, 217, .6); font-size: .9375rem; margin: 6px 0 34px; }
@@ -52,7 +53,7 @@ h3 { font-size: 1.1875rem; line-height: 1.2; }
 .nav-trip { border: 0; padding: 6px 0; }
 .nav-trip-btn { background: rgba(243, 234, 217, .1); border: 0; border-radius: 18px; color: var(--bone); }
 .nav-trip-text small { color: rgba(243, 234, 217, .65); }
-.nav-trip-list { background: #2b2118; border: 0; border-radius: 18px; overflow: hidden; box-shadow: 0 18px 40px rgba(0, 0, 0, .5); }
+.nav-trip-list { background: #264a37; border: 0; border-radius: 18px; overflow: hidden; box-shadow: 0 18px 40px rgba(0, 0, 0, .5); }
 .nav-trip-list a.active { background: var(--sun); color: var(--ink); }
 
 /* ---- layout ---- */
@@ -83,8 +84,8 @@ main { padding-inline: clamp(20px, 3.4vw, 56px); }
   background: var(--bone); border: 0; border-radius: 22px; box-shadow: none; }
 .card { padding: clamp(20px, 2.4vw, 30px); }
 .day, .day[open] { border: 0; border-radius: 18px; box-shadow: none; background: var(--bone); }
-.dlg { background: var(--bone); border: 0; border-radius: 26px; box-shadow: 0 30px 80px rgba(23, 17, 11, .35); color: var(--ink); }
-.dlg::backdrop { background: rgba(23, 17, 11, .55); }
+.dlg { background: var(--bone); border: 0; border-radius: 26px; box-shadow: 0 30px 80px rgba(29, 58, 43, .35); color: var(--ink); }
+.dlg::backdrop { background: rgba(29, 58, 43, .55); }
 
 /* ---- chips, bars ---- */
 .chip { border: 0; background: var(--sand-2); color: var(--ink); padding: 6px 12px; font-size: .8125rem; font-weight: 700; }
@@ -113,15 +114,15 @@ main { padding-inline: clamp(20px, 3.4vw, 56px); }
 .seg button, .td-seg button, .tr-tabs button, .tr-tabs a { border-radius: 999px; }
 .seg .on, .seg [aria-pressed=true], .td-seg .on, .tr-tabs .on, .tr-tabs .active, .tr-tabs [aria-selected=true] { background: var(--ink); color: var(--bone); }
 .icon-btn, .ms-btn, .dial-btn, .cs-btn, .pp-btn { border: 2px solid var(--ctl); border-radius: 12px; background: #fbf8f1; }
-.ms-pop, .dial-pop, .pp-pop { border: 0; border-radius: 16px; box-shadow: 0 18px 44px rgba(23, 17, 11, .28); background: var(--bone); }
+.ms-pop, .dial-pop, .pp-pop { border: 0; border-radius: 16px; box-shadow: 0 18px 44px rgba(29, 58, 43, .28); background: var(--bone); }
 
 /* ---- save bar and toast ---- */
-.savebar { background: var(--bone); border-top: 0; box-shadow: 0 -10px 30px rgba(23, 17, 11, .1); }
-.toast { background: var(--ink); color: var(--bone); border: 0; border-radius: 18px; box-shadow: 0 14px 36px rgba(23, 17, 11, .35); }
+.savebar { background: var(--bone); border-top: 0; box-shadow: 0 -10px 30px rgba(29, 58, 43, .1); }
+.toast { background: var(--ink); color: var(--bone); border: 0; border-radius: 18px; box-shadow: 0 14px 36px rgba(29, 58, 43, .35); }
 
 /* ---- sign-in page: ink panel on the left, form on the right ---- */
-.login-art { background-color: var(--ink); }
-.login-art::after { background: linear-gradient(180deg, rgba(23, 17, 11, .94) 0%, rgba(23, 17, 11, .78) 30%, rgba(23, 17, 11, .35) 55%, rgba(23, 17, 11, .05) 100%); }
+.login-art { background-color: var(--ink); background-image: var(--grain); }
+.login-art::after { background: linear-gradient(180deg, rgba(29, 58, 43, .94) 0%, rgba(29, 58, 43, .78) 30%, rgba(29, 58, 43, .35) 55%, rgba(29, 58, 43, .05) 100%); }
 .sso .btn { background: var(--bone); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ctl); }
 
 /* ---- phone: the sidebar becomes the slide-in menu, keep it ink with a sun menu button ---- */
@@ -156,9 +157,9 @@ main { padding-inline: clamp(20px, 3.4vw, 56px); }
 .table td::before, .fin td::before, .legal td::before, .table td[data-l]::before, [data-label]::before { text-transform: none !important; letter-spacing: 0 !important; font-size: .8125rem; font-weight: 700; color: var(--muted); }
 
 /* ---- client pages: hero, stamps, checklist ---- */
-.hero { background: linear-gradient(180deg, rgba(23,17,11,.42), rgba(23,17,11,.9)), #17110b url('../images/photography/calm-before-storm-1600.jpg') center / cover; color: var(--bone); }
+.hero { background: linear-gradient(180deg, rgba(29,58,43,.42), rgba(29,58,43,.9)), #1d3a2b url('../images/photography/calm-before-storm-1600.jpg') center / cover; color: var(--bone); }
 .hero h1 { color: var(--bone); } .hero h1 em { color: var(--sun); } .hero .lede { color: rgba(243,234,217,.86); }
-.count { background: rgba(23,17,11,.62); border: 0; border-radius: 24px; box-shadow: inset 0 0 0 2px rgba(255,181,32,.55); }
+.count { background: rgba(29,58,43,.62); border: 0; border-radius: 24px; box-shadow: inset 0 0 0 2px rgba(242,169,0,.55); }
 .count b { color: var(--sun); font-family: var(--display); font-weight: 400; letter-spacing: -.02em; }
 .count span { color: rgba(243,234,217,.9); }
 .stamp { border-radius: 22px; border: 2px dashed var(--ctl); }
@@ -186,7 +187,7 @@ main { padding-inline: clamp(20px, 3.4vw, 56px); }
 .wl-chip { border: 0; border-radius: 999px; background: #fbf8f1; box-shadow: inset 0 0 0 2px var(--ctl); padding: 8px 18px; }
 .wl-chip.on { background: var(--ink); box-shadow: none; color: var(--bone); }
 @media (hover: hover) and (pointer: fine) { .wl-chip:not(.on):hover { background: var(--sun); box-shadow: none; } }
-.wl-addpop { border: 0; border-radius: 20px; box-shadow: 0 18px 44px rgba(23, 17, 11, .28); }
+.wl-addpop { border: 0; border-radius: 20px; box-shadow: 0 18px 44px rgba(29, 58, 43, .28); }
 .wl-addpop button { border-radius: 12px; }
 .wl-btn { border: 0; border-radius: 24px; background: #fbf8f1; box-shadow: inset 0 0 0 2px var(--sand-2); }
 .wl-card.seen .wl-btn { border: 0; box-shadow: inset 0 0 0 2px var(--ink); background: #fbf8f1; }
@@ -201,7 +202,7 @@ main { padding-inline: clamp(20px, 3.4vw, 56px); }
 /* menu dot: sits inside the pill, never on its edge */
 .sidebar-nav a { position: relative; }
 .sidebar-nav .nav-dot { right: 18px; }
-.sidebar-nav a.active .nav-dot { background: var(--ink); box-shadow: 0 0 0 3px rgba(23, 17, 11, .18); }
+.sidebar-nav a.active .nav-dot { background: var(--ink); box-shadow: 0 0 0 3px rgba(29, 58, 43, .18); }
 
 /* itinerary: done / today */
 .day-flag { text-transform: none; letter-spacing: 0; font-size: .8125rem; font-weight: 600; }
@@ -209,7 +210,7 @@ main { padding-inline: clamp(20px, 3.4vw, 56px); }
 .day-flag.now { background: var(--sun); color: var(--ink); }
 .day.past::before { background-color: var(--forest); border-color: var(--forest); }
 .day.today, .day.today[open] { box-shadow: inset 0 0 0 2px var(--sun); }
-.day.today::before { background: var(--sun); border-color: var(--ink); box-shadow: 0 0 0 5px rgba(255, 181, 32, .35); }
+.day.today::before { background: var(--sun); border-color: var(--ink); box-shadow: 0 0 0 5px rgba(242, 169, 0, .35); }
 
 /* readiness bars: the percentage is bold and dark so it reads at a glance */
 .tb-p { font-size: .875rem; font-weight: 700; color: var(--ink); }

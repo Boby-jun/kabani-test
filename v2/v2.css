@@ -170,3 +170,28 @@ article .share-row:not(:first-of-type) { margin: 40px 0 8px; }
 /* logo: "Safaris" in the sun orange on every page and in every header state, no shadow. Only the open phone menu (sun background) keeps it dark, or it would vanish. */
 .logo-s { color: var(--sun); }
 .menu-open .top .logo-s { color: inherit; }
+
+
+/* ───────── ACACIA LOOK (test) ─────────
+   Deep acacia green, warm paper cream, saffron highlight, fine paper grain (Subtle).
+   The home page keeps its sunset hero and its own sections. Only the header (every page) and the hero's
+   "Start planning" button take the new look; every other page takes it fully. */
+:root { --acacia: #1d3a2b; --acacia-deep: #16301f; --saffron: #f2a900; --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 .96  0 0 0 0 .86  0 0 0 .12 -.04'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url%28%23n%29'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1  0 0 0 0 .07  0 0 0 0 .04  0 0 0 .19 -.05'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url%28%23n%29'/%3E%3C/svg%3E"); }
+
+body:not(.home) { --ink: #1d3a2b; --night: #16301f; --sand: #e9dfca; --sand-2: #d9cfb6; --bone: #f5ecd9; --muted: #4d5a4f; --sun: #f2a900; background-image: var(--grain); }
+body:not(.home) .btn.quiet { background: #2f4a3b; }
+body:not(.home) :is(.foot, .on-sun, .on-forest, .on-lagoon, .on-tea, .cta, .qr, .post-card, .plan .side) { background-image: var(--grain); }
+
+/* header: solid acacia, saffron logo word, saffron button, thin saffron line under it */
+body:not(.x) .top { --ink: #1d3a2b; --sun: #f2a900; --bone: #f5ecd9; --sand: #e9dfca; color: var(--bone); background-color: var(--acacia); background-image: var(--grain); box-shadow: inset 0 -3px 0 var(--saffron); }
+body:not(.x) .top .logo-s { color: var(--saffron); }
+.top .menu .btn { background: var(--saffron); color: var(--acacia); }
+@media (min-width: 1081px) { .top .menu .btn.ink:hover, .top .menu .btn.ink:focus-visible { background: var(--bone); color: var(--acacia); } }
+.top .burger { background: var(--bone); color: var(--acacia); }
+.menu-open .top .logo-s { color: var(--saffron); }
+@media (max-width: 1080px) {
+  .top .menu { background-color: var(--acacia-deep); background-image: var(--grain); color: var(--bone); }
+  .top .menu .btn { background: var(--saffron); color: var(--acacia); }
+}
+/* home hero: only this button changes colour */
+#hero .acts a.btn:not(.quiet) { background: var(--saffron); }
