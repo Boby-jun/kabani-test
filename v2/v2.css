@@ -189,6 +189,8 @@ body:not(.x) .top .logo-s { color: var(--saffron); }
 @media (min-width: 1081px) { .top .menu .btn.ink:hover, .top .menu .btn.ink:focus-visible { background: var(--bone); color: var(--acacia); } }
 .top .burger { background: var(--bone); color: var(--acacia); }
 .menu-open .top .logo-s { color: var(--saffron); }
+/* footer: same acacia green and paper grain as the header on every page (the home page used to keep near-black), with the saffron line on top as the header has it underneath */
+.foot { background-color: var(--acacia); background-image: var(--grain); color: var(--bone); box-shadow: inset 0 3px 0 var(--saffron); }
 @media (max-width: 1080px) {
   .top .menu { background-color: var(--acacia-deep); background-image: var(--grain); color: var(--bone); }
   .top .menu .btn { background: var(--saffron); color: var(--acacia); }
