@@ -148,7 +148,7 @@
     dlg.querySelector('[data-dlg=yes]').textContent = o.yes; dlgDone = done; dlg._opener = o.opener; dlg.showModal(); dlg.querySelector('[data-dlg=yes]').focus();   // Enter confirms, Esc cancels
   }
   function logRemoved(a, p) {
-    var item = { animal: a.id, name: a.name, file: p.file, src: p.src || null, country: p.country || '', credit: p.credit || '', at: new Date().toISOString() };
+    var item = { animal: a.id, name: a.name, file: p.file, big: p.big || null, src: p.src || null, country: p.country || '', credit: p.credit || '', at: new Date().toISOString() };
     return Promise.resolve(sb.from('admin_settings').select('id,data').eq('id', LOGID)).then(function (r) {
       if (r && r.error) throw r.error;
       var items = r && r.data && r.data[0] && r.data[0].data && r.data[0].data.items || []; items.push(item);

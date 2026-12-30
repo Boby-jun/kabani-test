@@ -29,10 +29,10 @@
     return txt + (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(c) + '</a>' : esc(c));
   }
   function show() {
-    var p = list[i]; img.src = p.file; img.alt = title + (p.country ? ', ' + p.country : '');
+    var p = list[i]; img.src = p.big || p.file; img.alt = title + (p.country ? ', ' + p.country : '');
     cap.innerHTML = '<b>' + esc(title) + '</b> <span class="pv-n">' + (i + 1) + ' of ' + list.length + '</span><span class="pv-c">' + credit(p) + '</span>';
     prev.hidden = next.hidden = list.length < 2;
-    [1, -1].forEach(function (d) { if (list.length > 1) { var n = new Image(); n.src = list[(i + d + list.length) % list.length].file; } });   // load the neighbours
+    [1, -1].forEach(function (d) { if (list.length > 1) { var n = new Image(); n.src = (list[(i + d + list.length) % list.length].big || list[(i + d + list.length) % list.length].file); } });   // load the neighbours
   }
   window.photoViewer = {
     open: function (photos, index, name, from) {
