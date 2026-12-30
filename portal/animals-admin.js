@@ -89,7 +89,7 @@
     var facts = '<dl class="db-dl"><div><dt>Group</dt><dd>' + esc(a.group) + '</dd></div><div><dt>Your photos in the folder</dt><dd>' + (a.own ? a.own : 'None') + '</dd></div>' +
       '<div><dt>Web photos in the folder</dt><dd>' + (a.web ? a.web + (a.webSrc && a.webSrc.length ? ' (' + esc(a.webSrc.join(', ')) + '), colour preset applied' : '') : 'None') + '</dd></div>' +
       '<div><dt>Photos linked to this animal</dt><dd>' + (w.length ? w.length : 'None') + '</dd></div></dl>';
-    var photos = w.length ? '<div class="an-photos">' + w.map(function (p, k) { return '<figure><button type="button" class="an-ph" data-an-zoom="' + k + '" aria-label="' + esc('See photo ' + (k + 1) + ' of ' + w.length + ' larger: ' + a.name) + '"><img src="' + esc(p.file) + '"' + (p.fx != null ? ' style="object-position:' + Math.round(p.fx * 100) + '% ' + Math.round(p.fy * 100) + '%"' : '') + ' alt="" width="96" height="96" loading="lazy" decoding="async"></button><button type="button" class="an-del" data-an-del="' + k + '" aria-label="' + esc('Delete photo ' + (k + 1) + ' of ' + w.length + ' from ' + a.name) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><figcaption>' + esc(p.country || (p.credit && p.credit !== 'Kabani Safaris' ? 'Web' : 'Any country')) + '</figcaption></figure>'; }).join('') + '</div>' : '';
+    var photos = w.length ? '<p class="hint an-order-hint">The first photo is the one on the card. Drag a photo to a new place, or use <b>Make first</b>. With the keyboard, press Alt and an arrow key on a photo.</p><div class="an-photos">' + w.map(function (p, k) { return '<figure class="an-fig' + (k === 0 ? ' first' : '') + '" draggable="true" data-k="' + k + '"><button type="button" class="an-ph" data-an-zoom="' + k + '" aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight" aria-label="' + esc('See photo ' + (k + 1) + ' of ' + w.length + ' larger: ' + a.name + (k === 0 ? '. This is the card photo.' : '') + '. Alt plus arrow keys move it.') + '"><img src="' + esc(p.file) + '"' + (p.fx != null ? ' style="object-position:' + Math.round(p.fx * 100) + '% ' + Math.round(p.fy * 100) + '%"' : '') +  ' alt="" width="96" height="96" loading="lazy" decoding="async" draggable="false"></button>' + (k === 0 ? '<span class="an-first">Card photo</span>' : '<button type="button" class="an-mk" data-an-first="' + k + '" aria-label="' + esc('Make photo ' + (k + 1) + ' the first photo of ' + a.name) + '">Make first</button>') + '<button type="button" class="an-del" data-an-del="' + k + '" aria-label="' + esc('Delete photo ' + (k + 1) + ' of ' + w.length + ' from ' + a.name) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><figcaption>' + esc(p.country || (p.credit && p.credit !== 'Kabani Safaris' ? 'Web' : 'Any country')) + '</figcaption></figure>'; }).join('') + '</div>' : '';
     if (!r) {
       return facts + '<p class="hint">This animal is in your folders but the checklist does not know it yet. Add it, then give it its countries and parks and switch it on.</p>' +
         '<div class="row"><button type="button" class="btn green small" data-an-add>Add to the database</button></div><p class="an-msg" aria-live="polite">' + esc(st.msg[a.id] || '') + '</p>';
@@ -151,6 +151,16 @@
       if (r && r.error) throw r.error;
       var items = r && r.data && r.data[0] && r.data[0].data && r.data[0].data.items || []; items.push(item);
       return Promise.resolve(sb.from('admin_settings').upsert({ id: LOGID, data: { items: items } })).then(function (w) { if (w && w.error) throw w.error; REMOVED = items; });
+    });
+  }
+  // put photo number `from` at place `to` (0 = the first, which is the photo on the card) and save the new order
+  function movePhoto(a, from, to, focusNew) {
+    var cur = wired(a).slice(); if (from === to || from < 0 || from >= cur.length || to < 0 || to >= cur.length) return;
+    var it = cur.splice(from, 1)[0]; cur.splice(to, 0, it);
+    Promise.resolve(sb.from('animal_checklist').update({ photos: cur }).eq('id', a.id)).then(function (r) {
+      if (r && r.error) { st.msg[a.id] = 'Could not save the new order: ' + (r.error.message || 'try again.'); }
+      else { ROWS[a.id].photos = cur; st.msg[a.id] = to === 0 ? 'This is now the first photo, the one on the card.' : 'New order saved.'; if (typeof toast === 'function') toast(to === 0 ? 'First photo changed for ' + a.name + '.' : 'Photo order saved.'); }
+      repaintKeep(focusNew ? '.an-item[data-id="' + a.id + '"] [data-an-zoom="' + to + '"]' : null);
     });
   }
   function deletePhoto(a, k, opener) {
@@ -215,6 +225,34 @@
   host.addEventListener('input', function (e) { if (e.target.matches('[data-an-q]')) { st.q = e.target.value; repaintKeep('[data-an-q]'); } });
   host.addEventListener('change', function (e) {
   });
+
+  // "Make first" button
+  host.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-an-first]'); if (!b) return;
+    var a = byId(b.closest('.an-item').getAttribute('data-id')); if (a) movePhoto(a, +b.getAttribute('data-an-first'), 0, false);
+  });
+  // keyboard: Alt + arrow on a photo moves it one place
+  host.addEventListener('keydown', function (e) {
+    var b = e.target.closest && e.target.closest('[data-an-zoom]'); if (!b || !e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    e.preventDefault(); var a = byId(b.closest('.an-item').getAttribute('data-id')), k = +b.getAttribute('data-an-zoom'); if (a) movePhoto(a, k, k + (e.key === 'ArrowLeft' ? -1 : 1), true);
+  });
+  // drag and drop (mouse): drop a photo on another one to put it in that place
+  var dragFrom = null, dragAnimal = null;
+  function clearOver() { [].forEach.call(host.querySelectorAll('.an-over,.an-dragging'), function (f) { f.classList.remove('an-over', 'an-dragging'); }); }
+  host.addEventListener('dragstart', function (e) {
+    var f = e.target.closest && e.target.closest('.an-fig'); if (!f) return;
+    dragFrom = +f.getAttribute('data-k'); dragAnimal = f.closest('.an-item').getAttribute('data-id'); f.classList.add('an-dragging');
+    e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', 'photo'); } catch (x) {}
+  });
+  host.addEventListener('dragover', function (e) {
+    var f = e.target.closest && e.target.closest('.an-fig'); if (!f || dragFrom == null || f.closest('.an-item').getAttribute('data-id') !== dragAnimal) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = 'move'; if (!f.classList.contains('an-over')) { clearOver(); f.classList.add('an-over'); }
+  });
+  host.addEventListener('drop', function (e) {
+    var f = e.target.closest && e.target.closest('.an-fig'); if (!f || dragFrom == null || f.closest('.an-item').getAttribute('data-id') !== dragAnimal) return;
+    e.preventDefault(); var to = +f.getAttribute('data-k'), from = dragFrom, a = byId(dragAnimal); clearOver(); dragFrom = null; if (a) movePhoto(a, from, to, false);
+  });
+  host.addEventListener('dragend', function () { clearOver(); dragFrom = null; });
 
   window.AnimalsAdmin = { start: start };
 })();

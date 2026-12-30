@@ -178,13 +178,8 @@
       return base.concat(cu);
     }
     // the photo for a card: from the park's country first, then from any country of the trip, then the first one (an animal is one species wherever it is seen)
-    function photoPick(a, pid) {
-      var ph = a.photos; if (!ph || !ph.length) return null;
-      var here = PID[pid].country, cs = countries(), pick = null;
-      ph.forEach(function (x) { if (!pick && x.country === here) pick = x; });
-      ph.forEach(function (x) { if (!pick && cs.indexOf(x.country) >= 0) pick = x; });
-      return pick || ph[0];
-    }
+    // the first photo in the database list is the card photo (chosen by drag and drop in Admin)
+    function photoPick(a, pid) { var ph = a.photos; return ph && ph.length ? ph[0] : null; }
     function photoOf(a, pid) {
       var pick = photoPick(a, pid); if (!pick) return '';
       var pos = pick.fx != null ? ' style="object-position:' + Math.round(pick.fx * 100) + '% ' + Math.round(pick.fy * 100) + '%"' : '';
