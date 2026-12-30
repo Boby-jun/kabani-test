@@ -8,8 +8,8 @@
   var ALLC = ['Rwanda', 'Uganda', 'Kenya', 'Tanzania', 'Burundi', 'DR Congo', 'Ethiopia', 'Mozambique', 'Malawi', 'Zambia', 'Zimbabwe', 'Botswana', 'Namibia', 'South Africa'];
   var RARE = ['', 'Common', 'Uncommon', 'Lucky find'];
   var ICON = { cats: 'spot', big: 'elephant', grazers: 'antelope', hunters: 'dog', primates: 'monkey', small: 'spot', water: 'hippo', birds: 'bird', coast: 'spot', other: 'spot' };
-  var ROWS = {}, LIST = [], PARKS = [], error = '', ready = false;
-  var st = { open: false, filter: 'all', q: '', item: {}, msg: {} };
+  var ROWS = {}, LIST = [], PARKS = [], REMOVED = [], error = '', ready = false, LOGID = 'removed-animal-photos';
+  var st = { open: false, filter: 'all', q: '', item: {}, msg: {}, logmsg: '' };
 
   function norm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
   function wired(a) { var r = ROWS[a.id]; return r && Array.isArray(r.photos) ? r.photos : []; }
@@ -21,8 +21,10 @@
     var info = window.wildlifeInfo ? window.wildlifeInfo() : { parks: [] }; PARKS = info.parks;
     Promise.all([
       fetch('animals/status.json?v=' + Date.now()).then(function (r) { return r.json(); }).catch(function () { return { animals: [] }; }),
-      Promise.resolve(sb.from('animal_checklist').select('*').order('sort', { ascending: true })).then(function (r) { return r || {}; }, function (e) { return { error: e }; })
+      Promise.resolve(sb.from('animal_checklist').select('*').order('sort', { ascending: true })).then(function (r) { return r || {}; }, function (e) { return { error: e }; }),
+      Promise.resolve(sb.from('admin_settings').select('id,data').eq('id', LOGID)).then(function (r) { return r || {}; }, function () { return {}; })
     ]).then(function (res) {
+      REMOVED = res[2] && !res[2].error && res[2].data && res[2].data[0] && res[2].data[0].data && res[2].data[0].data.items || [];
       LIST = (res[0].animals || []).slice();
       if (res[1].error) error = 'The animal table is not in this database yet.'; else (res[1].data || []).forEach(function (r) { ROWS[r.id] = r; });
       var known = {}; LIST.forEach(function (a) { known[a.id] = 1; });
@@ -87,7 +89,7 @@
     var facts = '<dl class="db-dl"><div><dt>Group</dt><dd>' + esc(a.group) + '</dd></div><div><dt>Your photos in the folder</dt><dd>' + (a.own ? a.own : 'None') + '</dd></div>' +
       '<div><dt>Web photos in the folder</dt><dd>' + (a.web ? a.web + (a.webSrc && a.webSrc.length ? ' (' + esc(a.webSrc.join(', ')) + '), colour preset applied' : '') : 'None') + '</dd></div>' +
       '<div><dt>Photos linked to this animal</dt><dd>' + (w.length ? w.length : 'None') + '</dd></div></dl>';
-    var photos = w.length ? '<div class="an-photos">' + w.map(function (p, k) { return '<figure><button type="button" class="an-ph" data-an-zoom="' + k + '" aria-label="' + esc('See photo ' + (k + 1) + ' of ' + w.length + ' larger: ' + a.name) + '"><img src="' + esc(p.file) + '"' + (p.fx != null ? ' style="object-position:' + Math.round(p.fx * 100) + '% ' + Math.round(p.fy * 100) + '%"' : '') + ' alt="" width="96" height="96" loading="lazy" decoding="async"></button><figcaption>' + esc(p.country || (p.credit && p.credit !== 'Kabani Safaris' ? 'Web' : 'Any country')) + '</figcaption></figure>'; }).join('') + '</div>' : '';
+    var photos = w.length ? '<div class="an-photos">' + w.map(function (p, k) { return '<figure><button type="button" class="an-ph" data-an-zoom="' + k + '" aria-label="' + esc('See photo ' + (k + 1) + ' of ' + w.length + ' larger: ' + a.name) + '"><img src="' + esc(p.file) + '"' + (p.fx != null ? ' style="object-position:' + Math.round(p.fx * 100) + '% ' + Math.round(p.fy * 100) + '%"' : '') + ' alt="" width="96" height="96" loading="lazy" decoding="async"></button><button type="button" class="an-del" data-an-del="' + k + '" aria-label="' + esc('Delete photo ' + (k + 1) + ' of ' + w.length + ' from ' + a.name) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><figcaption>' + esc(p.country || (p.credit && p.credit !== 'Kabani Safaris' ? 'Web' : 'Any country')) + '</figcaption></figure>'; }).join('') + '</div>' : '';
     if (!r) {
       return facts + '<p class="hint">This animal is in your folders but the checklist does not know it yet. Add it, then give it its countries and parks and switch it on.</p>' +
         '<div class="row"><button type="button" class="btn green small" data-an-add>Add to the database</button></div><p class="an-msg" aria-live="polite">' + esc(st.msg[a.id] || '') + '</p>';
@@ -115,7 +117,10 @@
     var tools = '<p class="hint" style="margin-top:14px">Every animal in your picture folders, with its photos. Open an animal to see its details. Animals in the database can be switched on for clients, with their countries and parks. Your own photos and the web photos are both filed in the animal folders, ready to go on the card.</p>' +
       '<div class="an-tools" role="group" aria-label="Show">' + fs.map(function (f) { return '<button type="button" class="an-f" data-an-f="' + f[0] + '" aria-pressed="' + (st.filter === f[0]) + '">' + esc(f[1]) + '<b>' + f[2] + '</b></button>'; }).join('') + '</div>' +
       '<div class="an-tools"><label class="an-sr" for="an-q">Search an animal</label><input id="an-q" class="an-q" type="search" data-an-q autocomplete="off" placeholder="Search an animal or a group" value="' + esc(st.q) + '"><span class="an-count" aria-live="polite">' + esc(counts()) + '</span></div>';
-    var body = error ? '<p class="empty-note">' + esc(error) + '</p>' : tools + (shown.length ? '<ul class="an-list">' + shown.map(item).join('') + '</ul>' : '<p class="empty-note">No animal matches. Try another filter.</p>');
+    var rem = REMOVED.length ? '<details class="an-removed"><summary>Deleted from the database, still in your folders (' + REMOVED.length + ')</summary><p class="hint">These photos no longer show on any card. Their files are still in your animal-images folders. Copy this list and send it to Claude, who deletes them from the folders too. Then clear the list.</p>' +
+      '<ul>' + REMOVED.map(function (x) { return '<li><b>' + esc(x.name || x.animal) + '</b> · ' + esc(x.src || x.file) + '</li>'; }).join('') + '</ul>' +
+      '<div class="row"><button type="button" class="btn small ghost" data-an-copy>Copy the list</button><button type="button" class="btn small ghost" data-an-clearlog>Clear the list</button></div><p class="an-msg" aria-live="polite">' + esc(st.logmsg || '') + '</p></details>' : '';
+    var body = error ? '<p class="empty-note">' + esc(error) + '</p>' : tools + rem + (shown.length ? '<ul class="an-list">' + shown.map(item).join('') + '</ul>' : '<p class="empty-note">No animal matches. Try another filter.</p>');
     host.innerHTML = '<section class="card db-sec" data-an><button type="button" class="db-sec-h" data-an-sec aria-expanded="' + st.open + '" aria-controls="an-body"><span class="db-chev" aria-hidden="true"></span><span class="db-title">Animal checklist</span><span class="db-count">' + esc(head) + '</span></button>' +
       '<div class="db-sec-b" id="an-body"' + (st.open ? '' : ' hidden') + '>' + (st.open ? body : '') + '</div></section>';
   }
@@ -125,12 +130,65 @@
     var f = focusSel && host.querySelector(focusSel); if (f) { f.focus(); if (caret != null && f.setSelectionRange) try { f.setSelectionRange(caret, caret); } catch (e) {} }
   }
 
+  /* ---------- delete a photo (always asks first) ---------- */
+  var dlg = null, dlgDone = null;
+  function ask(o, done) {
+    if (!dlg) {
+      dlg = document.createElement('dialog'); dlg.className = 'an-dlg'; dlg.setAttribute('aria-labelledby', 'an-dlg-t');
+      dlg.innerHTML = '<div class="an-dlg-img"></div><h3 id="an-dlg-t"></h3><p class="an-dlg-p"></p><div class="an-dlg-b"><button type="button" class="btn ghost" data-dlg="no">Cancel</button><button type="button" class="btn an-danger" data-dlg="yes"></button></div>';
+      document.body.appendChild(dlg);
+      dlg.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-dlg]'); if (!b) { if (e.target === dlg) dlg.close('no'); return; }
+        var yes = b.getAttribute('data-dlg') === 'yes'; var cb = dlgDone; dlgDone = null; dlg.close(yes ? 'yes' : 'no'); if (yes && cb) cb();
+      });
+      dlg.addEventListener('close', function () { dlgDone = null; if (dlg._opener && document.contains(dlg._opener)) dlg._opener.focus(); });
+    }
+    dlg.querySelector('#an-dlg-t').textContent = o.title; dlg.querySelector('.an-dlg-p').innerHTML = o.text;
+    dlg.querySelector('.an-dlg-img').innerHTML = o.img ? '<img src="' + esc(o.img) + '" alt="">' : '';
+    dlg.querySelector('[data-dlg=yes]').textContent = o.yes; dlgDone = done; dlg._opener = o.opener; dlg.showModal(); dlg.querySelector('[data-dlg=no]').focus();
+  }
+  function logRemoved(a, p) {
+    var item = { animal: a.id, name: a.name, file: p.file, src: p.src || null, country: p.country || '', credit: p.credit || '', at: new Date().toISOString() };
+    return Promise.resolve(sb.from('admin_settings').select('id,data').eq('id', LOGID)).then(function (r) {
+      if (r && r.error) throw r.error;
+      var items = r && r.data && r.data[0] && r.data[0].data && r.data[0].data.items || []; items.push(item);
+      return Promise.resolve(sb.from('admin_settings').upsert({ id: LOGID, data: { items: items } })).then(function (w) { if (w && w.error) throw w.error; REMOVED = items; });
+    });
+  }
+  function deletePhoto(a, k, opener) {
+    var list = wired(a).slice(), p = list[k]; if (!p) return;
+    ask({ title: 'Delete this photo?', img: p.file, opener: opener, yes: 'Delete photo',
+      text: 'It will be removed from <b>' + esc(a.name) + '</b> in the database, so it no longer shows on its card.' + (p.credit && p.credit !== 'Kabani Safaris' ? ' (Web photo: ' + esc(p.credit.split(',')[0]) + '.)' : '') + ' The file stays in your folder until it is deleted there too; it goes on the list below.' }, function () {
+      var cur = wired(a).slice(), at = -1; cur.forEach(function (x, i) { if (x.file === p.file) at = i; }); if (at < 0) return;
+      cur.splice(at, 1);
+      Promise.resolve(sb.from('animal_checklist').update({ photos: cur }).eq('id', a.id)).then(function (r) {
+        if (r && r.error) { st.msg[a.id] = 'Could not delete the photo: ' + (r.error.message || 'try again.'); repaintKeep('.an-item[data-id="' + a.id + '"] [data-an-tog]'); return; }
+        ROWS[a.id].photos = cur;
+        logRemoved(a, p).then(function () { st.msg[a.id] = 'Photo deleted.'; }, function () { st.msg[a.id] = 'Photo deleted, but it could not be added to the list of files to remove from your folders.'; }).then(function () {
+          if (typeof toast === 'function') toast('Photo deleted from ' + a.name + '.');
+          repaintKeep('.an-item[data-id="' + a.id + '"] [data-an-tog]');
+        });
+      });
+    });
+  }
+
   /* ---------- events ---------- */
   function byId(id) { for (var i = 0; i < LIST.length; i++) if (LIST[i].id === id) return LIST[i]; return null; }
   host.addEventListener('click', function (e) {
     var t;
     if ((t = e.target.closest('[data-an-sec]'))) { st.open = !st.open; repaintKeep('[data-an-sec]'); return; }
     if ((t = e.target.closest('[data-an-f]'))) { st.filter = t.getAttribute('data-an-f'); repaintKeep('[data-an-f="' + st.filter + '"]'); return; }
+    if ((t = e.target.closest('[data-an-del]'))) { var da = byId(t.closest('.an-item').getAttribute('data-id')); if (da) deletePhoto(da, +t.getAttribute('data-an-del'), t); return; }
+    if (e.target.closest('[data-an-copy]')) {
+      var txt = REMOVED.map(function (x) { return (x.name || x.animal) + ' | ' + (x.src || x.file); }).join('\n');
+      var ok = function () { st.logmsg = 'List copied.'; repaintKeep('[data-an-copy]'); }, no = function () { st.logmsg = 'Could not copy. Select the list and copy it by hand.'; repaintKeep('[data-an-copy]'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, no); else no(); return;
+    }
+    if ((t = e.target.closest('[data-an-clearlog]'))) {
+      ask({ title: 'Clear the list?', opener: t, yes: 'Clear the list', text: 'Only do this once the files are deleted from your folders. The photos are not affected.' }, function () {
+        Promise.resolve(sb.from('admin_settings').upsert({ id: LOGID, data: { items: [] } })).then(function (w) { if (w && w.error) { st.logmsg = 'Could not clear the list.'; } else { REMOVED = []; st.logmsg = ''; } repaintKeep('[data-an-sec]'); });
+      }); return;
+    }
     if ((t = e.target.closest('[data-an-zoom]'))) { var za = byId(t.closest('.an-item').getAttribute('data-id')); if (za && window.photoViewer) window.photoViewer.open(wired(za), +t.getAttribute('data-an-zoom'), za.name, t); return; }
     if ((t = e.target.closest('[data-an-tog]'))) { var id = t.closest('.an-item').getAttribute('data-id'); st.item[id] = !st.item[id]; repaintKeep('.an-item[data-id="' + id + '"] [data-an-tog]'); return; }
     var li = e.target.closest('.an-item'); if (!li) return; var aid = li.getAttribute('data-id'), a = byId(aid); if (!a) return;
