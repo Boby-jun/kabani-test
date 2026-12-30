@@ -64,7 +64,7 @@
   }
   function sum(a) {
     var w = wired(a).length, bits = [];
-    if (w) bits.push(plural(w, 'photo', 'photos') + ' on the card');
+    if (w) bits.push(plural(w, 'photo', 'photos') + ' linked');
     if (a.own) bits.push(plural(a.own, 'photo of yours', 'photos of yours') + ' in the folder');
     if (a.web) bits.push(plural(a.web, 'web photo', 'web photos') + ' in the folder');
     return bits.length ? bits.join(' · ') : 'No photo yet';
@@ -86,8 +86,8 @@
     var r = ROWS[a.id], w = wired(a);
     var facts = '<dl class="db-dl"><div><dt>Group</dt><dd>' + esc(a.group) + '</dd></div><div><dt>Your photos in the folder</dt><dd>' + (a.own ? a.own : 'None') + '</dd></div>' +
       '<div><dt>Web photos in the folder</dt><dd>' + (a.web ? a.web + (a.webSrc && a.webSrc.length ? ' (' + esc(a.webSrc.join(', ')) + '), colour preset applied' : '') : 'None') + '</dd></div>' +
-      '<div><dt>Photos on the card</dt><dd>' + (w.length ? w.length : 'None') + '</dd></div></dl>';
-    var photos = w.length ? '<div class="an-photos">' + w.map(function (p) { return '<figure><img src="' + esc(p.file) + '" alt="' + esc(a.name + ', ' + p.country) + '" loading="lazy"><figcaption>' + esc(p.country) + '</figcaption></figure>'; }).join('') + '</div>' : '';
+      '<div><dt>Photos linked to this animal</dt><dd>' + (w.length ? w.length : 'None') + '</dd></div></dl>';
+    var photos = w.length ? '<div class="an-photos">' + w.map(function (p) { return '<figure><img src="' + esc(p.file) + '"' + (p.fx != null ? ' style="object-position:' + Math.round(p.fx * 100) + '% ' + Math.round(p.fy * 100) + '%"' : '') + ' alt="' + esc(a.name + (p.country ? ', ' + p.country : '')) + '" width="96" height="96" loading="lazy" decoding="async"><figcaption>' + esc(p.country || (p.credit && p.credit !== 'Kabani Safaris' ? 'Web' : 'Any country')) + '</figcaption></figure>'; }).join('') + '</div>' : '';
     if (!r) {
       return facts + '<p class="hint">This animal is in your folders but the checklist does not know it yet. Add it, then give it its countries and parks and switch it on.</p>' +
         '<div class="row"><button type="button" class="btn green small" data-an-add>Add to the database</button></div><p class="an-msg" aria-live="polite">' + esc(st.msg[a.id] || '') + '</p>';

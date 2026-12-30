@@ -181,7 +181,8 @@
     }
     function photoOf(a, pid) {
       var pick = photoPick(a, pid); if (!pick) return '';
-      return '<img class="wl-photo" src="' + esc2(pick.file) + '" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove(\'has-photo\');this.remove()">';
+      var pos = pick.fx != null ? ' style="object-position:' + Math.round(pick.fx * 100) + '% ' + Math.round(pick.fy * 100) + '%"' : '';
+      return '<img class="wl-photo" src="' + esc2(pick.file) + '"' + pos + ' alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove(\'has-photo\');this.remove()">';
     }
     // photos that are not ours need the author named (licence CC BY): one short list under the animals of the park
     function creditsFor(pid, list) {
