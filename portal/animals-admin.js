@@ -135,7 +135,7 @@
   function ask(o, done) {
     if (!dlg) {
       dlg = document.createElement('dialog'); dlg.className = 'an-dlg'; dlg.setAttribute('aria-labelledby', 'an-dlg-t');
-      dlg.innerHTML = '<div class="an-dlg-img"></div><h3 id="an-dlg-t"></h3><p class="an-dlg-p"></p><div class="an-dlg-b"><button type="button" class="btn ghost" data-dlg="no">Cancel</button><button type="button" class="btn an-danger" data-dlg="yes"></button></div>';
+      dlg.innerHTML = '<div class="an-dlg-img"></div><h3 id="an-dlg-t"></h3><p class="an-dlg-p"></p><div class="an-dlg-b"><button type="button" class="btn ghost" data-dlg="no">Cancel</button><button type="button" class="btn an-danger" data-dlg="yes"></button></div><p class="an-dlg-k">Press Enter to confirm, Esc to cancel.</p>';
       document.body.appendChild(dlg);
       dlg.addEventListener('click', function (e) {
         var b = e.target.closest('[data-dlg]'); if (!b) { if (e.target === dlg) dlg.close('no'); return; }
@@ -145,7 +145,7 @@
     }
     dlg.querySelector('#an-dlg-t').textContent = o.title; dlg.querySelector('.an-dlg-p').innerHTML = o.text;
     dlg.querySelector('.an-dlg-img').innerHTML = o.img ? '<img src="' + esc(o.img) + '" alt="">' : '';
-    dlg.querySelector('[data-dlg=yes]').textContent = o.yes; dlgDone = done; dlg._opener = o.opener; dlg.showModal(); dlg.querySelector('[data-dlg=no]').focus();
+    dlg.querySelector('[data-dlg=yes]').textContent = o.yes; dlgDone = done; dlg._opener = o.opener; dlg.showModal(); dlg.querySelector('[data-dlg=yes]').focus();   // Enter confirms, Esc cancels
   }
   function logRemoved(a, p) {
     var item = { animal: a.id, name: a.name, file: p.file, src: p.src || null, country: p.country || '', credit: p.credit || '', at: new Date().toISOString() };
