@@ -125,7 +125,7 @@
   function repaintKeep(focusSel) {
     var y = window.scrollY, q = host.querySelector('[data-an-q]'), caret = q && document.activeElement === q ? q.selectionStart : null;
     paint(); window.scrollTo(0, y);
-    var f = focusSel && host.querySelector(focusSel); if (f) { f.focus(); if (caret != null && f.setSelectionRange) try { f.setSelectionRange(caret, caret); } catch (e) {} }
+    var f = focusSel && host.querySelector(focusSel); if (f) { if (f.hasAttribute('data-an-tog')) { f.classList.add('an-quiet'); f.addEventListener('blur', function () { f.classList.remove('an-quiet'); }, { once: true }); } f.focus(); if (caret != null && f.setSelectionRange) try { f.setSelectionRange(caret, caret); } catch (e) {} }
   }
 
   /* ---------- delete a photo (always asks first) ---------- */
@@ -153,12 +153,6 @@
       return Promise.resolve(sb.from('admin_settings').upsert({ id: LOGID, data: { items: items } })).then(function (w) { if (w && w.error) throw w.error; REMOVED = items; });
     });
   }
-  // after a delete the list is redrawn; focus goes back to the animal's row so a keyboard user keeps their place, but without drawing a box around it
-  function quietFocus(sel) {
-    repaintKeep(sel);
-    var f = host.querySelector(sel); if (!f) return;
-    f.classList.add('an-quiet'); f.addEventListener('blur', function () { f.classList.remove('an-quiet'); }, { once: true });
-  }
   function deletePhoto(a, k, opener) {
     var list = wired(a).slice(), p = list[k]; if (!p) return;
     ask({ title: 'Delete this photo?', img: p.file, opener: opener, yes: 'Delete photo',
@@ -170,7 +164,7 @@
         ROWS[a.id].photos = cur;
         logRemoved(a, p).then(function () { st.msg[a.id] = 'Photo deleted.'; }, function () { st.msg[a.id] = 'Photo deleted, but it could not be added to the list of files to remove from your folders.'; }).then(function () {
           if (typeof toast === 'function') toast('Photo deleted from ' + a.name + '.');
-          quietFocus('.an-item[data-id="' + a.id + '"] [data-an-tog]');
+          repaintKeep('.an-item[data-id="' + a.id + '"] [data-an-tog]');
         });
       });
     });
