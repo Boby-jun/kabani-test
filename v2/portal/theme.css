@@ -62,6 +62,9 @@ main { padding-inline: var(--gutter); }
 /* full-width bands bleed out by exactly the page gutter (a fixed -56px overshot the screen by 5px at 1500px and made the page scroll sideways) */
 .proto-strip, .proto-date, .hero, .admin-bar, .savebar { margin-inline: calc(-1 * var(--gutter)); }
 .proto-date, .hero, .savebar { padding-inline: var(--gutter); }
+/* nothing moves sideways, like the website: no trackpad rubber-band or swipe-back drag, and any stray overflow is clipped */
+html { overscroll-behavior-x: none; }
+body { overflow-x: clip; }
 @media (min-width: 769px) { section { padding-top: 56px; } }
 .sec-head { margin-bottom: 26px; }
 .proto-strip { background: var(--sun); color: var(--ink); }
