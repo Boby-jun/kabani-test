@@ -55,7 +55,7 @@
   }
   function chip(a) {
     var s = state(a);
-    return s === 'on' ? '<span class="chip ok">On the card</span>' : s === 'ready' ? '<span class="chip soon">Photos ready</span>' : '<span class="chip late">No image</span>';
+    var r = ROWS[a.id]; return s === 'on' ? (r && r.in_use ? '<span class="chip ok">On the card</span>' : '<span class="chip soon">Photos linked, not in use</span>') : s === 'ready' ? '<span class="chip soon">Photos ready</span>' : '<span class="chip late">No image</span>';
   }
   function sub(a) {
     var r = ROWS[a.id], bits = [a.group];
