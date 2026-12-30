@@ -66,7 +66,7 @@
     var w = wired(a).length, bits = [];
     if (w) bits.push(plural(w, 'photo', 'photos') + ' on the card');
     if (a.own) bits.push(plural(a.own, 'photo of yours', 'photos of yours') + ' in the folder');
-    if (a.web) bits.push(plural(a.web, 'web photo', 'web photos') + ' found');
+    if (a.web) bits.push(plural(a.web, 'web photo', 'web photos') + ' in the folder');
     return bits.length ? bits.join(' · ') : 'No photo yet';
   }
   function item(a) {
@@ -85,7 +85,7 @@
   function panel(a) {
     var r = ROWS[a.id], w = wired(a);
     var facts = '<dl class="db-dl"><div><dt>Group</dt><dd>' + esc(a.group) + '</dd></div><div><dt>Your photos in the folder</dt><dd>' + (a.own ? a.own : 'None') + '</dd></div>' +
-      '<div><dt>Web photos found</dt><dd>' + (a.web ? a.web + (a.webSrc && a.webSrc.length ? ' (' + esc(a.webSrc.join(', ')) + '), waiting for the Lightroom step' : '') : 'None') + '</dd></div>' +
+      '<div><dt>Web photos in the folder</dt><dd>' + (a.web ? a.web + (a.webSrc && a.webSrc.length ? ' (' + esc(a.webSrc.join(', ')) + '), colour preset applied' : '') : 'None') + '</dd></div>' +
       '<div><dt>Photos on the card</dt><dd>' + (w.length ? w.length : 'None') + '</dd></div></dl>';
     var photos = w.length ? '<div class="an-photos">' + w.map(function (p) { return '<figure><img src="' + esc(p.file) + '" alt="' + esc(a.name + ', ' + p.country) + '" loading="lazy"><figcaption>' + esc(p.country) + '</figcaption></figure>'; }).join('') + '</div>' : '';
     if (!r) {
@@ -112,7 +112,7 @@
     if (!ready) return;
     var fs = filters(), use = fs[1][2], head = LIST.length + ' animals · ' + use + ' in use';
     var shown = LIST.filter(pass);
-    var tools = '<p class="hint" style="margin-top:14px">Every animal in your picture folders, with its photos. Open an animal to see its details. Animals in the database can be switched on for clients, with their countries and parks. Photos of yours go on the card from the folders; web photos wait for the Lightroom step.</p>' +
+    var tools = '<p class="hint" style="margin-top:14px">Every animal in your picture folders, with its photos. Open an animal to see its details. Animals in the database can be switched on for clients, with their countries and parks. Your own photos and the web photos are both filed in the animal folders, ready to go on the card.</p>' +
       '<div class="an-tools" role="group" aria-label="Show">' + fs.map(function (f) { return '<button type="button" class="an-f" data-an-f="' + f[0] + '" aria-pressed="' + (st.filter === f[0]) + '">' + esc(f[1]) + '<b>' + f[2] + '</b></button>'; }).join('') + '</div>' +
       '<div class="an-tools"><label class="an-sr" for="an-q">Search an animal</label><input id="an-q" class="an-q" type="search" data-an-q autocomplete="off" placeholder="Search an animal or a group" value="' + esc(st.q) + '"><span class="an-count" aria-live="polite">' + esc(counts()) + '</span></div>';
     var body = error ? '<p class="empty-note">' + esc(error) + '</p>' : tools + (shown.length ? '<ul class="an-list">' + shown.map(item).join('') + '</ul>' : '<p class="empty-note">No animal matches. Try another filter.</p>');
