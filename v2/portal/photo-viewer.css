@@ -1,0 +1,21 @@
+/* Photo viewer pop-up (see photo-viewer.js). Own colours, so it looks the same in both looks. */
+.pv { border: 0; padding: 0; margin: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; background: rgba(20, 22, 18, .92); color: #fff; overflow: hidden; }
+.pv:not([open]) { display: none; }
+.pv::backdrop { background: rgba(20, 22, 18, .92); }
+.pv-box { position: relative; height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: 56px clamp(8px, 4vw, 56px) max(16px, env(safe-area-inset-bottom)); gap: 12px; box-sizing: border-box; }
+.pv-stage { position: relative; min-height: 0; display: grid; place-items: center; }
+.pv-img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; background: #2b2e27; box-shadow: 0 8px 40px rgba(0, 0, 0, .5); }
+.pv-x, .pv-nav { position: absolute; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .85); background: rgba(20, 22, 18, .7); color: #fff; cursor: pointer; padding: 0; }
+.pv-x { top: max(8px, env(safe-area-inset-top)); right: clamp(8px, 3vw, 24px); z-index: 2; }
+.pv-nav { top: 50%; transform: translateY(-50%); z-index: 1; }
+.pv-prev { left: -4px; } .pv-next { right: -4px; }
+.pv-nav[hidden] { display: none; }
+.pv svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.pv-cap { margin: 0; text-align: center; font-size: .9375rem; line-height: 1.4; display: grid; gap: 2px; justify-items: center; }
+.pv-n { color: rgba(255, 255, 255, .7); font-variant-numeric: tabular-nums; }
+.pv-c { color: rgba(255, 255, 255, .8); font-size: .8125rem; max-width: 70ch; }
+.pv-cap a { color: inherit; text-decoration: underline; }
+.pv button:focus-visible, .pv a:focus-visible { outline: 3px solid #ffb520; outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .pv-x:hover, .pv-nav:hover { background: #fff; color: #222; } }
+@media (max-width: 640px) { .pv-box { padding-top: 64px; } .pv-prev { left: 0; } .pv-next { right: 0; } .pv-nav { opacity: .9; } }
+@media (prefers-reduced-motion: no-preference) { .pv[open] { animation: pv-in .2s ease-out; } @keyframes pv-in { from { opacity: 0; } to { opacity: 1; } } }

@@ -184,6 +184,12 @@
       var pos = pick.fx != null ? ' style="object-position:' + Math.round(pick.fx * 100) + '% ' + Math.round(pick.fy * 100) + '%"' : '';
       return '<img class="wl-photo" src="' + esc2(pick.file) + '"' + pos + ' alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove(\'has-photo\');this.remove()">';
     }
+    // "see the photos larger": a small button on the card (beside the tick button, never inside it) opens the photo viewer
+    var ZOOM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>';
+    function zoomBtn(a) {
+      if (!a.photos || !a.photos.length) return '';
+      return '<button type="button" class="wl-zoom" data-act="zoom" data-sp="' + esc2(a.id) + '" aria-label="' + esc2(tr('See photos of {name} larger', { name: a.name })) + '">' + ZOOM + '</button>';
+    }
     // photos that are not ours need the author named (licence CC BY): one short list under the animals of the park
     function creditsFor(pid, list) {
       var seenC = {}, rows = [];
@@ -243,7 +249,7 @@
           return '<li class="wl-card' + (s ? ' seen' : '') + '" data-grp="' + a.grp + '"><button type="button" class="wl-btn" data-act="tick" data-park="' + pid + '" data-sp="' + esc2(a.id) + '" aria-pressed="' + s + '">' +
             '<span class="wl-med' + (ph ? ' has-photo' : '') + '">' + animal(a.ic) + ph + '<span class="wl-stamp" aria-hidden="true">' + esc2(tr('Seen')) + '</span></span><b>' + esc2(a.name) + '</b>' +
             (a.rare ? '<small class="wl-r r' + a.rare + '"><i></i><i></i><i></i><span class="sr">' + esc2(tr(RARE[a.rare])) + '</span><em aria-hidden="true">' + esc2(tr(RARE[a.rare])) + '</em></small>' : '<small class="wl-r"><em>' + esc2(tr('Your find')) + '</em></small>') + '</button>' +
-            (s ? dayChips(pid, a) : '') + '</li>'; }).join('') : '<li class="wl-none">' + esc2(cur.filter === 'seen' ? tr('Nothing ticked here yet.') : tr('You have seen every animal on this list. Well done!')) + '</li>') + '</ul>' +
+            zoomBtn(a) + (s ? dayChips(pid, a) : '') + '</li>'; }).join('') : '<li class="wl-none">' + esc2(cur.filter === 'seen' ? tr('Nothing ticked here yet.') : tr('You have seen every animal on this list. Well done!')) + '</li>') + '</ul>' +
         creditsFor(pid, shown) +
         '<form class="wl-custom" data-act="custom" autocomplete="off"><label for="wl-cn">' + esc2(tr('Spotted something that is not on the list?')) + '</label><div class="row"><input id="wl-cn" name="n" type="text" maxlength="40" placeholder="' + esc2(tr('e.g. Servaline genet')) + '"><button class="btn small" type="submit">' + esc2(tr('Add it')) + '</button></div></form></div>';
       root.innerHTML = html;
@@ -278,6 +284,8 @@
           badgeToast(); return;
         }
         persist(); paint(); var nb2 = root.querySelector('.wl-btn[data-sp="' + id.replace(/"/g, '') + '"]'); if (nb2) nb2.focus();
+      } else if (a === 'zoom') {
+        var an = S[id]; if (an && an.photos && window.photoViewer) { var pk = photoPick(an, cur.park), ix = Math.max(0, an.photos.indexOf(pk)); window.photoViewer.open(an.photos, ix, an.name, b); }
       } else if (a === 'day') {
         var n = +b.getAttribute('data-n'); var s2 = seenOf(pid); s2[id] = s2[id] === n ? 0 : n; persist(); paint();
         var nd = root.querySelector('.wl-day[data-sp="' + id + '"][data-n="' + n + '"]'); if (nd) nd.focus();

@@ -76,3 +76,11 @@
 .wl-credits { margin-top: 16px; font-size: .8125rem; color: var(--muted); }
 .wl-credits summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
 .wl-credits ul { margin: 0; padding: 0 0 4px 18px; display: grid; gap: 4px; } .wl-credits a { color: inherit; text-decoration: underline; }
+
+/* "see the photos larger" button on a card that has photos */
+.wl-card { position: relative; }
+.wl-zoom { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 2px solid var(--dark); border-radius: 50%; background: var(--off-white); color: var(--dark); cursor: pointer; }
+.wl-zoom svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.wl-zoom:focus-visible { outline: 3px solid var(--ochre, #ffb520); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .wl-zoom:hover { background: var(--dark); color: #fff; } }
+@media (max-width: 640px) { .wl-zoom { top: 4px; right: 4px; } }

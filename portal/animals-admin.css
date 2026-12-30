@@ -30,3 +30,7 @@
 .an-parks .an-chips { margin-top: 12px; }
 .an-msg { min-height: 1.4em; margin: 0; color: var(--muted); font-size: 14px; }
 @media (max-width: 640px) { .an-th { width: 40px; height: 40px; } .an-item .db-sum { display: block; } }
+
+.an-ph { display: block; padding: 0; border: 0; background: none; border-radius: 14px; cursor: zoom-in; }
+.an-ph:focus-visible { outline: 3px solid var(--ochre, #ffb520); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .an-ph:hover img { filter: brightness(1.08); } }

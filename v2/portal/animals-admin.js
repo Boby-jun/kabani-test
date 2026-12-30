@@ -87,7 +87,7 @@
     var facts = '<dl class="db-dl"><div><dt>Group</dt><dd>' + esc(a.group) + '</dd></div><div><dt>Your photos in the folder</dt><dd>' + (a.own ? a.own : 'None') + '</dd></div>' +
       '<div><dt>Web photos in the folder</dt><dd>' + (a.web ? a.web + (a.webSrc && a.webSrc.length ? ' (' + esc(a.webSrc.join(', ')) + '), colour preset applied' : '') : 'None') + '</dd></div>' +
       '<div><dt>Photos linked to this animal</dt><dd>' + (w.length ? w.length : 'None') + '</dd></div></dl>';
-    var photos = w.length ? '<div class="an-photos">' + w.map(function (p) { return '<figure><img src="' + esc(p.file) + '"' + (p.fx != null ? ' style="object-position:' + Math.round(p.fx * 100) + '% ' + Math.round(p.fy * 100) + '%"' : '') + ' alt="' + esc(a.name + (p.country ? ', ' + p.country : '')) + '" width="96" height="96" loading="lazy" decoding="async"><figcaption>' + esc(p.country || (p.credit && p.credit !== 'Kabani Safaris' ? 'Web' : 'Any country')) + '</figcaption></figure>'; }).join('') + '</div>' : '';
+    var photos = w.length ? '<div class="an-photos">' + w.map(function (p, k) { return '<figure><button type="button" class="an-ph" data-an-zoom="' + k + '" aria-label="' + esc('See photo ' + (k + 1) + ' of ' + w.length + ' larger: ' + a.name) + '"><img src="' + esc(p.file) + '"' + (p.fx != null ? ' style="object-position:' + Math.round(p.fx * 100) + '% ' + Math.round(p.fy * 100) + '%"' : '') + ' alt="" width="96" height="96" loading="lazy" decoding="async"></button><figcaption>' + esc(p.country || (p.credit && p.credit !== 'Kabani Safaris' ? 'Web' : 'Any country')) + '</figcaption></figure>'; }).join('') + '</div>' : '';
     if (!r) {
       return facts + '<p class="hint">This animal is in your folders but the checklist does not know it yet. Add it, then give it its countries and parks and switch it on.</p>' +
         '<div class="row"><button type="button" class="btn green small" data-an-add>Add to the database</button></div><p class="an-msg" aria-live="polite">' + esc(st.msg[a.id] || '') + '</p>';
@@ -131,6 +131,7 @@
     var t;
     if ((t = e.target.closest('[data-an-sec]'))) { st.open = !st.open; repaintKeep('[data-an-sec]'); return; }
     if ((t = e.target.closest('[data-an-f]'))) { st.filter = t.getAttribute('data-an-f'); repaintKeep('[data-an-f="' + st.filter + '"]'); return; }
+    if ((t = e.target.closest('[data-an-zoom]'))) { var za = byId(t.closest('.an-item').getAttribute('data-id')); if (za && window.photoViewer) window.photoViewer.open(wired(za), +t.getAttribute('data-an-zoom'), za.name, t); return; }
     if ((t = e.target.closest('[data-an-tog]'))) { var id = t.closest('.an-item').getAttribute('data-id'); st.item[id] = !st.item[id]; repaintKeep('.an-item[data-id="' + id + '"] [data-an-tog]'); return; }
     var li = e.target.closest('.an-item'); if (!li) return; var aid = li.getAttribute('data-id'), a = byId(aid); if (!a) return;
     if (e.target.closest('[data-an-add]')) {
