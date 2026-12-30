@@ -96,15 +96,13 @@
     }
     var cs = ALLC.slice(); (r.countries || []).forEach(function (c) { if (cs.indexOf(c) < 0) cs.push(c); });
     var rare = [1, 2, 3].map(function (n) { return '<option value="' + n + '"' + (+r.rarity === n ? ' selected' : '') + '>' + RARE[n] + '</option>'; }).join('');
-    var parkGroups = ['Rwanda', 'Uganda', 'Kenya', 'Tanzania'].map(function (c) {
-      return chips('pk', esc(c) + ' parks', PARKS.filter(function (p) { return p.country === c; }).map(function (p) { return [p.id, p.name]; }), r.parks || [], 'data-an-pk');
-    }).join('');
+
     return facts + photos +
-      '<div class="an-form"><label class="an-use"><input type="checkbox" data-an-use' + (r.in_use ? ' checked' : '') + '><span>Use this animal in the client checklist</span></label>' +
+      '<div class="an-form"><label class="an-use"><input type="checkbox" data-an-use' + (r.in_use ? ' checked' : '') + '><span>Show this animal to clients</span></label>' +
+      '<p class="hint an-use-hint">When this is ticked, every client whose trip visits one of the countries below sees this animal in their animal checklist, in the category <b>' + esc(a.group || 'of its folder') + '</b>. Untick it to hide the animal from all clients.</p>' +
       '<div class="field an-rare"><label for="an-r-' + esc(a.id) + '">How easy it is to see</label><select id="an-r-' + esc(a.id) + '" data-an-rare>' + rare + '</select></div>' +
-      chips('co', 'Countries where it lives', cs.map(function (c) { return [c, c]; }), r.countries || [], 'data-an-co') +
-      '<details class="an-parks"><summary>Parks where it is on the list (' + (r.parks || []).length + ')</summary>' + parkGroups + '</details>' +
-      '<p class="hint">A country without parks listed here (for example Namibia) gets one list of its own, so a trip there still shows this animal.</p>' +
+      chips('co', 'Countries where it lives (clients visiting any of these see it)', cs.map(function (c) { return [c, c]; }), r.countries || [], 'data-an-co') +
+      '<p class="hint">Tick every country where the animal lives. Parks are not needed: the animal appears in all parks of those countries. For a country with no park list yet (for example Namibia) clients get one list for the whole country.</p>' +
       '<div class="row"><button type="button" class="btn green small" data-an-save>Save this animal</button></div><p class="an-msg" aria-live="polite">' + esc(st.msg[a.id] || '') + '</p></div>';
   }
 
@@ -203,11 +201,11 @@
     if (e.target.closest('[data-an-save]')) {
       var p = li.querySelector('.db-panel');
       var vals = function (attr) { return [].map.call(p.querySelectorAll('[' + attr + ']:checked'), function (i) { return i.getAttribute(attr); }); };
-      var upd = { in_use: p.querySelector('[data-an-use]').checked, rarity: +p.querySelector('[data-an-rare]').value, countries: vals('data-an-co'), parks: vals('data-an-pk') };
+      var upd = { in_use: p.querySelector('[data-an-use]').checked, rarity: +p.querySelector('[data-an-rare]').value, countries: vals('data-an-co') };
       Promise.resolve(sb.from('animal_checklist').update(upd).eq('id', aid)).then(function (r) {
         if (r && r.error) { st.msg[aid] = 'Could not save: ' + (r.error.message || 'try again.'); } else {
           Object.assign(ROWS[aid], upd);
-          st.msg[aid] = upd.in_use && !upd.countries.length && !upd.parks.length ? 'Saved, but it has no countries or parks, so no client will see it yet.' : 'Saved.';
+          st.msg[aid] = upd.in_use && !upd.countries.length ? 'Saved, but no country is ticked, so no client will see it yet.' : 'Saved.';
           if (typeof toast === 'function') toast('Saved ' + a.name + '.');
         }
         repaintKeep('.an-item[data-id="' + aid + '"] [data-an-save]');
@@ -216,7 +214,6 @@
   });
   host.addEventListener('input', function (e) { if (e.target.matches('[data-an-q]')) { st.q = e.target.value; repaintKeep('[data-an-q]'); } });
   host.addEventListener('change', function (e) {
-    if (e.target.matches('[data-an-pk]')) { var d = e.target.closest('details'); var n = d.querySelectorAll('[data-an-pk]:checked').length; d.querySelector('summary').textContent = 'Parks where it is on the list (' + n + ')'; }
   });
 
   window.AnimalsAdmin = { start: start };

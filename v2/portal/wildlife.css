@@ -84,3 +84,15 @@
 .wl-zoom:focus-visible { outline: 3px solid var(--ochre, #ffb520); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) { .wl-zoom:hover { background: var(--dark); color: #fff; } }
 @media (max-width: 640px) { .wl-zoom { top: 4px; right: 4px; } }
+
+/* categories (same twelve groups as the animal folders) */
+.wl-cats { display: grid; gap: 8px; margin-top: 12px; }
+.wl-cat h4 { margin: 0; font-size: 1.0625rem; }
+.wl-cat-h { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 8px 4px; background: none; border: 0; border-bottom: 2px solid var(--ctl, rgba(45, 45, 45, .35)); font: inherit; font-weight: 700; color: inherit; text-align: left; cursor: pointer; }
+.wl-cat-h small { margin-left: auto; font-weight: 500; font-size: .8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.wl-cat-h:focus-visible { outline: 3px solid var(--ochre, #ffb520); outline-offset: 2px; }
+.wl-chev { width: 10px; height: 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .2s; flex: none; }
+.wl-cat-h[aria-expanded="false"] .wl-chev { transform: rotate(-45deg); }
+.wl-cat .wl-grid { margin-top: 14px; margin-bottom: 18px; }
+@media (hover: hover) and (pointer: fine) { .wl-cat-h:hover { background: var(--tan-pale); } }
+@media (prefers-reduced-motion: reduce) { .wl-chev { transition: none; } }

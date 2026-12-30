@@ -65,6 +65,11 @@
   pk('nyerere', 'Nyerere (Selous) National Park', 'Tanzania', ['nyerere', 'selous'], 'wilddog hippo crocodile elephant buffalo lion giraffe zebra wildebeest sable impala hyena baboon fisheagle');
   pk('mahale', 'Mahale Mountains and Gombe', 'Tanzania', ['mahale', 'gombe'], 'chimp baboon colobus red-colobus bushbuck');
   var CO = ['Rwanda', 'Uganda', 'Kenya', 'Tanzania'];
+  /* categories: the same twelve groups as the animal-images folders (01 to 12), so the checklist reads like the folders */
+  var CATS = { '01': 'Big cats', '02': 'Big animals', '03': 'Grazers and antelope', '04': 'Hunters and small carnivores', '05': 'Primates', '06': 'Small mammals', '07': 'Water and reptiles', '08': 'Big and ground birds', '09': 'Birds of prey', '10': 'Water birds', '11': 'Colourful and small birds', '12': 'Coast and ocean', '13': 'Other', '99': 'Added by you' };
+  var GRPCAT = { cats: '01', big: '02', grazers: '03', hunters: '04', primates: '05', small: '06', water: '07', birds: '08', coast: '12', other: '13' };
+  var CATOF = {"lion":"01","leopard":"01","cheetah":"01","serval":"01","elephant":"02","forest-elephant":"02","buffalo":"02","black-rhino":"02","white-rhino":"02","hippo":"07","crocodile":"07","giraffe":"03","zebra":"03","grevys-zebra":"03","wildebeest":"03","thomsons":"03","grants":"03","impala":"03","topi":"03","hartebeest":"03","eland":"03","waterbuck":"03","kob":"03","oribi":"03","bushbuck":"03","duiker":"03","dikdik":"03","gerenuk":"03","oryx":"03","lesser-kudu":"03","greater-kudu":"03","sable":"03","roan":"03","warthog":"03","forest-hog":"03","bushpig":"03","hyena":"04","jackal":"04","batear":"04","wilddog":"04","baboon":"05","vervet":"05","blue-monkey":"05","redtail":"05","lhoest":"05","colobus":"05","red-colobus":"05","golden-monkey":"05","mangabey":"05","patas":"05","gorilla":"05","chimp":"05","ostrich":"08","secretary":"08","kori":"08","crane":"10","shoebill":"10","saddlebill":"10","flamingo":"10","fisheagle":"09","roller":"11","turaco":"11","hornbill":"11","pelican":"10","vulture":"09","lovebird":"11","python":"07"};
+  function catOf(a) { return a.custom ? '99' : (a.cat && CATS[a.cat] ? a.cat : CATOF[a.id] || GRPCAT[a.grp] || '13'); }
   var PID = {}; P.forEach(function (p) { PID[p.id] = p; });
 
   /* ---------- the Animal Checklist database (table animal_checklist, see supabase/animal-checklist.sql) ----------
@@ -76,11 +81,12 @@
     var haveParks = {}; P.forEach(function (p) { haveParks[p.country] = true; });
     rows.forEach(function (r) {
       var old = S[r.id] || {}, wantParks = r.parks || [];
-      S[r.id] = { id: r.id, name: r.name || old.name, ic: r.icon || old.ic || 'spot', grp: r.grp || old.grp || 'other', rare: r.rarity || old.rare || 1, photos: r.photos || [], sci: r.scientific_name || '' };
-      // the parks follow the database for this animal: added where the database lists it, dropped where it does not (the others keep their order)
+      S[r.id] = { id: r.id, name: r.name || old.name, ic: r.icon || old.ic || 'spot', grp: r.grp || old.grp || 'other', cat: String(r.group_folder || '').slice(0, 2), rare: r.rarity || old.rare || 1, photos: r.photos || [], sci: r.scientific_name || '' };
+      // availability follows the COUNTRIES in the database: a client whose trip visits a country where the animal lives gets it in every park of that country
+      // (the old "parks" column can still add it to one more park). Where the database does not have the country, the animal is dropped from that park.
       P.forEach(function (p) {
         if (p.pseudo) return;
-        var at = p.list.indexOf(r.id), want = wantParks.indexOf(p.id) >= 0;
+        var at = p.list.indexOf(r.id), want = (r.countries || []).indexOf(p.country) >= 0 || wantParks.indexOf(p.id) >= 0;
         if (want && at < 0) p.list.push(r.id); else if (!want && at >= 0) p.list.splice(at, 1);
       });
       // a country with no park list of its own (Namibia, Botswana ...) gets one "all parks" list, so a trip there still gets a checklist
@@ -162,7 +168,7 @@
     detect();
     function parkIds() { var ids = order.slice(); W.extra.forEach(function (x) { if (ids.indexOf(x) < 0 && PID[x]) ids.push(x); }); return ids; }
     function countries() { var out = []; parkIds().forEach(function (id) { var c = PID[id].country; if (out.indexOf(c) < 0) out.push(c); }); return out; }
-    var cur = { country: '', park: '', filter: 'all' };
+    var cur = { country: '', park: '', filter: 'all', closed: {} };
     function start() { var ids = parkIds(); if (ids.length) { cur.park = cur.park && ids.indexOf(cur.park) >= 0 ? cur.park : ids[0]; cur.country = PID[cur.park].country; } else { cur.park = ''; cur.country = ''; } }
     start();
 
@@ -211,6 +217,22 @@
         return '<button type="button" class="wl-day' + (v === n ? ' on' : '') + '" data-act="day" data-park="' + pid + '" data-sp="' + esc2(a.id) + '" data-n="' + n + '" aria-pressed="' + (v === n) + '">' + esc2(tr('Day {n}', { n: n })) + '</button>'; }).join('') + '</span>';
     }
 
+    function card(a, pid, seen) {
+          var s = seen[a.id] !== undefined, ph = photoOf(a, pid);
+          return '<li class="wl-card' + (s ? ' seen' : '') + '" data-grp="' + a.grp + '"><button type="button" class="wl-btn" data-act="tick" data-park="' + pid + '" data-sp="' + esc2(a.id) + '" aria-pressed="' + s + '">' +
+            '<span class="wl-med' + (ph ? ' has-photo' : '') + '">' + animal(a.ic) + ph + '<span class="wl-stamp" aria-hidden="true">' + esc2(tr('Seen')) + '</span></span><b>' + esc2(a.name) + '</b>' +
+            (a.rare ? '<small class="wl-r r' + a.rare + '"><i></i><i></i><i></i><span class="sr">' + esc2(tr(RARE[a.rare])) + '</span><em aria-hidden="true">' + esc2(tr(RARE[a.rare])) + '</em></small>' : '<small class="wl-r"><em>' + esc2(tr('Your find')) + '</em></small>') + '</button>' +
+            zoomBtn(a) + (s ? dayChips(pid, a) : '') + '</li>';
+    }
+    function catGrid(list, pid, seen) {
+      var by = {}; list.forEach(function (a) { var c = catOf(a); (by[c] = by[c] || []).push(a); });
+      return Object.keys(by).sort().map(function (c) {
+        var items = by[c].sort(function (x, y) { return x.name.localeCompare(y.name); }), open = !cur.closed[c], got = items.filter(function (a) { return seen[a.id] !== undefined; }).length;
+        return '<section class="wl-cat"><h4><button type="button" class="wl-cat-h" data-act="cat" data-cat="' + c + '" aria-expanded="' + open + '"><span class="wl-chev" aria-hidden="true"></span><span>' + esc2(tr(CATS[c])) + '</span><small>' + got + '/' + items.length + '</small></button></h4>' +
+          (open ? '<ul class="wl-grid">' + items.map(function (a) { return card(a, pid, seen); }).join('') + '</ul>' : '') + '</section>';
+      }).join('');
+    }
+
     function paint() {
       var ids = parkIds(), T = totals();
       var html = '';
@@ -244,12 +266,7 @@
         (fromTrip[pid] ? ' ' + esc2(tr('From your itinerary.')) : ' ' + esc2(tr('Added by you.')) + ' <button type="button" class="linkish" data-act="drop" data-park="' + pid + '">' + esc2(tr('Remove this park')) + '</button>') + '</p></div>' +
         '<div class="seg wl-seg" role="group" aria-label="' + esc2(tr('Show')) + '">' + [['all', 'All'], ['seen', 'Seen'], ['todo', 'To find']].map(function (f) {
           return '<button type="button" data-act="filter" data-f="' + f[0] + '" aria-selected="' + (cur.filter === f[0]) + '">' + esc2(tr(f[1])) + '</button>'; }).join('') + '</div></div>' +
-        '<ul class="wl-grid">' + (shown.length ? shown.map(function (a) {
-          var s = seen[a.id] !== undefined, ph = photoOf(a, pid);
-          return '<li class="wl-card' + (s ? ' seen' : '') + '" data-grp="' + a.grp + '"><button type="button" class="wl-btn" data-act="tick" data-park="' + pid + '" data-sp="' + esc2(a.id) + '" aria-pressed="' + s + '">' +
-            '<span class="wl-med' + (ph ? ' has-photo' : '') + '">' + animal(a.ic) + ph + '<span class="wl-stamp" aria-hidden="true">' + esc2(tr('Seen')) + '</span></span><b>' + esc2(a.name) + '</b>' +
-            (a.rare ? '<small class="wl-r r' + a.rare + '"><i></i><i></i><i></i><span class="sr">' + esc2(tr(RARE[a.rare])) + '</span><em aria-hidden="true">' + esc2(tr(RARE[a.rare])) + '</em></small>' : '<small class="wl-r"><em>' + esc2(tr('Your find')) + '</em></small>') + '</button>' +
-            zoomBtn(a) + (s ? dayChips(pid, a) : '') + '</li>'; }).join('') : '<li class="wl-none">' + esc2(cur.filter === 'seen' ? tr('Nothing ticked here yet.') : tr('You have seen every animal on this list. Well done!')) + '</li>') + '</ul>' +
+        '<div class="wl-cats">' + (shown.length ? catGrid(shown, pid, seen) : '<ul class="wl-grid"><li class="wl-none">' + esc2(cur.filter === 'seen' ? tr('Nothing ticked here yet.') : tr('You have seen every animal on this list. Well done!')) + '</li></ul>') + '</div>' +
         creditsFor(pid, shown) +
         '<form class="wl-custom" data-act="custom" autocomplete="off"><label for="wl-cn">' + esc2(tr('Spotted something that is not on the list?')) + '</label><div class="row"><input id="wl-cn" name="n" type="text" maxlength="40" placeholder="' + esc2(tr('e.g. Servaline genet')) + '"><button class="btn small" type="submit">' + esc2(tr('Add it')) + '</button></div></form></div>';
       root.innerHTML = html;
@@ -286,6 +303,8 @@
         persist(); paint(); var nb2 = root.querySelector('.wl-btn[data-sp="' + id.replace(/"/g, '') + '"]'); if (nb2) nb2.focus();
       } else if (a === 'zoom') {
         var an = S[id]; if (an && an.photos && window.photoViewer) { var pk = photoPick(an, cur.park), ix = Math.max(0, an.photos.indexOf(pk)); window.photoViewer.open(an.photos, ix, an.name, b); }
+      } else if (a === 'cat') {
+        var cc = b.getAttribute('data-cat'); cur.closed[cc] = !cur.closed[cc]; paint(); var nc = root.querySelector('[data-cat="' + cc + '"]'); if (nc) nc.focus();
       } else if (a === 'day') {
         var n = +b.getAttribute('data-n'); var s2 = seenOf(pid); s2[id] = s2[id] === n ? 0 : n; persist(); paint();
         var nd = root.querySelector('.wl-day[data-sp="' + id + '"][data-n="' + n + '"]'); if (nd) nd.focus();
