@@ -96,3 +96,6 @@
 .wl-cat .wl-grid { margin-top: 14px; margin-bottom: 18px; }
 @media (hover: hover) and (pointer: fine) { .wl-cat-h:hover { background: var(--tan-pale); } }
 @media (prefers-reduced-motion: reduce) { .wl-chev { transition: none; } }
+
+.wl-med, .wl-photo { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.wl-photo { -webkit-user-drag: none; pointer-events: none; }

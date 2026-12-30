@@ -23,6 +23,8 @@
     dlg.addEventListener('touchstart', function (e) { sx = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
     dlg.addEventListener('touchend', function (e) { if (sx == null) return; var dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); }, { passive: true });
   }
+  // no "save image" on a long press or right click, and no dragging a photo out (a deterrent only: a screenshot is always possible)
+  ['contextmenu', 'dragstart'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (e.target && e.target.closest && e.target.closest('.pv-img, .wl-med, .wl-photo')) e.preventDefault(); }, true); });
   function go(d) { if (list.length < 2) return; i = (i + d + list.length) % list.length; show(); }
   function credit(p) {
     var c = p.credit || 'Kabani Safaris', txt = (p.country ? esc(p.country) + ' · ' : '') + 'Photo: ';

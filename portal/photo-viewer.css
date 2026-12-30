@@ -19,3 +19,7 @@
 @media (hover: hover) and (pointer: fine) { .pv-x:hover, .pv-nav:hover { background: #fff; color: #222; } }
 @media (max-width: 640px) { .pv { width: calc(100vw - 16px); border-radius: 12px; } .pv-box { padding: 8px 8px max(12px, env(safe-area-inset-bottom)); } .pv-x { top: 14px; right: 14px; } .pv-prev { left: 4px; } .pv-next { right: 4px; } .pv-nav { opacity: .9; } }
 @media (prefers-reduced-motion: no-preference) { .pv[open] { animation: pv-in .2s ease-out; } @keyframes pv-in { from { opacity: 0; } to { opacity: 1; } } }
+
+/* photos cannot be saved with a long press (iOS and Android menus) or dragged out */
+.pv-img, .wl-photo { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+.wl-photo { pointer-events: none; }
