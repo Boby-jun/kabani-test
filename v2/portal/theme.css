@@ -198,6 +198,8 @@ main { padding-inline: var(--gutter); }
 .wl-stamp { background: var(--forest); }
 .wl-med { background: var(--sand-2); color: #7a705f; --wl-d: var(--sand-2); }
 .wl-card.seen .wl-med { background: var(--sun); color: var(--ink); --wl-d: var(--sun); }
+.wl-card.seen .wl-med.has-photo { box-shadow: 0 0 0 3px var(--sun); }
+.wl-med .wl-photo { background: var(--sand-2); }
 .wl-day.on { background: var(--ink); border-color: var(--ink); }
 .wl-custom input { border-color: var(--ctl); border-radius: 14px; background: #fbf8f1; }
 .wl-r.r3 i { background: var(--sun); } .wl-r i { background: var(--sand-2); }

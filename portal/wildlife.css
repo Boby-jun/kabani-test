@@ -65,3 +65,9 @@
 @media (prefers-reduced-motion: reduce) { .wl-stamp, .wl-btn { transition: none; } }
 /* the "All / Seen / To find" switch stays on one line on phones */
 @media (max-width: 768px) { .seg.wl-seg { display: inline-flex; width: auto; } .seg.wl-seg button + button { border-top: 0; } .wl-seg button { min-height: 42px; padding: 0 14px; } }
+
+/* animals with a photo (from the Animal Checklist database): the photo fills the medallion, grey until the animal is ticked */
+.wl-med .wl-photo { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: var(--tan-pale); filter: grayscale(.9) contrast(.95) brightness(1.04); transition: filter .35s; }
+.wl-med.has-photo .wl-ic { visibility: hidden; }
+.wl-card.seen .wl-photo { filter: none; }
+.wl-card.seen .wl-med.has-photo { box-shadow: 0 0 0 3px var(--ochre, #ffb520); }
