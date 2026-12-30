@@ -136,6 +136,9 @@
   ];
   function count(seen, grp) { return Object.keys(seen).filter(function (k) { return S[k] && S[k].grp === grp; }).length; }
 
+  // for the admin page (animals-admin.js): the park list, so parks can be ticked for an animal
+  window.wildlifeInfo = function () { return { parks: P.filter(function (p) { return !p.pseudo; }).map(function (p) { return { id: p.id, name: p.name, country: p.country }; }) }; };
+
   /* ---------- the checklist for one trip ---------- */
   window.initWildlife = function (trip, state, save) {
     var root = document.getElementById('wild-root'); if (!root) return;

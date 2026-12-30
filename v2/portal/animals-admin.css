@@ -1,0 +1,32 @@
+/* Admin > Database > Animal checklist card (animals-admin.js). Uses the Database card look from portal.css. */
+.an-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0 10px; }
+.an-f { min-height: 44px; padding: 0 16px; border: 2px solid var(--ctl, var(--dark)); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; transition: transform .16s cubic-bezier(.23, 1, .32, 1); }
+.an-f b { margin-left: 8px; font-weight: 700; opacity: .75; }
+.an-f[aria-pressed="true"] { background: var(--dark); border-color: var(--dark); color: #fff; }
+.an-f:active { transform: scale(.97); }
+.an-q { flex: 1 1 240px; min-width: 0; min-height: 44px; padding: 8px 14px; border: 2px solid var(--ctl, var(--dark)); border-radius: 14px; background: #fbf8f1; font: inherit; font-size: 16px; }
+.an-count { color: var(--muted); font-size: 14px; }
+.an-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.an-list { list-style: none; margin: 6px 0 0; padding: 0; }
+.an-item .db-toggle { gap: 14px; }
+.an-th { flex: none; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: var(--tan-pale, #e8dfd0); }
+.an-th-empty { display: grid; place-items: center; font-weight: 700; color: var(--muted); border: 2px dashed var(--ctl, rgba(45, 45, 45, .35)); background: transparent; }
+.an-photos { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0 4px; }
+.an-photos figure { margin: 0; text-align: center; font-size: 13px; color: var(--muted); }
+.an-photos img { display: block; width: 96px; height: 96px; margin-bottom: 4px; border-radius: 14px; object-fit: cover; }
+.an-form { display: grid; gap: 14px; margin-top: 14px; max-width: 760px; }
+.an-use { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; cursor: pointer; }
+.an-use input { width: 22px; height: 22px; accent-color: var(--dark); }
+.an-rare { max-width: 280px; }
+.an-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.an-chips legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+.an-chk { position: relative; display: inline-flex; }
+.an-chk input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.an-chk span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 2px solid var(--ctl, var(--dark)); border-radius: 999px; font-size: .9375rem; background: transparent; }
+.an-chk input:checked + span { background: var(--dark); border-color: var(--dark); color: #fff; }
+.an-chk input:focus-visible + span { outline: 3px solid var(--ochre, #ffb520); outline-offset: 2px; }
+.an-parks { border-top: 1px solid var(--line); padding-top: 12px; }
+.an-parks summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.an-parks .an-chips { margin-top: 12px; }
+.an-msg { min-height: 1.4em; margin: 0; color: var(--muted); font-size: 14px; }
+@media (max-width: 640px) { .an-th { width: 40px; height: 40px; } .an-item .db-sum { display: block; } }
