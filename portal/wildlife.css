@@ -71,3 +71,8 @@
 .wl-med.has-photo .wl-ic { visibility: hidden; }
 .wl-card.seen .wl-photo { filter: none; }
 .wl-card.seen .wl-med.has-photo { box-shadow: 0 0 0 3px var(--ochre, #ffb520); }
+
+/* photo credits (photos by others, licence CC BY) */
+.wl-credits { margin-top: 16px; font-size: .8125rem; color: var(--muted); }
+.wl-credits summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.wl-credits ul { margin: 0; padding: 0 0 4px 18px; display: grid; gap: 4px; } .wl-credits a { color: inherit; text-decoration: underline; }

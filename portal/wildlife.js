@@ -172,13 +172,23 @@
       return base.concat(cu);
     }
     // the photo for a card: from the park's country first, then from any country of the trip, then the first one (an animal is one species wherever it is seen)
-    function photoOf(a, pid) {
-      var ph = a.photos; if (!ph || !ph.length) return '';
+    function photoPick(a, pid) {
+      var ph = a.photos; if (!ph || !ph.length) return null;
       var here = PID[pid].country, cs = countries(), pick = null;
       ph.forEach(function (x) { if (!pick && x.country === here) pick = x; });
       ph.forEach(function (x) { if (!pick && cs.indexOf(x.country) >= 0) pick = x; });
-      pick = pick || ph[0];
+      return pick || ph[0];
+    }
+    function photoOf(a, pid) {
+      var pick = photoPick(a, pid); if (!pick) return '';
       return '<img class="wl-photo" src="' + esc2(pick.file) + '" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove(\'has-photo\');this.remove()">';
+    }
+    // photos that are not ours need the author named (licence CC BY): one short list under the animals of the park
+    function creditsFor(pid, list) {
+      var seenC = {}, rows = [];
+      list.forEach(function (a) { var p = photoPick(a, pid); if (p && p.credit && p.credit !== 'Kabani Safaris' && !seenC[p.file]) { seenC[p.file] = 1;
+        rows.push('<li>' + esc2(a.name) + ': ' + (p.url ? '<a href="' + esc2(p.url) + '" target="_blank" rel="noopener">' + esc2(p.credit) + '</a>' : esc2(p.credit)) + '</li>'); } });
+      return rows.length ? '<details class="wl-credits"><summary>' + esc2(tr('Photo credits')) + '</summary><ul>' + rows.join('') + '</ul></details>' : '';
     }
     function seenOf(pid) { return W.seen[pid] || (W.seen[pid] = {}); }
     function totals() {
@@ -233,6 +243,7 @@
             '<span class="wl-med' + (ph ? ' has-photo' : '') + '">' + animal(a.ic) + ph + '<span class="wl-stamp" aria-hidden="true">' + esc2(tr('Seen')) + '</span></span><b>' + esc2(a.name) + '</b>' +
             (a.rare ? '<small class="wl-r r' + a.rare + '"><i></i><i></i><i></i><span class="sr">' + esc2(tr(RARE[a.rare])) + '</span><em aria-hidden="true">' + esc2(tr(RARE[a.rare])) + '</em></small>' : '<small class="wl-r"><em>' + esc2(tr('Your find')) + '</em></small>') + '</button>' +
             (s ? dayChips(pid, a) : '') + '</li>'; }).join('') : '<li class="wl-none">' + esc2(cur.filter === 'seen' ? tr('Nothing ticked here yet.') : tr('You have seen every animal on this list. Well done!')) + '</li>') + '</ul>' +
+        creditsFor(pid, shown) +
         '<form class="wl-custom" data-act="custom" autocomplete="off"><label for="wl-cn">' + esc2(tr('Spotted something that is not on the list?')) + '</label><div class="row"><input id="wl-cn" name="n" type="text" maxlength="40" placeholder="' + esc2(tr('e.g. Servaline genet')) + '"><button class="btn small" type="submit">' + esc2(tr('Add it')) + '</button></div></form></div>';
       root.innerHTML = html;
     }
