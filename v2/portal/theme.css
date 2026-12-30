@@ -57,7 +57,11 @@ h3 { font-size: 1.1875rem; line-height: 1.2; }
 .nav-trip-list a.active { background: var(--sun); color: var(--ink); }
 
 /* ---- layout ---- */
-main { padding-inline: clamp(20px, 3.4vw, 56px); }
+:root { --gutter: clamp(20px, 3.4vw, 56px); }
+main { padding-inline: var(--gutter); }
+/* full-width bands bleed out by exactly the page gutter (a fixed -56px overshot the screen by 5px at 1500px and made the page scroll sideways) */
+.proto-strip, .proto-date, .hero, .admin-bar, .savebar { margin-inline: calc(-1 * var(--gutter)); }
+.proto-date, .hero, .savebar { padding-inline: var(--gutter); }
 @media (min-width: 769px) { section { padding-top: 56px; } }
 .sec-head { margin-bottom: 26px; }
 .proto-strip { background: var(--sun); color: var(--ink); }
