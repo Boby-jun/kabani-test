@@ -56,3 +56,6 @@
 .an-removed .row { display: flex; flex-wrap: wrap; gap: 10px; }
 
 .an-dlg-k { margin: 12px 0 0; text-align: right; font-size: .8125rem; color: var(--muted); }
+
+/* no box around the animal's row after a photo is deleted (focus is kept there for keyboard users, just not drawn) */
+.an-quiet, .an-quiet:focus, .an-quiet:focus-visible { outline: none !important; box-shadow: none !important; }
