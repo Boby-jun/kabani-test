@@ -1000,6 +1000,10 @@ mark.todo-mark { background: var(--ochre); color: var(--dark); padding: 0 4px; }
 .updates .attn-head { flex-wrap: wrap; }
 .upd-btn { margin-left: auto; }
 .upd-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; margin-left: 8px; border-radius: 11px; background: var(--ochre); color: var(--navy-dark); font-size: 13px; }
+.upd-groups[hidden] { display: none; }
+.upd-sub { margin: 26px 0 0; font-size: 13px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.upd-sub:first-child { margin-top: 18px; }
+.upd-sub + .upd-list { margin-top: 8px; }
 .upd-list { list-style: none; margin-top: 16px; }
 .upd-list[hidden] { display: none; }
 .upd-list li { display: grid; grid-template-columns: 170px 1fr auto; gap: 12px; align-items: baseline; padding: 13px 0; border-top: 1px solid var(--line); font-size: 17px; }
