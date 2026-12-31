@@ -198,3 +198,9 @@ body:not(.x) .top .logo-s { color: var(--saffron); }
 }
 /* home hero: only this button changes colour */
 #hero .acts a.btn:not(.quiet) { background: var(--saffron); }
+
+/* phone: comfortable tap targets for the logo and the plain text links (hit area grows, layout does not move) */
+@media (max-width: 899px) {
+  .logo { display: inline-flex; align-items: center; min-height: 44px; }
+  .facts-line a, .rafael .in p a, .back { display: inline-block; padding-block: 10px; margin-block: -10px; }
+}

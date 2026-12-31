@@ -251,3 +251,9 @@ body { overflow-x: clip; }
 /* ---- keyboard focus: the sun ring is only 1.3:1 on sand and bone, so on light surfaces the ring is ink (sun stays on dark ones) ---- */
 main :focus-visible, .login-pane :focus-visible, .dlg :focus-visible, .savebar :focus-visible, .legal-head :focus-visible { outline-color: var(--ink); }
 .hero :focus-visible, .count :focus-visible { outline-color: var(--sun); }
+
+/* phone: bigger tap area on payments rows, readable 12px chips on the to-do list */
+@media (max-width: 760px) {
+  .rowlink { padding-block: 9px; margin-block: -9px; }
+  .td-tag { font-size: 12px; }
+}
