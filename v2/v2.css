@@ -198,3 +198,12 @@ body:not(.x) .top .logo-s { color: var(--saffron); }
 }
 /* home hero: only this button changes colour */
 #hero .acts a.btn:not(.quiet) { background: var(--saffron); }
+
+/* Trip calculator: switched off for now, shown blurred with a "coming soon" note */
+.calc-soon { position: relative; }
+.calc-soon-body { display: grid; gap: 20px; align-content: start; filter: blur(7px); opacity: .7; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.calc-soon-note { position: absolute; inset: 0; z-index: 2; pointer-events: none; display: block; }
+.calc-soon-card { position: sticky; top: calc(50svh - 90px); margin: 0 auto; width: min(420px, calc(100% - 2 * var(--m))); display: grid; gap: 8px; justify-items: center; text-align: center; padding: 28px 28px 30px; border-radius: 18px; background: var(--bone); color: var(--ink); border: 2px solid var(--sun); box-shadow: 0 18px 50px rgba(29, 58, 43, .25); pointer-events: auto; }
+.calc-soon-card strong { font-size: clamp(1.4rem, 1rem + 1.6vw, 2rem); line-height: 1.15; }
+.calc-soon-card span:last-child { color: var(--muted); }
+.calc-soon-tag { font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: var(--sun); color: #1d3a2b; padding: 4px 12px; border-radius: 999px; }
