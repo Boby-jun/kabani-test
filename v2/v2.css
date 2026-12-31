@@ -207,7 +207,7 @@ body:not(.x) .top .logo-s { color: var(--saffron); }
 .tc-panel[hidden], .tc-more[hidden] { display: none; }
 .tc .form-head h2 { font-size: clamp(1.7rem, 3vw, 2.8rem); }
 .tc-grid { display: grid; gap: 18px 20px; grid-template-columns: 1fr; }
-@media (min-width: 480px) { .tc-grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 340px) { .tc-grid { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 900px) { .tc-grid { grid-template-columns: repeat(4, 1fr); } .tc-grid.tc-two { grid-template-columns: 1fr 1fr; gap: 20px clamp(28px, 4vw, 64px); } }
 .tc-more { display: grid; gap: 22px; animation: tc-in .5s var(--out); }
 @keyframes tc-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
