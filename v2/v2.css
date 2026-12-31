@@ -237,3 +237,6 @@ body:not(.x) .top .logo-s { color: var(--saffron); }
   #calc-r:has(> .calc-show[hidden]) { grid-template-columns: 1fr; }
   #calc-r:has(> .calc-show[hidden]) > * { grid-column: 1; }
 }
+.tc-grid { align-items: start; }
+.tc .field { align-content: start; }
+.tc-reach .btn.bone, .tc .calc-cta .btn.bone { background: var(--sand-2); }
