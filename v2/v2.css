@@ -240,3 +240,4 @@ body:not(.x) .top .logo-s { color: var(--saffron); }
 .tc-grid { align-items: start; }
 .tc .field { align-content: start; }
 .tc-reach .btn.bone, .tc .calc-cta .btn.bone { background: var(--sand-2); }
+.tc .calc-range strong { font-size: clamp(1.7rem, 1rem + 2vw, 2.5rem); }
